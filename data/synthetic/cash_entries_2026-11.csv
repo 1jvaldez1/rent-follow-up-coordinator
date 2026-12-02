@@ -1,0 +1,5 @@
+entry_id,date,lease_id,amount,entered_by,receipt_no
+CASH-L005,2026-11-01,L005,1050.00,owner,R548
+CASH-L023,2026-10-31,L023,950.00,owner,R766
+CASH-L050,2026-11-01,L050,1600.00,owner,R265
+CASH-L070,2026-11-14,L070,1775.00,owner,R457

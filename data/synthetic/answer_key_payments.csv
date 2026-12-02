@@ -1,0 +1,81 @@
+source,txn_id,expected_status,expected_lease_id,note
+zelle,ZL70002,Unmatched,,sender not registered; true payer is L001
+zelle,ZL70004,Matched,L003,
+zelle,ZL70006,Matched,L004,
+cash,CASH-L005,Matched,L005,manual cash entry
+zelle,ZL70009,Matched,L006,
+zelle,ZL70010,Matched,L007,
+zelle,ZL70011,Reversed,L008,reversed by ZL70012
+zelle,ZL70012,Reversal,L008,reverses ZL70011
+zelle,ZL70015,Matched,L009,
+zelle,ZL70016,Matched,L010,
+zelle,ZL70019,Matched,L011,
+zelle,ZL70020,Matched,L012,
+zelle,ZL70021,Matched,L013,
+zelle,ZL70026,Matched,L014,
+zelle,ZL70029,Matched,L016,
+zelle,ZL70033,Matched,L017,
+zelle,ZL70034,Reversed,L018,reversed by ZL70041
+zelle,ZL70041,Reversal,L018,reverses ZL70034
+zelle,ZL70047,Matched,L019,
+zelle,ZL70049,Matched,L020,
+zelle,ZL70052,Matched,L021,
+zelle,ZL70058,Matched,L022,
+cash,CASH-L023,Matched,L023,manual cash entry
+zelle,ZL70067,Matched,L024,
+zelle,ZL70076,Matched,L025,excess 100 beyond all open balances goes to the manual queue (R2)
+zelle,ZL70084,Matched,L026,
+zelle,ZL70086,Matched,L027,
+zelle,ZL70094,Matched,L028,
+zelle,ZL70102,Matched,L029,after grace
+zelle,ZL70107,Matched,L030,
+zelle,ZL70116,Matched,L031,
+zelle,ZL70120,Matched,L032,after grace
+zelle,ZL70128,Matched,L033,
+zelle,ZL70135,Matched,L034,
+zelle,ZL70144,Matched,L035,
+zelle,ZL70147,Matched,L037,registered second payer
+zelle,ZL70153,Matched,L038,
+zelle,ZL70155,Matched,L039,
+zelle,ZL70161,Matched,L041,
+zelle,ZL70170,Matched,L042,registered second payer
+zelle,ZL70176,Matched,L043,
+zelle,ZL70178,Matched,L044,
+zelle,ZL70184,Matched,L045,
+zelle,ZL70185,Matched,L046,
+zelle,ZL70189,Matched,L047,
+zelle,ZL70198,Matched,L048,
+zelle,ZL70206,Matched,L049,excess 50 beyond all open balances goes to the manual queue (R2)
+cash,CASH-L050,Matched,L050,manual cash entry
+zelle,ZL70211,Matched,L051,
+zelle,ZL70218,Matched,L053,
+zelle,ZL70220,Matched,L056,
+zelle,ZL70229,Matched,L057,
+zelle,ZL70230,Matched,L058,
+zelle,ZL70239,Matched,L059,after grace
+zelle,ZL70240,Matched,L060,
+zelle,ZL70241,Matched,L061,
+zelle,ZL70244,Matched,L062,
+zelle,ZL70252,Matched,L063,
+zelle,ZL70261,Matched,L064,
+zelle,ZL70267,Matched,L065,
+zelle,ZL70274,Unmatched,,sender not registered; true payer is L066
+zelle,ZL70275,Matched,L067,after grace
+zelle,ZL70280,Matched,L068,after grace
+zelle,ZL70287,Matched,L069,
+cash,CASH-L070,Matched,L070,manual cash entry
+zelle,ZL70291,Matched,L071,
+zelle,ZL70299,Matched,L072,
+zelle,ZL70301,Matched,L073,
+zelle,ZL70302,Matched,L074,after grace
+zelle,ZL70311,Matched,L075,
+zelle,ZL70314,Matched,L076,
+zelle,ZL70323,Matched,L077,
+zelle,ZL70330,Matched,L079,
+zelle,ZL70333,Matched,L080,
+zelle_reexport,ZL70002,SkippedDuplicate,,already imported (R10)
+zelle_reexport,ZL70029,SkippedDuplicate,,already imported (R10)
+zelle_reexport,ZL70094,SkippedDuplicate,,already imported (R10)
+zelle_reexport,ZL70291,SkippedDuplicate,,already imported (R10)
+zelle_reexport,ZL70301,SkippedDuplicate,,already imported (R10)
+zelle_reexport,ZL70302,SkippedDuplicate,,already imported (R10)
