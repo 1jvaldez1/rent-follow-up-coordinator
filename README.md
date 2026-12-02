@@ -2,43 +2,17 @@
 
 CEN 4010 Final Project (Principles of Software Engineering, FAU, Fall 2026), by Jonathan Valdez.
 
-A prototype that tracks rent follow-up for an independent landlord with more than 80 rental properties. Each unpaid rent period becomes a tracked case. Each payment promise a tenant makes by text becomes a dated follow-up linked to the message it came from.
+A prototype that tracks rent follow-up for an independent landlord with more than 80 rental units. Each unpaid rent period becomes a tracked case. Each payment promise a tenant makes by text becomes a dated follow-up linked to the message it came from. GenAI only proposes; a person confirms every candidate, and the owner approves every message and decides every escalation.
 
-## How it works
+> Status: in progress. Build steps B1 (synthetic data) and B2 (store, write rules, audit log) are in place. The full README (architecture, setup, run, test, limitations) is completed with step B9.
 
-- **Lease intake** pulls rent terms (amount, due day, grace period, late fee, start and end dates) into a rent roll that a person reviews.
-- **Payment intake** matches Zelle deposits by the sender's registered name. The owner enters cash payments by hand.
-- **Thread extraction** uses GenAI to propose candidate promises and excuses from exported tenant text threads.
-- **Case Engine** runs on fixed rules and is the only component that changes balances or case states:
-  `Due → Late → Partial / Promised → Promise broken → Escalated → Closed`
-- **Review workbench** is where the owner confirms candidates, approves drafted messages and decides escalations.
+## Quick start (current state)
 
-### Design rules
-
-- GenAI output is a candidate until a person confirms it.
-- The system never contacts tenants. The owner sends approved messages himself.
-- Cases and deadlines keep running when the GenAI service is unavailable.
-- All data is synthetic. No real tenant data is stored in this repository.
-
-## Repository layout
-
-```
-src/rent_coordinator/   application code
-tests/                  automated tests
-data/synthetic/         synthetic leases, payments and text threads
-docs/                   Solution Design Report and diagrams
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python scripts/generate_data.py      # rebuilds data/synthetic/ (deterministic)
+pytest                               # runs the store and data tests
 ```
 
-## Status
-
-- [x] Problem definition and requirements (Assignment 1)
-- [x] Solution architecture and design (Assignment 2)
-- [ ] Store and Case Engine
-- [ ] Payment and lease intake
-- [ ] GenAI thread extraction
-- [ ] Review workbench
-- [ ] Testing and validation
-
-## Documentation
-
-The Solution Design Report is in [`docs/`](docs/).
+All data in this repository is synthetic. See [data/synthetic/DATA_INVENTORY.md](data/synthetic/DATA_INVENTORY.md).

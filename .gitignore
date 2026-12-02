@@ -1,17 +1,15 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 venv/
-*.egg-info/
 .pytest_cache/
 
-# Secrets
+# Secrets: never commit API keys
 .env
-*.key
 
-# Local data (only synthetic data belongs in the repo)
-data/real/
+# Local databases created when the prototype runs
 *.db
 *.sqlite
 
