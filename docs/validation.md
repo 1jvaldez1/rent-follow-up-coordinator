@@ -13,6 +13,8 @@ validation section cites these IDs. To reproduce the automated checks: `pytest -
 | V-05 | 2026-12-02 | Rules R1 to R7 one at a time | 13 tests on a small hand-built lease, including the FR-10 example ($600 promised, $300 paid) and scenario S5 (half promised and paid) | 13 of 13 pass after one fix (CH-10) |
 | V-06 | 2026-12-02 | The B3 tests detect broken rules | Mutation check: counted reversed payments (breaks R3), and separately ignored the grace period | 2 failures and 1 failure; restored code passes 54 of 54 |
 
+| V-07 | 2026-12-02 | B4 message intake (FR-05, FR-17, C11) | `tests/test_message_intake.py`: every message the thread key cites attaches to the right tenant and case; 2 unknown numbers held; repeat export adds nothing; a non-company-phone export is refused; call notes and hand-attach | 8 of 8 pass; 62 of 62 overall |
+
 ## Observed behavior
 
 _Notes from running the prototype by hand go here, with the date and what was seen._

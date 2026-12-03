@@ -11,7 +11,7 @@ writes to the store (E4). Only E1 and E6 call the GenAI service.
 |---|---|---|---|
 | E1 Lease Intake | Registers leases, proposes the six rent terms | `src/rent_coordinator/lease_intake.py` (planned); `rent_roll.py` loads the reviewed rent roll | Stretch (B6). Until then `rent_roll.py` loads `rent_roll.csv` through E1 (Candidate) and E8 (Confirmed) |
 | E2 Payment Intake | Matches Zelle rows by registered sender name; skips repeats | `src/rent_coordinator/payment_intake.py` | Built (B3) |
-| E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Not started (B4) |
+| E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Built (B4) |
 | E4 Case Record and State Store | Holds every record, its status and source link; enforces write rules | `src/rent_coordinator/store.py` (`Store`) | Built (B2) |
 | E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built (B3): R1 to R7; R7 conflicts and R8 come with B8; R9 belongs to E7 (B5) |
 | E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py`, `drafting.py` | Not started (B7, B8) |
@@ -53,7 +53,7 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | C8 | Extraction switched on per language only after the labeled test set meets its threshold | Evaluation gate | B7 evaluation | Not started |
 | C9 | Drafts filled only from owner-approved templates; no legal wording | Drafting | B8 tests | Not started |
 | C10 | Every accepted and refused write is appended to an audit log with no update or delete | `audit_events` + SQLite triggers | `test_every_accepted_write_*`, `test_audit_log_is_append_only` | Built |
-| C11 | Synthetic data only; tenants identified by ID | `scripts/generate_data.py`, `DATA_INVENTORY.md` | `test_every_file_is_in_the_inventory` | Built |
+| C11 | Synthetic data only; tenants identified by ID; E3 accepts company-phone exports only | `scripts/generate_data.py`, `DATA_INVENTORY.md`, `import_messages` | `test_every_file_is_in_the_inventory`, `test_c11_*` | Built |
 
 ## Processing rules: where each is implemented
 
@@ -68,4 +68,4 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | R7 | Escalation | `CaseEngine._escalate` | `test_r7_*` | Built except open conflicts (B8) |
 | R8 | Draft withdrawal | | | B8 |
 | R9 | Stale import | E7 | | B5 |
-| R10 | Repeat import | `import_zelle`, `enter_cash` (E3 with B4) | `test_fr17_*` | Built for payments |
+| R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |

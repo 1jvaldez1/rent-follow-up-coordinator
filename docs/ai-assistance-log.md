@@ -53,3 +53,14 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   B4; the Assignment 2 table puts E2 in B3 and E3 in B4.
 - **Validation:** full November run matches both answer keys; 13 rule tests; mutation check (V-06).
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## 2026-12-02: B4 message intake and the labeled threads
+
+- **AI contribution:** Wrote the 40 threads and their labels (`scripts/thread_corpus.py`), the
+  generator changes, `message_intake.py` and `tests/test_message_intake.py`.
+- **Labeling rules written down first** (top of `thread_corpus.py`), so the labels can be checked
+  against a rule instead of a judgment call. Two rules were tightened while writing: "the rest" with
+  no number is not an amount, and "now" or "next week" is not a date.
+- **Still required from me:** read every thread and its labels in `answer_key_threads.csv`; change
+  any label I would mark differently and note the change here.
+- **Reviewed by me:** _(date, what you checked or changed)_

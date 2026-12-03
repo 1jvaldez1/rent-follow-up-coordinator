@@ -13,7 +13,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-02 | Extract rent terms | E1, E4, E8 | C2, C3, C7 | B6 | | Not started (stretch) |
 | FR-03 | Match and allocate payments | E2, E4, E5 | R2, R3, C1 | B3 | `test_fr03_*`, `test_r2_*`, `test_r3_*`, V-04 | Met |
 | FR-04 | Open cases on each due date | E5 | R1 | B3 | `test_fr04_every_case_matches_the_answer_key`, `test_r1_*`, V-04 | Met |
-| FR-05 | Import texts and call notes | E3 | C11 | B4 | | Not started |
+| FR-05 | Import texts and call notes | E3 | C11 | B4 | `test_fr05_*`, `test_call_notes_*`, V-07 | Met |
 | FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | | Not started |
 | FR-07 | Clarify an unclear promise | E5, E6 | R6 | B8 | `test_r6_*` (action created; draft with B8) | Partial |
 | FR-08 | Record reasons neutrally | E6 | C2 | B7 | | Not started |
@@ -25,13 +25,13 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*` (flags raised; workbench with B5) | Partial |
 | FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_c4_*` (store side) | Partial |
 | FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | | Not started |
-| FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_repeat_import_adds_nothing`, V-04 | Partial: payments met; messages with B4 |
+| FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), V-04, V-07 | Met |
 
 ## Non-functional requirements
 
 | ID | Requirement | Elements | Controls | Step | Tests / evidence | Status |
 |---|---|---|---|---|---|---|
-| NFR-01 | Privacy | E3 | C11 | B1 | `test_every_file_is_in_the_inventory`, V-01 | Met (hand check pending) |
+| NFR-01 | Privacy | E3 | C11 | B1 | `test_every_file_is_in_the_inventory`, `test_c11_*`, V-01, V-07 | Met (hand check pending) |
 | NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_c4_*`, `test_audit_log_is_append_only` | Partial |
 | NFR-03 | Source traceability | E4 | C6 | B2 | `test_c6_*`, V-02 | Met |
 | NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
