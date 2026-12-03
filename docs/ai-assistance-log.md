@@ -85,3 +85,14 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   message showed the real one.
 - **Fix approach:** each defect was first reproduced as a failing test, then fixed, so it cannot come back silently.
 - **Reviewed by me:** _(date)_
+
+## 2026-12-02: owner rules from the stakeholder conversation
+
+- **Requirements came from me and the owner:** late on the 4th for rent due the 1st, a broken plan
+  leads to a notice, the fee schedule, the tenant-score idea. The AI proposed how to build each one;
+  I chose: flag and let the owner decide instead of generating notices; show fees instead of charging
+  them; park the tenant score.
+- **AI defects caught by tests before delivery:** a decision recorded in the same second as an
+  escalation was treated as coming after it (fixed by ordering on the audit log); a promise broken
+  while a case was already escalated was not recorded.
+- **Reviewed by me:** _(date)_

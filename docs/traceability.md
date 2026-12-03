@@ -22,7 +22,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | `test_fr11_*`, `test_r9_*`, V-08 | Met |
 | FR-12 | Drafts held for owner approval | E5, E6, E8 | R8, C4, C5, C9 | B8 | `test_c4_*` (store side) | Partial |
 | FR-13 | Flag conflicts | E5, E6, E8 | R7 | B8 | | Not started |
-| FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*` (flags raised; workbench with B5) | Partial |
+| FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*`, `test_broken_payment_plan_*`, V-13 | Partial: all R7 conditions except open conflicts (B8) |
 | FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_fr15_*`, V-08 | Met |
 | FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | | Not started |
 | FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), V-04, V-07 | Met |

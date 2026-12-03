@@ -55,3 +55,9 @@ Status: Done, In progress, Not started, Cut.
 ### 2026-12-02 (late night)
 - Hand testing of the workbench found two Case Engine defects (V-10) and the Windows runs found two
   screen defects (V-11). All four are fixed and covered by tests; 87 pass.
+
+### 2026-12-02 (after midnight)
+- Hand test script run (V-12); two defects fixed.
+- Owner's rules from the follow-up conversation built (CH-17 to CH-20, stakeholder-notes.md):
+  late on the late date, one broken promise escalates, plain-words flags, late fees shown not charged.
+  Tenant score parked (CH-21). 99 tests pass.

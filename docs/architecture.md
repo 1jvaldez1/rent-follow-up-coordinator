@@ -65,7 +65,8 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | R4 | Promise activation | `_promises`, `_supersede_promises` | `test_r4_*` | Built |
 | R5 | Promise check | `CaseEngine._state` | `test_fr10_*`, `test_r5_*` | Built |
 | R6 | Unclear promise | `_unclear_promise_actions` | `test_r6_*` | Built |
-| R7 | Escalation | `CaseEngine._escalate` | `test_r7_*` | Built except open conflicts (B8) |
+| R7 | Escalation | `CaseEngine._escalate`: one flag per broken promise or plan (limit 1, owner setting), 30 days past the late date, ended lease with balance, sensitive mention; plain-words messages | `test_r7_*`, `test_broken_payment_plan_*` | Built except open conflicts (B8) |
 | R8 | Draft withdrawal | | | B8 |
 | R9 | Stale import | `queues.import_status` | `test_r9_*` | Built |
 | R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |
+| Fees | Late fees (owner schedule, CH-20) | `CaseEngine._late_fees` | `test_late_fees_follow_the_owner_schedule` | Built: shown, never added to the balance |
