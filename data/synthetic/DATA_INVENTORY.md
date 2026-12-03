@@ -13,14 +13,28 @@ Names are random combinations of common first and last names.
 | `payments_zelle_2026-11_reexport.csv` | Copy of the last 6 November rows | Repeat-import test (R10, FR-17) |
 | `cash_entries_2026-11.csv` | Generated | Cash payments the owner enters by hand |
 | `answer_key_payments.csv` | Generated | Expected status and lease for every payment row |
-| `answer_key_cases.csv` | Generated | Expected November case per lease as of 2026-11-30 |
+| `answer_key_cases.csv` | Generated | Expected November case per lease as of 2026-11-30, with no promises confirmed |
+| `tenant_phones.csv` | Generated (555-01xx fictional numbers) | Phone number registered per current lease, used by message intake (E3) |
+| `company_phone_export_2026-11.csv` | Hand-written threads (`scripts/thread_corpus.py`) assigned to tenants | Text export from the company phone, input to E3 |
+| `company_phone_export_2026-11_repeat.csv` | Copy of the last 5 messages | Repeat-import test for messages (R10, FR-17) |
+| `call_notes_2026-11.csv` | Hand-written | Call notes the owner types in |
+| `answer_key_threads.csv` | Hand-written labels in `scripts/thread_corpus.py` | Expected candidates per thread, used to evaluate extraction (B7, NFR-08) |
 
 ## Counts
 
 - Leases: 84 (80 current, 4 ended before November)
 - Units: 80 (four units have both an ended and a current lease)
 - Spanish-preferring tenants: 23
-- Zelle rows: 70; re-export rows: 6; cash entries: 4
+- Zelle rows: 70; re-export rows: 5; cash entries: 4
+
+## Text threads
+
+- 40 threads (20 English, 20 Spanish), 62 expected candidates,
+  plus 2 messages from unregistered numbers.
+- Threads are assigned to tenants by language. Threads that only make sense for a tenant who has not
+  paid go first to tenants with open November cases, but there are not enough of those (only 6 of 21
+  Spanish-speaking tenants), so some threads sit on tenants who paid on time. The threads evaluate
+  extraction; they are not meant to agree with the payment data.
 
 ## Scenario mix (current leases)
 
@@ -41,3 +55,4 @@ they are used as evidence. Record the check here.
 
 - [ ] `answer_key_cases.csv` checked by hand (date, initials):
 - [ ] `answer_key_payments.csv` checked by hand (date, initials):
+- [ ] `answer_key_threads.csv` checked by hand against the message text (date, initials):

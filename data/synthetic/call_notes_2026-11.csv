@@ -1,0 +1,3 @@
+note_id,lease_id,timestamp,text
+CALL001,L040,2026-11-08T17:30:00,Called tenant. Says the transfer bounced because of a bank hold; will resend Monday.
+CALL002,L034,2026-11-14T17:30:00,Spoke to tenant in person. Asked about a payment plan; told her I would think about it.

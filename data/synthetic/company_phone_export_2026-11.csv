@@ -1,0 +1,55 @@
+message_id,phone,timestamp,direction,text
+SMS00050,+1-954-555-0130,2026-11-01T18:50:00,in,"Sent rent, thanks!"
+SMS00049,+1-954-555-0161,2026-11-02T11:37:00,in,The AC has been broken for 2 weeks now. I'm not paying until it gets fixed.
+SMS00029,+1-954-555-0168,2026-11-03T14:17:00,in,Me redujeron las horas en el trabajo. Le doy la mitad ahora y la otra mitad después
+SMS00020,+1-954-555-0135,2026-11-03T17:20:00,in,I can't pay this month. I'm moving out at the end of the month.
+SMS00044,+1-954-555-0157,2026-11-04T09:32:00,in,¿Puedo pagar en dos partes? 500 el viernes y lo demás el 28
+SMS00045,+1-954-555-0157,2026-11-04T16:45:00,out,Está bien.
+SMS00048,+1-954-555-0156,2026-11-05T15:24:00,in,"Oiga, ¿usted sabe si van a pintar el edificio? Ah, y la renta se la mando el sábado"
+SMS00012,+1-954-555-0132,2026-11-05T16:36:00,in,"My mom is in the hospital and I've been dealing with a lot. I'll pay as soon as I can, I promise."
+SMS00025,+1-954-555-0129,2026-11-05T19:25:00,in,"The neighbor's dog barks all night btw. Also I'll be a few days late, sending rent Saturday"
+SMS00019,+1-954-555-0155,2026-11-06T10:07:00,in,I sent what I could. Car broke down and the repair ate my check. I'll have the rest by next Friday
+SMS00046,+1-954-555-0117,2026-11-06T12:58:00,in,Le pago cuando me llegue el reembolso de impuestos
+SMS00032,+1-954-555-0178,2026-11-06T13:56:00,in,"Usted me dijo que podía pagar el 25, así que le pago el 25"
+SMS00051,+1-954-555-0160,2026-11-06T14:03:00,in,El calentador de agua está dañado desde hace una semana. ¿Cuándo lo van a arreglar?
+SMS00023,+1-954-555-0159,2026-11-06T16:59:00,in,I'll pay when my tax refund comes in
+SMS00030,+1-954-555-0175,2026-11-07T10:30:00,out,"Buenas, no veo el pago de noviembre."
+SMS00038,+1-954-555-0127,2026-11-07T11:14:00,in,Le mando $475 esta noche y $475 el 25
+SMS00004,+1-954-555-0122,2026-11-07T15:52:00,in,My hours got cut this month. I can do half now and the rest later if that's ok
+SMS00031,+1-954-555-0175,2026-11-07T17:43:00,in,"Ya le pagué por Zelle el primero, revise por favor"
+SMS00014,+1-954-555-0136,2026-11-07T19:02:00,in,Will send $600 tonight and the other $600 on the 25th
+SMS00047,+1-954-555-0146,2026-11-07T19:11:00,in,"Perdone la demora, el miércoles le mando la renta completa"
+SMS00033,+1-954-555-0118,2026-11-08T09:09:00,in,Le pago el lunes
+SMS00022,+1-954-555-0154,2026-11-08T09:46:00,out,"OK, that works."
+SMS00041,+1-954-555-0145,2026-11-08T10:53:00,in,"dale, mañana se la mando sin falta"
+SMS00027,+1-954-555-0172,2026-11-08T11:51:00,in,"Disculpe, el viernes me pagan y le mando los $1,650 completos."
+SMS00035,+1-954-555-0120,2026-11-08T12:35:00,in,A ver si le consigo algo la semana que viene
+SMS00043,+1-954-555-0114,2026-11-08T13:19:00,in,"Estoy en el hospital con mi hija, no he podido trabajar esta semana"
+SMS00021,+1-954-555-0154,2026-11-08T13:33:00,in,Can I do 2 payments? 500 on Friday and the rest on the 28th?
+SMS00040,+1-954-555-0145,2026-11-08T14:40:00,out,¿Ya mandó la renta?
+SMS00018,+1-954-555-0152,2026-11-08T14:54:00,in,"lol yeah my bad, imma send it tmrw"
+SMS00026,+1-954-555-0172,2026-11-08T15:38:00,out,"Hola, no he recibido la renta de noviembre."
+SMS00009,+1-954-555-0174,2026-11-08T17:57:00,in,I'll pay Monday
+SMS00017,+1-954-555-0152,2026-11-08T18:41:00,out,Hey did you send rent yet?
+SMS00039,+1-954-555-0143,2026-11-09T18:27:00,out,"Buenos días, le recuerdo que la renta está atrasada."
+SMS00003,+1-954-555-0162,2026-11-09T19:39:00,in,Hey I sent $600 today. I'll have the other $600 to you by the 25th
+SMS00008,+1-954-555-0141,2026-11-10T10:44:00,in,"You told me last month I could pay on the 25th going forward, so I'll send it on the 25th"
+SMS00010,+1-954-555-0174,2026-11-10T13:10:00,in,"Sorry, Monday didn't work out. Wednesday for sure, the whole thing"
+SMS00007,+1-954-555-0141,2026-11-10T14:31:00,out,"Rent was due a few days ago, is everything ok?"
+SMS00034,+1-954-555-0118,2026-11-10T16:22:00,in,"Perdón, el lunes no pude. El miércoles le mando todo seguro"
+SMS00042,+1-954-555-0179,2026-11-10T17:06:00,in,Le mandé lo que pude. Se me dañó el carro. El resto se lo tengo el próximo viernes
+SMS00013,+1-954-555-0167,2026-11-11T12:49:00,in,I'm talking to a lawyer about my deposit from the last unit. Not paying until that's sorted out.
+SMS00037,+1-954-555-0138,2026-11-11T15:01:00,in,No voy a pagar hasta que arreglen la gotera del techo
+SMS00011,+1-954-555-0108,2026-11-12T09:23:00,in,I'll try to get you something next week
+SMS00053,+1-954-555-0190,2026-11-12T15:00:00,in,Hi is the 2 bedroom still available?
+SMS00002,+1-954-555-0166,2026-11-13T12:26:00,in,"Sorry about that, I get paid Friday. I'll send the full $1,750 then."
+SMS00054,+1-954-555-0191,2026-11-13T15:00:00,in,"Hola, quién es? me llegó este número"
+SMS00001,+1-954-555-0166,2026-11-13T16:13:00,out,"Hi, rent for November hasn't come in yet."
+SMS00015,+1-954-555-0115,2026-11-14T15:15:00,out,"Hi, just a reminder that rent is past due."
+SMS00052,+1-954-555-0112,2026-11-15T10:16:00,in,"Ya le mandé la renta, gracias"
+SMS00005,+1-954-555-0102,2026-11-16T11:05:00,out,"Checking in, I don't see November's rent."
+SMS00024,+1-954-555-0113,2026-11-16T12:12:00,in,"Sorry for the delay, sending the full rent Wednesday"
+SMS00006,+1-954-555-0102,2026-11-16T18:18:00,in,"I already paid you through Zelle on the 1st, please check again"
+SMS00016,+1-954-555-0115,2026-11-18T11:28:00,out,Following up again on November rent.
+SMS00028,+1-954-555-0101,2026-11-19T18:04:00,in,"Le mandé $650 hoy, el resto ($650) se lo mando el 28"
+SMS00036,+1-954-555-0116,2026-11-19T19:48:00,in,Mi esposo perdió el trabajo y estamos pasando por un momento difícil. Le pago apenas pueda.

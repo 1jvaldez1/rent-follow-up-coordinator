@@ -281,6 +281,110 @@ def build_payments(rng: random.Random, leases: list[Lease]):
     return zelle, reexport, cash, pkey, ckey
 
 
+WEEKDAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+OPEN_SCENARIOS = ("unpaid", "partial", "reversed", "unknown_sender", "paid_late")
+
+
+def phone_for(index: int) -> str:
+    # 555-01xx numbers are reserved for fiction, so none of these can reach a real person.
+    return f"+1-954-555-{100 + index:04d}"
+
+
+def resolve_date(rule, msg_day: date):
+    if rule is None:
+        return None
+    kind, _, arg = rule.partition(":")
+    if kind == "offset":
+        return msg_day + timedelta(days=int(arg))
+    if kind == "day":
+        return date(PERIOD_YEAR, PERIOD_MONTH, int(arg))
+    if kind == "next":
+        ahead = (WEEKDAYS[arg] - msg_day.weekday()) % 7 or 7
+        return msg_day + timedelta(days=ahead)
+    raise ValueError(rule)
+
+
+def build_messages(leases: list[Lease], ckey: list[dict]):
+    """Assign each hand-written thread to a tenant who speaks its language and build the
+    company-phone export, a repeat export, call notes and the thread answer key.
+
+    Threads that only make sense for a tenant who has not paid ("open") take tenants with
+    open November cases first. There are fewer of those than threads (only 6 of 21
+    Spanish-speaking tenants), so some threads land on tenants who paid on time. The threads
+    exist to evaluate extraction (B7); they are not meant to agree with the payment data.
+    """
+    from thread_corpus import CALL_NOTES, THREADS
+
+    rng = random.Random(SEED + 1)        # separate stream: the payment data does not change
+    scenario = {k["lease_id"]: k["scenario"] for k in ckey}
+    current = [l for l in leases if l.status == "Current"]
+    phones = {l.lease_id: phone_for(i + 1) for i, l in enumerate(current)}
+
+    pools: dict[tuple[str, bool], list[Lease]] = {}
+    for lang in ("en", "es"):
+        group = [l for l in current if l.language == lang]
+        rng.shuffle(group)
+        pools[(lang, True)] = [l for l in group if scenario[l.lease_id] in OPEN_SCENARIOS]
+        pools[(lang, False)] = [l for l in group if scenario[l.lease_id] not in OPEN_SCENARIOS]
+
+    def take(lang: str, wants_open: bool) -> Lease:
+        first, second = pools[(lang, wants_open)], pools[(lang, not wants_open)]
+        return (first or second).pop(0)
+
+    export, key_rows, assigned = [], [], []
+    msg_counter = 0
+    for t in sorted(THREADS, key=lambda t: not t["open"]):   # open threads pick first
+        lease = take(t["lang"], t["open"])
+        assigned.append((t["id"], lease.lease_id))
+        half = int(round(lease.rent / 2 / 25) * 25)
+        amounts = {"rent": lease.rent, "half": half, "rest": lease.rent - half}
+        ids, days = [], []
+        for offset, direction, text in t["msgs"]:
+            msg_counter += 1
+            mid = f"SMS{msg_counter:05d}"
+            day = min(lease.due_date + timedelta(days=offset), AS_OF)
+            hour = 9 + (msg_counter * 7) % 11
+            export.append({"message_id": mid, "phone": phones[lease.lease_id],
+                           "timestamp": f"{day.isoformat()}T{hour:02d}:{(msg_counter * 13) % 60:02d}:00",
+                           "direction": direction,
+                           "text": text.format(rent=f"${lease.rent:,}", half=f"${half:,}",
+                                               rest=f"${lease.rent - half:,}")})
+            ids.append(mid)
+            days.append(day)
+        if not t["labels"]:
+            key_rows.append({"thread_id": t["id"], "lease_id": lease.lease_id, "language": t["lang"],
+                             "case_id": f"C-{lease.lease_id}-{PERIOD}", "type": "NONE", "amount": "",
+                             "date": "", "message_ids": " ".join(ids), "note": "no candidate expected"})
+        for lab in t["labels"]:
+            first_msg = lab["msgs"][0]
+            amount = lab.get("amount")
+            amount = amounts.get(amount, amount) if amount is not None else ""
+            when = resolve_date(lab.get("date"), days[first_msg])
+            key_rows.append({"thread_id": t["id"], "lease_id": lease.lease_id, "language": t["lang"],
+                             "case_id": f"C-{lease.lease_id}-{PERIOD}", "type": lab["type"],
+                             "amount": amount, "date": when.isoformat() if when else "",
+                             "message_ids": " ".join(ids[i] for i in lab["msgs"]),
+                             "note": lab.get("note", "")})
+
+    # Two texts from numbers no lease registers: E3 must hold them, never guess (FR-05).
+    for i, text in enumerate(["Hi is the 2 bedroom still available?", "Hola, quién es? me llegó este número"]):
+        msg_counter += 1
+        export.append({"message_id": f"SMS{msg_counter:05d}", "phone": f"+1-954-555-{190 + i:04d}",
+                       "timestamp": f"2026-11-{12 + i:02d}T15:00:00", "direction": "in", "text": text})
+
+    export.sort(key=lambda r: (r["timestamp"], r["message_id"]))
+    reexport = [dict(r) for r in export[-5:]]                  # repeat-import test (FR-17)
+
+    notes = []
+    for i, n in enumerate(CALL_NOTES):
+        lease = pools[("en", True)][i] if len(pools[("en", True)]) > i else pools[("en", False)][i]
+        day = min(lease.due_date + timedelta(days=n["offset"]), AS_OF)
+        notes.append({"note_id": f"CALL{i + 1:03d}", "lease_id": lease.lease_id,
+                      "timestamp": f"{day.isoformat()}T17:30:00", "text": n["text"]})
+    phone_rows = [{"lease_id": lid, "phone": p} for lid, p in phones.items()]
+    return export, reexport, notes, key_rows, phone_rows, assigned
+
+
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
@@ -303,7 +407,12 @@ Names are random combinations of common first and last names.
 | `payments_zelle_2026-11_reexport.csv` | Copy of the last 6 November rows | Repeat-import test (R10, FR-17) |
 | `cash_entries_2026-11.csv` | Generated | Cash payments the owner enters by hand |
 | `answer_key_payments.csv` | Generated | Expected status and lease for every payment row |
-| `answer_key_cases.csv` | Generated | Expected November case per lease as of {as_of} |
+| `answer_key_cases.csv` | Generated | Expected November case per lease as of {as_of}, with no promises confirmed |
+| `tenant_phones.csv` | Generated (555-01xx fictional numbers) | Phone number registered per current lease, used by message intake (E3) |
+| `company_phone_export_2026-11.csv` | Hand-written threads (`scripts/thread_corpus.py`) assigned to tenants | Text export from the company phone, input to E3 |
+| `company_phone_export_2026-11_repeat.csv` | Copy of the last 5 messages | Repeat-import test for messages (R10, FR-17) |
+| `call_notes_2026-11.csv` | Hand-written | Call notes the owner types in |
+| `answer_key_threads.csv` | Hand-written labels in `scripts/thread_corpus.py` | Expected candidates per thread, used to evaluate extraction (B7, NFR-08) |
 
 ## Counts
 
@@ -311,6 +420,15 @@ Names are random combinations of common first and last names.
 - Units: 80 (four units have both an ended and a current lease)
 - Spanish-preferring tenants: {n_es}
 - Zelle rows: {n_zelle}; re-export rows: {n_reexport}; cash entries: {n_cash}
+
+## Text threads
+
+- {n_threads} threads ({n_threads_en} English, {n_threads_es} Spanish), {n_labels} expected candidates,
+  plus 2 messages from unregistered numbers.
+- Threads are assigned to tenants by language. Threads that only make sense for a tenant who has not
+  paid go first to tenants with open November cases, but there are not enough of those (only 6 of 21
+  Spanish-speaking tenants), so some threads sit on tenants who paid on time. The threads evaluate
+  extraction; they are not meant to agree with the payment data.
 
 ## Scenario mix (current leases)
 
@@ -323,6 +441,7 @@ they are used as evidence. Record the check here.
 
 - [ ] `answer_key_cases.csv` checked by hand (date, initials):
 - [ ] `answer_key_payments.csv` checked by hand (date, initials):
+- [ ] `answer_key_threads.csv` checked by hand against the message text (date, initials):
 """
 
 
@@ -361,12 +480,25 @@ def main() -> None:
     write_csv(out / "answer_key_cases.csv", ckey, ["lease_id", "period", "due_date", "late_after", "amount_due",
                                                    "expected_paid", "expected_balance", "expected_state", "scenario", "note"])
 
+    export, reexport, notes, tkey, phone_rows, _ = build_messages(leases, ckey)
+    mfields = ["message_id", "phone", "timestamp", "direction", "text"]
+    write_csv(out / "tenant_phones.csv", phone_rows, ["lease_id", "phone"])
+    write_csv(out / "company_phone_export_2026-11.csv", export, mfields)
+    write_csv(out / "company_phone_export_2026-11_repeat.csv", reexport, mfields)
+    write_csv(out / "call_notes_2026-11.csv", notes, ["note_id", "lease_id", "timestamp", "text"])
+    write_csv(out / "answer_key_threads.csv", tkey,
+              ["thread_id", "lease_id", "language", "case_id", "type", "amount", "date", "message_ids", "note"])
+
     current = [l for l in leases if l.status == "Current"]
     (out / "DATA_INVENTORY.md").write_text(INVENTORY.format(
         seed=SEED, as_of=AS_OF.isoformat(), n_leases=len(leases), n_current=len(current),
         n_ended=len(leases) - len(current), n_es=sum(l.language == "es" for l in leases),
         n_zelle=len(zelle), n_reexport=len(reexport), n_cash=len(cash),
         scenario_table="\n".join(f"- `{name}`: {n}" for name, n in SCENARIOS),
+        n_threads=len({r["thread_id"] for r in tkey}),
+        n_threads_en=len({r["thread_id"] for r in tkey if r["language"] == "en"}),
+        n_threads_es=len({r["thread_id"] for r in tkey if r["language"] == "es"}),
+        n_labels=sum(r["type"] != "NONE" for r in tkey),
     ), encoding="utf-8")
     print(f"Wrote {len(leases)} leases, {len(zelle)} Zelle rows, {len(cash)} cash entries to {out}")
 

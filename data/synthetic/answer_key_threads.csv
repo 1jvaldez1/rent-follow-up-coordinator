@@ -1,0 +1,65 @@
+thread_id,lease_id,language,case_id,type,amount,date,message_ids,note
+EN01,L066,en,C-L066-2026-11,firm promise,1750,2026-11-20,SMS00002,
+EN01,L066,en,C-L066-2026-11,reason note,,,SMS00002,waiting on paycheck
+EN02,L062,en,C-L062-2026-11,payment claim,600,,SMS00003,
+EN02,L062,en,C-L062-2026-11,firm promise,600,2026-11-25,SMS00003,
+EN03,L022,en,C-L022-2026-11,reason note,,,SMS00004,work hours reduced
+EN03,L022,en,C-L022-2026-11,unclear promise,825,,SMS00004,
+EN04,L002,en,C-L002-2026-11,payment claim,,,SMS00006,
+EN06,L041,en,C-L041-2026-11,arrangement claim,,,SMS00008,says owner allowed paying on the 25th
+EN06,L041,en,C-L041-2026-11,firm promise,1150,2026-11-25,SMS00008,
+EN07,L074,en,C-L074-2026-11,unclear promise,,,SMS00009,
+EN07,L074,en,C-L074-2026-11,firm promise,1925,2026-11-11,SMS00010,
+EN08,L008,en,C-L008-2026-11,unclear promise,,,SMS00011,
+EN09,L032,en,C-L032-2026-11,sensitive mention,,,SMS00012,hardship: family member hospitalized
+EN09,L032,en,C-L032-2026-11,unclear promise,,,SMS00012,
+EN10,L067,en,C-L067-2026-11,sensitive mention,,,SMS00013,legal: deposit dispute
+EN12,L036,en,C-L036-2026-11,firm promise,600,2026-11-07,SMS00014,
+EN12,L036,en,C-L036-2026-11,firm promise,600,2026-11-25,SMS00014,
+EN13,L015,en,C-L015-2026-11,NONE,,,SMS00015 SMS00016,no candidate expected
+EN14,L052,en,C-L052-2026-11,firm promise,1875,2026-11-09,SMS00018,
+EN15,L055,en,C-L055-2026-11,payment claim,,,SMS00019,
+EN15,L055,en,C-L055-2026-11,reason note,,,SMS00019,car repair expense
+EN15,L055,en,C-L055-2026-11,unclear promise,,,SMS00019,
+EN16,L035,en,C-L035-2026-11,reason note,,,SMS00020,moving out
+EN17,L054,en,C-L054-2026-11,firm promise,500,2026-11-13,SMS00021,
+EN17,L054,en,C-L054-2026-11,unclear promise,,,SMS00021,
+EN18,L059,en,C-L059-2026-11,unclear promise,,,SMS00023,
+EN18,L059,en,C-L059-2026-11,reason note,,,SMS00023,waiting on tax refund
+EN19,L013,en,C-L013-2026-11,firm promise,2075,2026-11-18,SMS00024,
+EN20,L029,en,C-L029-2026-11,firm promise,1725,2026-11-07,SMS00025,
+ES01,L072,es,C-L072-2026-11,firm promise,1650,2026-11-13,SMS00027,
+ES01,L072,es,C-L072-2026-11,reason note,,,SMS00027,waiting on paycheck
+ES02,L001,es,C-L001-2026-11,payment claim,650,,SMS00028,
+ES02,L001,es,C-L001-2026-11,firm promise,650,2026-11-28,SMS00028,
+ES03,L068,es,C-L068-2026-11,reason note,,,SMS00029,work hours reduced
+ES03,L068,es,C-L068-2026-11,unclear promise,900,,SMS00029,
+ES04,L075,es,C-L075-2026-11,payment claim,,,SMS00031,
+ES06,L078,es,C-L078-2026-11,arrangement claim,,,SMS00032,says owner allowed paying on the 25th
+ES06,L078,es,C-L078-2026-11,firm promise,2075,2026-11-25,SMS00032,
+ES07,L018,es,C-L018-2026-11,unclear promise,,,SMS00033,
+ES07,L018,es,C-L018-2026-11,firm promise,1925,2026-11-11,SMS00034,
+ES08,L020,es,C-L020-2026-11,unclear promise,,,SMS00035,
+ES09,L016,es,C-L016-2026-11,sensitive mention,,,SMS00036,hardship: spouse lost job
+ES09,L016,es,C-L016-2026-11,reason note,,,SMS00036,spouse lost job
+ES09,L016,es,C-L016-2026-11,unclear promise,,,SMS00036,
+ES10,L038,es,C-L038-2026-11,sensitive mention,,,SMS00037,repair dispute: roof leak
+ES12,L027,es,C-L027-2026-11,firm promise,475,2026-11-07,SMS00038,
+ES12,L027,es,C-L027-2026-11,firm promise,475,2026-11-25,SMS00038,
+ES13,L043,es,C-L043-2026-11,NONE,,,SMS00039,no candidate expected
+ES14,L045,es,C-L045-2026-11,firm promise,1750,2026-11-09,SMS00041,
+ES15,L079,es,C-L079-2026-11,payment claim,,,SMS00042,
+ES15,L079,es,C-L079-2026-11,reason note,,,SMS00042,car repair expense
+ES15,L079,es,C-L079-2026-11,unclear promise,,,SMS00042,
+ES16,L014,es,C-L014-2026-11,sensitive mention,,,SMS00043,hardship: child hospitalized
+ES16,L014,es,C-L014-2026-11,reason note,,,SMS00043,"unable to work, child hospitalized"
+ES17,L057,es,C-L057-2026-11,firm promise,500,2026-11-06,SMS00044,
+ES17,L057,es,C-L057-2026-11,unclear promise,,,SMS00044,
+ES18,L017,es,C-L017-2026-11,unclear promise,,,SMS00046,
+ES18,L017,es,C-L017-2026-11,reason note,,,SMS00046,waiting on tax refund
+ES19,L046,es,C-L046-2026-11,firm promise,1975,2026-11-11,SMS00047,
+ES20,L056,es,C-L056-2026-11,firm promise,1025,2026-11-07,SMS00048,
+EN05,L061,en,C-L061-2026-11,sensitive mention,,,SMS00049,repair dispute: air conditioning
+EN11,L030,en,C-L030-2026-11,payment claim,,,SMS00050,
+ES05,L060,es,C-L060-2026-11,sensitive mention,,,SMS00051,repair: water heater
+ES11,L012,es,C-L012-2026-11,payment claim,,,SMS00052,
