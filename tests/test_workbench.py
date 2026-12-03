@@ -224,3 +224,20 @@ def test_screen_keeps_the_selected_case_when_a_run_changes_the_list(tmp_path, mo
     at.sidebar.date_input[0].set_value(date(2026, 11, 30)).run()
     engine()            # the promise date passed unpaid: the owner's rule escalates it
     assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Escalated")
+
+
+def test_screen_extraction_button_with_genai_down_warns_and_keeps_working(tmp_path, monkeypatch):
+    """NFR-16 on the screen: with no key, pressing extract shows a warning; the list still shows."""
+    testing = pytest.importorskip("streamlit.testing.v1")
+    from rent_coordinator import llm
+    monkeypatch.setattr(llm, "_load_dotenv", lambda: None)         # never read a real .env in tests
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()
+    next(b for b in at.sidebar.button if b.label.startswith("Extract from new texts")).click().run()
+    assert not at.exception
+    assert any("GenAI service unavailable" in w.value for w in at.sidebar.warning)
+    assert any("Daily follow-up list: 20 cases" in s.value for s in at.subheader)

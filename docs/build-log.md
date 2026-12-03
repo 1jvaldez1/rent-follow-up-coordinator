@@ -13,7 +13,7 @@ Status: Done, In progress, Not started, Cut.
 | B4 | E3 Message Intake | FR-05, FR-17 tests pass; unknown numbers are held | Done | V-07 |
 | B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Done | V-08, V-09 |
 | Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | Met early (Wed night) | V-09 |
-| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Not started | |
+| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | In progress: adapter, extraction, gate, scorer and outage test done; live evaluation (Haiku, then Sonnet) pending | V-14, V-15, V-16; V-17 pending |
 | B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Not started | |
 | B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
 | B9 | End-to-end run | S1 to S5 and acceptance conditions pass; NFR-06 timing; owner walkthrough (NFR-07) | Not started | |
@@ -35,7 +35,7 @@ Status: Done, In progress, Not started, Cut.
   the next run because the days-overdue condition escalated it again (see CH-10).
 
 ### 2026-12-02 (late evening)
-- Wrote 40 labeled text threads (20 English, 20 Spanish; 64 expected candidates) in
+- Wrote 40 labeled text threads (20 English, 20 Spanish; 62 expected candidates) in
   `scripts/thread_corpus.py`, with written labeling rules at the top of the file. The generator now
   also writes phone numbers, the company-phone export, a repeat export, call notes and
   `answer_key_threads.csv`. The payment data and its answer keys are unchanged.
@@ -61,3 +61,14 @@ Status: Done, In progress, Not started, Cut.
 - Owner's rules from the follow-up conversation built (CH-17 to CH-20, stakeholder-notes.md):
   late on the late date, one broken promise escalates, plain-words flags, late fees shown not charged.
   Tenant score parked (CH-21). 99 tests pass.
+
+### 2026-12-03 (afternoon)
+- B7 built (extraction half of E6): the GenAI adapter (`llm.py`: Claude API, Ollama, recorded
+  replay), the versioned prompt (`extraction_prompt.py`, `extract-v1`), E6 extraction with the
+  format check and the gate (`extraction.py`), the scorer (`evaluation.py`), and two scripts:
+  `scripts/evaluate_extraction.py` (the only code that calls the API) and `scripts/outage_test.py`.
+- The screen has an "Extract from new texts" button; each candidate shows the model, prompt
+  version and the words it came from. Unextracted threads show in Manual queues.
+- 31 new tests plus one screen test, all offline; 130 pass. Six rules broken on purpose were each
+  caught (V-15). The outage test passes against a real refused connection (V-16).
+- Next: the live evaluation on Haiku, then Sonnet (V-17), after the thread labels are checked by hand.

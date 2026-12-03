@@ -1,0 +1,1762 @@
+diff --git a/.env.example b/.env.example
+index 424c483..0907796 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,13 +1,18 @@
+ # Copy this file to .env and fill in your own values. Never commit .env.
+ 
+-# Which GenAI provider the extraction adapter uses: "anthropic" (default) or "ollama".
++# Which GenAI provider the extraction adapter uses: "anthropic" (default), "ollama" or "recorded".
+ # With no provider reachable, the prototype still runs: candidates are entered by hand (NFR-16).
+ LLM_PROVIDER=anthropic
+ 
+ # Hosted provider
+ ANTHROPIC_API_KEY=
+-ANTHROPIC_MODEL=claude-sonnet-5-5
++# Develop on Haiku; the final evaluation also runs Sonnet (scripts/evaluate_extraction.py --model ...).
++# Changing the model switches extraction off until that model is evaluated (gate, eval/gate.json).
++ANTHROPIC_MODEL=claude-haiku-5-5
+ 
+ # Local provider (optional)
+ OLLAMA_HOST=http://localhost:11434
+ OLLAMA_MODEL=qwen2.5:7b
++
++# Replay a saved evaluation run instead of calling a service (no key needed)
++# LLM_RECORDING=eval/recordings/claude-haiku-5-5_extract-v1.json
+diff --git a/README.md b/README.md
+index 4008ee4..709cbe2 100644
+--- a/README.md
++++ b/README.md
+@@ -16,3 +16,20 @@ pytest                               # runs the store and data tests
+ ```
+ 
+ All data in this repository is synthetic. See [data/synthetic/DATA_INVENTORY.md](data/synthetic/DATA_INVENTORY.md).
++
++## GenAI extraction (B7)
++
++Tests never call a GenAI service. To evaluate extraction on the 40 labeled threads with your own key
++(copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`):
++
++```bash
++pip install -e ".[dev,ui,llm]"
++python scripts/evaluate_extraction.py --record        # model from .env (Haiku), about $0.01
++python scripts/evaluate_extraction.py --record --model claude-sonnet-5-5   # about $0.25
++python scripts/outage_test.py                         # NFR-16: everything works with GenAI down
++```
++
++Results go to `eval/results/`. `eval/gate.json` switches extraction on per language only when
++firm-promise extraction meets NFR-08 (precision at least 95%, recall at least 85%) for that model
++and prompt version. In the workbench, "Extract from new texts" proposes candidates; nothing
++changes a case until a person confirms it.
+diff --git a/app/workbench_app.py b/app/workbench_app.py
+index 3cc0884..4f0f376 100644
+--- a/app/workbench_app.py
++++ b/app/workbench_app.py
+@@ -16,6 +16,7 @@ import streamlit as st
+ 
+ from rent_coordinator.case_engine import CaseEngine
+ from rent_coordinator.demo import load_november
++from rent_coordinator.extraction import extract_pending, pending_cases
+ from rent_coordinator.message_intake import attach_by_hand, thread
+ from rent_coordinator.payment_intake import match_by_hand
+ from rent_coordinator.queues import daily_list, import_status, manual_queues
+@@ -80,6 +81,24 @@ if st.sidebar.button("Run Case Engine"):
+     changed = CaseEngine(store).run(as_of)
+     st.sidebar.write(changed)
+ 
++waiting = len(pending_cases(store))
++if st.sidebar.button(f"Extract from new texts (GenAI): {waiting} thread(s)", disabled=waiting == 0,
++                     help="Proposes candidates for review. Nothing changes a case until a person confirms it."):
++    with st.spinner("Sending one thread at a time..."):
++        rep = extract_pending(store)
++    if rep.outage:
++        st.sidebar.warning(f"GenAI service unavailable: {rep.outage}. Cases and the daily list still work; "
++                           "enter candidates by hand from the case view.")
++    if rep.cases_sent:
++        st.sidebar.success(f"{len(rep.candidates)} candidate(s) from {len(rep.cases_sent)} thread(s) "
++                           f"({rep.model}, {rep.prompt_version}). Review them in each case.")
++    if rep.gated_off:
++        langs = sorted({lang for _, lang in rep.gated_off})
++        st.sidebar.info(f"Extraction is off for {', '.join(langs)} until this model and prompt pass the "
++                        f"labeled test (C8). {len(rep.gated_off)} thread(s) wait in Manual queues.")
++    if rep.refused:
++        st.sidebar.error(f"{len(rep.refused)} reply(ies) refused by the format check; see the audit log.")
++
+ status = import_status(store, as_of)
+ st.sidebar.caption(f"Latest payment import: {status['latest_import'] or 'none'}"
+                    + ("  **(stale)**" if status["stale"] else ""))
+@@ -153,7 +172,9 @@ with tab_case:
+             b = c.body
+             st.markdown(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
+                         f"amount {money(b.get('amount'))} · date {b.get('date') or '-'} · from {', '.join(b['message_ids'])}"
+-                        + (f"  \n_{b['note']}_" if b.get("note") else ""))
++                        + (f"  \n_{b['note']}_" if b.get("note") else "")
++                        + (f"  \nProposed by {b['model']} ({b['prompt_version']}) from: \"{b.get('evidence', '')}\""
++                           if b.get("source") == "genai" else ""))
+             if c.status == "Candidate":
+                 k1, k2 = st.columns(2)
+                 if k1.button("Confirm", key=f"conf-{c.rid}"):
+diff --git a/docs/ai-assistance-log.md b/docs/ai-assistance-log.md
+index 20a310b..22ce7cc 100644
+--- a/docs/ai-assistance-log.md
++++ b/docs/ai-assistance-log.md
+@@ -96,3 +96,21 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
+   escalation was treated as coming after it (fixed by ordering on the audit log); a promise broken
+   while a case was already escalated was not recorded.
+ - **Reviewed by me:** _(date)_
++
++## 2026-12-03: B7 GenAI adapter and promise extraction
++
++- **Decisions made by me (before the code):** Claude API through one adapter, Ollama kept as a
++  setting; my own API key with a $5 limit, kept only in my `.env`; develop on Haiku, evaluate on
++  Haiku and Sonnet; tests stay offline; only synthetic data is sent.
++- **AI contribution:** wrote `llm.py`, `extraction_prompt.py` (prompt `extract-v1`), `extraction.py`,
++  `evaluation.py`, `scripts/evaluate_extraction.py`, `scripts/outage_test.py`, the screen button and
++  `tests/test_extraction.py`. Proposed that the model report how a date was said and the code compute
++  the date (CH-22), refusing a malformed reply whole (CH-23), and the gate file (CH-24).
++- **Prompt:** written for this project. Its two examples are invented and are not in the labeled set,
++  so the evaluation does not test the model on examples it was shown.
++- **Defects found before delivery:** the AI's first test helper built every date form at once and
++  crashed on a weekday; the test counts assumed 64 candidates, but the key's 64 rows include 2
++  "none expected" rows (62 candidates; CH-12 corrected).
++- **Validation:** offline tests and six mutation checks (V-14, V-15); outage test against a real
++  refused connection (V-16). The live evaluation (V-17) uses my labels, which I check by hand first.
++- **Reviewed by me:** _(date, what you checked or changed)_
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 2eff6fa..c500e99 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -14,7 +14,7 @@ writes to the store (E4). Only E1 and E6 call the GenAI service.
+ | E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Built (B4) |
+ | E4 Case Record and State Store | Holds every record, its status and source link; enforces write rules | `src/rent_coordinator/store.py` (`Store`) | Built (B2) |
+ | E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built (B3): R1 to R7; R7 conflicts and R8 come with B8; R9 belongs to E7 (B5) |
+-| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py`, `drafting.py` | Not started (B7, B8) |
++| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py` (E6 extraction), `extraction_prompt.py` (versioned prompt), `llm.py` (the one GenAI adapter); `drafting.py` (B8) | Extraction built (B7); live evaluation pending. Drafting with B8 |
+ | E7 Task and Queue Service | Builds the daily list and manual queues; changes no record | `src/rent_coordinator/queues.py` | Built (B5) |
+ | E8 Review Workbench | Shows items beside sources; records reviews, approvals, decisions | `src/rent_coordinator/workbench.py` (actions, role checks); `app/workbench_app.py` (Streamlit screen) | Built (B5) |
+ | E9 Outcome and Audit Record | Append-only history of accepted and refused writes | `src/rent_coordinator/store.py` (`audit_events` table) | Built (B2) |
+@@ -49,8 +49,8 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
+ | C4 | Owner-only: approve or send a draft, record a decision, resolve a flag, end a lease | `Store._check`, `OWNER_ONLY`, and `workbench._owner_only` before every owner action | `test_c4_*`, `test_nfr05_*`, screen smoke test | Built (two layers) |
+ | C5 | No interface to a tenant; owner sends from his phone and marks Sent | Boundary: no send function exists; `mark_sent` only records it | Code review; `test_owner_edit_of_draft_is_recorded` | Built |
+ | C6 | Term, candidate, flag, allocation, payment, message need a source link | `_source_missing` | `test_c6_*` | Built |
+-| C7 | GenAI reachable only from E1 and E6; format check; model and prompt versions recorded | LLM adapter | B7 tests | Not started |
+-| C8 | Extraction switched on per language only after the labeled test set meets its threshold | Evaluation gate | B7 evaluation | Not started |
++| C7 | GenAI reachable only from E1 and E6; format check; model and prompt versions recorded | `llm.py` imported only by `extraction.py`; `extraction.check_reply` refuses a malformed reply whole; every candidate carries provider, model and prompt version | `test_only_e6_reaches_the_genai_service`, `test_reply_out_of_form_*`, `test_candidates_are_candidate_status_*` | Built |
++| C8 | Extraction switched on per language only after the labeled test set meets its threshold | `extraction.Gate` reads `eval/gate.json`, written by `scripts/evaluate_extraction.py` per model and prompt version (CH-24) | `test_without_an_evaluation_nothing_is_sent`, `test_gate_switches_on_one_language_only`, `test_changed_prompt_or_model_*` | Built; gate entries come from the live evaluation |
+ | C9 | Drafts filled only from owner-approved templates; no legal wording | Drafting | B8 tests | Not started |
+ | C10 | Every accepted and refused write is appended to an audit log with no update or delete | `audit_events` + SQLite triggers | `test_every_accepted_write_*`, `test_audit_log_is_append_only` | Built |
+ | C11 | Synthetic data only; tenants identified by ID; E3 accepts company-phone exports only | `scripts/generate_data.py`, `DATA_INVENTORY.md`, `import_messages` | `test_every_file_is_in_the_inventory`, `test_c11_*` | Built |
+@@ -70,3 +70,24 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
+ | R9 | Stale import | `queues.import_status` | `test_r9_*` | Built |
+ | R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |
+ | Fees | Late fees (owner schedule, CH-20) | `CaseEngine._late_fees` | `test_late_fees_follow_the_owner_schedule` | Built: shown, never added to the balance |
++
++## GenAI access (B7)
++
++One adapter, `llm.py`, with one call: `complete_json(system, user, schema)`. The provider is a
++setting in `.env` (CH-07): `anthropic` (Claude API, default; model in `ANTHROPIC_MODEL`),
++`ollama` (local model) or `recorded` (replays a saved evaluation run, no network). Any failure to
++get an answer raises `LLMUnavailable`, which E6 treats as an outage (NFR-16).
++
++How one thread is extracted:
++
++1. E6 picks cases with tenant texts still in Attached status, one thread at a time.
++2. The gate (C8) is checked for the tenant's language and the current model and prompt version.
++   Off: the thread waits in the `texts_to_review` queue.
++3. The thread is sent with the day and weekday of each message and the rent. No name, phone
++   number or tenant ID is sent (NFR-01).
++4. The model answers through a forced tool call, so the reply is one JSON object. It says how
++   a date or amount was said; E6 computes the actual date and amount (CH-22).
++5. The format check (C7) refuses the whole reply if any item is out of form (CH-23).
++6. Each item is written as a Candidate (C2), linked to its messages (C6), with provider, model,
++   prompt version and the words it came from. The messages are marked Extracted.
++7. Nothing changes a case until a person confirms or corrects the candidate in E8.
+diff --git a/docs/build-log.md b/docs/build-log.md
+index 049bb8e..4dfcc45 100644
+--- a/docs/build-log.md
++++ b/docs/build-log.md
+@@ -13,7 +13,7 @@ Status: Done, In progress, Not started, Cut.
+ | B4 | E3 Message Intake | FR-05, FR-17 tests pass; unknown numbers are held | Done | V-07 |
+ | B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Done | V-08, V-09 |
+ | Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | Met early (Wed night) | V-09 |
+-| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Not started | |
++| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | In progress: adapter, extraction, gate, scorer and outage test done; live evaluation (Haiku, then Sonnet) pending | V-14, V-15, V-16; V-17 pending |
+ | B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Not started | |
+ | B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
+ | B9 | End-to-end run | S1 to S5 and acceptance conditions pass; NFR-06 timing; owner walkthrough (NFR-07) | Not started | |
+@@ -35,7 +35,7 @@ Status: Done, In progress, Not started, Cut.
+   the next run because the days-overdue condition escalated it again (see CH-10).
+ 
+ ### 2026-12-02 (late evening)
+-- Wrote 40 labeled text threads (20 English, 20 Spanish; 64 expected candidates) in
++- Wrote 40 labeled text threads (20 English, 20 Spanish; 62 expected candidates) in
+   `scripts/thread_corpus.py`, with written labeling rules at the top of the file. The generator now
+   also writes phone numbers, the company-phone export, a repeat export, call notes and
+   `answer_key_threads.csv`. The payment data and its answer keys are unchanged.
+@@ -61,3 +61,14 @@ Status: Done, In progress, Not started, Cut.
+ - Owner's rules from the follow-up conversation built (CH-17 to CH-20, stakeholder-notes.md):
+   late on the late date, one broken promise escalates, plain-words flags, late fees shown not charged.
+   Tenant score parked (CH-21). 99 tests pass.
++
++### 2026-12-03 (afternoon)
++- B7 built (extraction half of E6): the GenAI adapter (`llm.py`: Claude API, Ollama, recorded
++  replay), the versioned prompt (`extraction_prompt.py`, `extract-v1`), E6 extraction with the
++  format check and the gate (`extraction.py`), the scorer (`evaluation.py`), and two scripts:
++  `scripts/evaluate_extraction.py` (the only code that calls the API) and `scripts/outage_test.py`.
++- The screen has an "Extract from new texts" button; each candidate shows the model, prompt
++  version and the words it came from. Unextracted threads show in Manual queues.
++- 31 new tests plus one screen test, all offline; 130 pass. Six rules broken on purpose were each
++  caught (V-15). The outage test passes against a real refused connection (V-16).
++- Next: the live evaluation on Haiku, then Sonnet (V-17), after the thread labels are checked by hand.
+diff --git a/docs/changes-from-design.md b/docs/changes-from-design.md
+index 52a15b2..9b8f23a 100644
+--- a/docs/changes-from-design.md
++++ b/docs/changes-from-design.md
+@@ -16,7 +16,7 @@ their rationale and effect. Each entry names what changed, why, and what it affe
+ | CH-09 | 2026-12-02 | The Case Engine recomputes every allocation and state on each run instead of applying events one at a time | Makes R3 (reversal reopens a case) fall out naturally and makes runs repeatable | Running the engine twice on the same date writes nothing (tested) |
+ | CH-10 | 2026-12-02 | After an owner decision on a case, only a new escalation reason escalates it again | Found by testing: the days-overdue condition re-escalated a case the owner had just put on a payment plan, overruling him | Supports C4 and NFR-05; a broken payment plan shows as Promise broken on the list instead of re-escalating automatically |
+ | CH-11 | 2026-12-02 | Broken promises are counted per case (rent period), not per lease, and each broken promise counts once (recorded by its source) | Simplest reading of R7 that the case record can hold. The first version counted state changes, so re-running the engine on different dates counted the same promise twice (found by hand, see V-10) | A tenant who breaks one promise in each of two months is not flagged by this condition |
+-| CH-12 | 2026-12-02 | The labeled thread set is 40 threads (64 expected candidates) instead of at least 100 | Deadline; each thread is hand-written and its labels must be checked by hand | Per-language accuracy (NFR-08) rests on 20 threads each, so the thresholds are reported with that sample size |
++| CH-12 | 2026-12-02 | The labeled thread set is 40 threads (62 expected candidates, 10 firm promises per language; the key's 64 rows include 2 "none expected" rows) instead of at least 100 | Deadline; each thread is hand-written and its labels must be checked by hand | Per-language accuracy (NFR-08) rests on 20 threads and 10 firm promises each. At that size the thresholds mean no wrong firm promise and at most one missed per language; results are reported with the counts |
+ | CH-13 | 2026-12-02 | "Company-phone export only" (C11) is enforced by the export's file name | The prototype has no phone integration to verify the source; the file name is the export's contract | A renamed personal export would pass; noted as a limitation |
+ | CH-14 | 2026-12-02 | Threads are assigned to tenants by language, not by payment scenario | Only 6 of 21 Spanish-speaking tenants have open November cases, fewer than the Spanish threads | Some threads describe late payment for tenants who paid on time; the threads evaluate extraction, not the Case Engine |
+ | CH-15 | 2026-12-02 | A candidate a person enters by hand is stored as Confirmed at once | The person entering it is the reviewer; a separate confirm step would ask them to approve their own entry | Manual entries still need a source message (C6) and record who entered them |
+@@ -26,3 +26,8 @@ their rationale and effect. Each entry names what changed, why, and what it affe
+ | CH-19 | 2026-12-02 | One flag per broken promise or plan, worded in plain language; an escalated case is released only by an owner decision recorded after the escalation (ordered by the audit log) | Each broken plan must reach the owner even after an earlier decision; the "11" the owner's tester read in a flag was the month inside its ID | A broken plan re-escalates a case with a new flag reading "Payment plan of $X for DATE not kept. Owner decides the next step." |
+ | CH-20 | 2026-12-02 | Late fees calculated and shown ($50 on the late date + $5 per day until paid in full), not added to the balance | Owner's schedule, applied at his discretion (stakeholder notes #3) | New decision types: charge late fee, waive late fee, notice served. Allocation and the answer keys are unchanged |
+ | CH-21 | 2026-12-02 | Tenant score requested by the owner: not built | Needs more discussion: the owner values discretion; a score that decides whose fees apply runs against NFR-11 | Recorded as future work; a factual payment-history view is the likely form |
++| CH-22 | 2026-12-03 | The model reports how a date or amount was said (a weekday, a day of the month, days after the message; a number, the full rent, half); E6's code turns it into a calendar date and a dollar amount | Calendar arithmetic and amounts are where a language model is least reliable, and a wrong date is the error NFR-08 weighs most. The resolution rules are the ones the labels were written with | The prompt never asks for a calendar date. `resolve_date` and `resolve_amount` are tested directly; a replay of the hand labels through the whole pipeline scores 100% |
++| CH-23 | 2026-12-03 | A reply that fails the format check is refused whole: nothing is written for that thread. A proposed firm promise missing its amount or date is kept, as an unclear promise | C7 asks for a format check but not what happens on failure. Writing part of a malformed reply would hide the failure. The downgrade applies the labeling rule (a firm promise has both) | The refusal is in the audit log (control C7) and the thread stays in the manual queue. The downgrade is noted on the candidate |
++| CH-24 | 2026-12-03 | The C8 gate is a file, `eval/gate.json`, with one entry per model and prompt version, written only by the evaluation script | Implements C8 (per-language switch) and NFR-10 (re-run after a change) with one mechanism | Changing `ANTHROPIC_MODEL` or the prompt version turns extraction off until the new combination is evaluated |
++| CH-25 | 2026-12-03 | Texts waiting for review are a derived manual queue (`texts_to_review`), computed by E7 from message status, not stored queue items | E6 may write only candidates, drafts and the Extracted status (C2); E7 changes no record | A thread shows in the queue whenever extraction is off for its language, the service is down, or its reply was refused |
++| CH-26 | 2026-12-03 | E6 reads tenant text messages only. Call notes and threads with no new tenant message are not sent | Call notes are typed by the owner, who enters any promise from a call by hand; they are not in the labeled set. An owner-only thread has nothing to extract | A promise heard on a call needs manual entry. 38 of the 40 labeled threads are sent; the 2 owner-only threads produce no candidates by construction |
+diff --git a/docs/traceability.md b/docs/traceability.md
+index dfb0341..f445167 100644
+--- a/docs/traceability.md
++++ b/docs/traceability.md
+@@ -14,9 +14,9 @@ Status: Met (tests pass), Partial, Not started, Cut.
+ | FR-03 | Match and allocate payments | E2, E4, E5 | R2, R3, C1 | B3 | `test_fr03_*`, `test_r2_*`, `test_r3_*`, V-04 | Met |
+ | FR-04 | Open cases on each due date | E5 | R1 | B3 | `test_fr04_every_case_matches_the_answer_key`, `test_r1_*`, V-04 | Met |
+ | FR-05 | Import texts and call notes | E3 | C11 | B4 | `test_fr05_*`, `test_call_notes_*`, V-07 | Met |
+-| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | | Not started |
++| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | `tests/test_extraction.py`, V-14, V-15; live: V-17 | Partial: built and tested offline; live evaluation pending |
+ | FR-07 | Clarify an unclear promise | E5, E6 | R6 | B8 | `test_r6_*` (action created; draft with B8) | Partial |
+-| FR-08 | Record reasons neutrally | E6 | C2 | B7 | | Not started |
++| FR-08 | Record reasons neutrally | E6 | C2 | B7 | Prompt asks for a neutral English note with no judgment; `test_perfect_model_*` (reason notes scored by type), V-14 | Partial: note wording checked by the reviewer; live evaluation pending |
+ | FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_fr09_*`, `test_c3_*`, V-08 | Met |
+ | FR-10 | Follow-up from confirmed promises | E5 | R4, R5 | B3 | `test_fr10_*`, `test_r4_*`, `test_r5_*`, V-05 | Met |
+ | FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | `test_fr11_*`, `test_r9_*`, V-08 | Met |
+@@ -24,26 +24,26 @@ Status: Met (tests pass), Partial, Not started, Cut.
+ | FR-13 | Flag conflicts | E5, E6, E8 | R7 | B8 | | Not started |
+ | FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*`, `test_broken_payment_plan_*`, V-13 | Partial: all R7 conditions except open conflicts (B8) |
+ | FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_fr15_*`, V-08 | Met |
+-| FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | | Not started |
++| FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | Extraction scored per language (V-14; live V-17); drafts with B8 | Partial |
+ | FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), V-04, V-07 | Met |
+ 
+ ## Non-functional requirements
+ 
+ | ID | Requirement | Elements | Controls | Step | Tests / evidence | Status |
+ |---|---|---|---|---|---|---|
+-| NFR-01 | Privacy | E3 | C11 | B1 | `test_every_file_is_in_the_inventory`, `test_c11_*`, V-01, V-07 | Met (hand check pending) |
++| NFR-01 | Privacy | E3, E6 | C11 | B1, B7 | `test_every_file_is_in_the_inventory`, `test_c11_*`, `test_prompt_sends_no_phone_or_tenant_id`, V-01, V-07, V-14 | Met (hand check pending) |
+ | NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_nfr05_*` (refusal logged at E8), `test_audit_log_is_append_only`, V-08 | Met |
+ | NFR-03 | Source traceability | E4 | C6 | B2 | `test_c6_*`, V-02 | Met |
+ | NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
+ | NFR-05 | Retained human authority | E8 | C4, C5 | B5, B9 | `test_nfr05_*`, screen smoke test, V-08, V-09; owner walkthrough with B9 | Partial (walkthrough pending) |
+ | NFR-06 | Response time | E3, E7 | | B9 | | Not started |
+ | NFR-07 | Readability | E7, E8 | C9 | B9 | | Not started |
+-| NFR-08 | AI extraction quality | E6 | C8 | B7 | | Not started |
+-| NFR-09 | AI operating context | E1, E6 | C7 | B6, B7 | | Not started |
+-| NFR-10 | Change control | E1, E6 | C8 | B6, B7 | | Not started |
++| NFR-08 | AI extraction quality | E6 | C8 | B7 | Scorer `evaluation.score`, `test_nfr08_needs_both_thresholds`; live: V-17 | Pending live run (10 firm promises per language, CH-12) |
++| NFR-09 | AI operating context | E1, E6 | C7 | B6, B7 | `test_only_e6_reaches_the_genai_service`, `test_candidates_are_candidate_status_*` (model and prompt version on every candidate), V-14 | Met for E6 (E1 with B6) |
++| NFR-10 | Change control | E1, E6 | C8 | B6, B7 | `test_changed_prompt_or_model_needs_a_new_evaluation`, gate per model and prompt version (CH-24), V-14 | Met for E6 |
+ | NFR-11 | Fair and consistent treatment | E6 | C9 | B8 | | Not started |
+ | NFR-12 | Legal boundary | E6, E8 | C9 | B8 | | Not started |
+ | NFR-13 | Auditability | E9 | C10 | B2 | `test_every_accepted_write_has_one_audit_event`, `test_audit_log_is_append_only`, V-02 | Met |
+ | NFR-14 | Lease traceability and accuracy | E1, E4 | C6, C8 | B6 | | Not started (stretch) |
+ | NFR-15 | Lease extraction scope | E1 | C7 | B6 | | Not started (stretch) |
+-| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); `test_nfr16_manual_entry_works_without_genai`; outage test with B7 | Partial |
++| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); `test_nfr16_manual_entry_works_without_genai`; `test_outage_*`, screen test, `scripts/outage_test.py`, V-14, V-16 | Met |
+diff --git a/docs/validation.md b/docs/validation.md
+index cde70af..ae7e368 100644
+--- a/docs/validation.md
++++ b/docs/validation.md
+@@ -23,6 +23,10 @@ validation section cites these IDs. To reproduce the automated checks: `pytest -
+ 
+ | V-12 | 2026-12-02 | Hand test script, 8 scenarios (Jonathan) | Ran each scenario in the workbench and recorded the result | 6 passed. Scenario 8: the excess-payment queue item stayed open after the excess was applied to December (fixed, `test_excess_queue_item_closes_*`). Scenario 5: the flag and the daily list counted overdue days differently (fixed with CH-17). Earlier hand checks the same night found the Case box jumping to another case after a run (fixed, screen test) and message times out of order inside a thread (generator fixed; all 40 threads checked) |
+ | V-13 | 2026-12-02 | Owner rules from the stakeholder session (CH-17 to CH-20) | 12 new or rewritten tests: late on the late date; one broken promise escalates with a plain-words flag; a broken payment plan re-escalates after an owner decision and an older decision does not release it; fees across six cases (before late, on the late date, daily accrual, paid in full, paid before late, partial payment); fee decisions leave the state alone | 99 of 99 pass. Mutation check: limit back to 2 (4 failures), late the day after (1), decision order ignored (1) |
++| V-14 | 2026-12-03 | B7 extraction, offline (FR-06, FR-08, FR-16; C2, C6, C7, C8; NFR-01, NFR-09, NFR-10, NFR-16) | `tests/test_extraction.py` with fake clients, no network. A "perfect model" that answers each thread with its hand labels, phrased as the prompt asks, is run through the whole pipeline and scored: 100% in both languages, every type. Also: Candidate status only, with model and prompt version; six kinds of malformed reply each refused whole and logged as C7; a firm promise without a date kept as unclear; date and amount resolution; no phone, name or tenant ID in any prompt; gate off without an evaluation, per language, and for a changed model or prompt; outage at the start and part way; no key; adapter error mapping; only E6 imports the adapter; screen button with GenAI down | 31 of 31 pass plus the screen test; 130 of 130 overall (1 skipped until a recorded run is committed) |
++| V-15 | 2026-12-03 | The B7 tests detect broken rules | Mutation check, one at a time: gate always on (4 failures); invented message IDs accepted (1); a weekday said on that same day resolved to that day (3); day of month never rolls to the next month (1); no firm-to-unclear downgrade (1); keep calling after an outage (2) | Every mutation caught; restored code passes 130 of 130 |
++| V-16 | 2026-12-03 | Outage test (NFR-16) | `scripts/outage_test.py`: extraction against an endpoint that refuses connections, then the Case Engine and daily list; log in `eval/outage-log.md` | Pass: outage reported, nothing written by E6, daily list 20 cases before and after, 38 threads in the manual queue, a hand-entered promise set the follow-up date |
++| V-17 | | Live extraction quality (NFR-08), Haiku and Sonnet | `scripts/evaluate_extraction.py --record` on the 40 labeled threads | Pending. Counts as evidence only after the thread labels are checked by hand |
+ 
+ ## Observed behavior
+ 
+@@ -39,3 +43,5 @@ _Notes from running the prototype by hand go here, with the date and what was se
+ - Late fees appear in the leases but no rule in the design adds them to a balance, so balances exclude late fees.
+ - A payment dated before its rent period opens is not tested (CH-06).
+ - Broken promises are counted per rent period (CH-11).
++- NFR-08 is measured on 10 firm promises per language (CH-12): one wrong firm promise fails precision, two missed fail recall.
++- A promise heard on a phone call is entered by hand; call notes are not sent to the model (CH-26).
+diff --git a/eval/outage-log.md b/eval/outage-log.md
+new file mode 100644
+index 0000000..9c7f71a
+--- /dev/null
++++ b/eval/outage-log.md
+@@ -0,0 +1,18 @@
++# Outage test (NFR-16)
++
++Run 2026-12-03T16:11:42 · as of 2026-11-30 · GenAI endpoint http://127.0.0.1:9 (refuses connections)
++
++Extraction result: `Ollama at http://127.0.0.1:9: <urlopen error [Errno 111] Connection refused>`
++
++- Daily list before the outage: 20 cases; after: 20 cases
++- Threads waiting for manual review: 38
++- Hand-entered candidate K-C-L001-2026-11-M1 on C-L001-2026-11: follow-up date 2026-12-04
++
++| Check | Result |
++|---|---|
++| Extraction reported the outage | pass |
++| No candidate written by E6 | pass |
++| Case Engine ran | pass |
++| Daily list unchanged by the outage | pass |
++| Every thread with tenant texts waits in the manual queue | pass |
++| A hand-entered promise sets the follow-up date | pass |
+diff --git a/scripts/evaluate_extraction.py b/scripts/evaluate_extraction.py
+new file mode 100644
+index 0000000..6cc3921
+--- /dev/null
++++ b/scripts/evaluate_extraction.py
+@@ -0,0 +1,123 @@
++"""Evaluate promise extraction on the 40 labeled threads (B7, NFR-08, gate C8, NFR-10).
++
++This is the only script that calls the GenAI service; the tests never do. Only synthetic data
++is sent. Run it after any change to the model or the prompt:
++
++    python scripts/evaluate_extraction.py                       # model from .env
++    python scripts/evaluate_extraction.py --model claude-sonnet-5-5
++    python scripts/evaluate_extraction.py --record              # also save responses for replay
++
++It loads the synthetic month into a throwaway in-memory store, sends each labeled thread once,
++scores the proposals against data/synthetic/answer_key_threads.csv, and writes:
++
++    eval/results/<date>_<model>_<prompt>.json and .md    the scores, errors, tokens and cost
++    eval/gate.json                                        per language: on only if NFR-08 is met
++    eval/recordings/<model>_<prompt>.json                 with --record: responses for replay
++
++The answer key counts as evidence only after the labels have been checked by hand
++(DATA_INVENTORY.md). The gate is written either way; the report says which.
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import os
++import sys
++from datetime import datetime
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "src"))
++
++from rent_coordinator import llm  # noqa: E402
++from rent_coordinator.demo import DATA, load_november  # noqa: E402
++from rent_coordinator.evaluation import (cost_usd, genai_predictions, load_answer_key, score,  # noqa: E402
++                                         summary_markdown)
++from rent_coordinator.extraction import GATE_FILE, Gate, extract_pending  # noqa: E402
++from rent_coordinator.extraction_prompt import PROMPT_VERSION  # noqa: E402
++from rent_coordinator.store import Store  # noqa: E402
++
++EVAL = ROOT / "eval"
++
++
++class Recorder:
++    """Wraps a client and keeps each request's response, so a run can be replayed offline."""
++
++    def __init__(self, client):
++        self.client, self.provider, self.model = client, client.provider, client.model
++        self.responses: dict[str, dict] = {}
++
++    def complete_json(self, system, user, schema):
++        r = self.client.complete_json(system, user, schema)
++        self.responses[llm.request_key(system, user)] = {"data": r.data, "input_tokens": r.input_tokens,
++                                                         "output_tokens": r.output_tokens}
++        return r
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--model", help="override ANTHROPIC_MODEL (or OLLAMA_MODEL with LLM_PROVIDER=ollama)")
++    ap.add_argument("--record", action="store_true", help="save responses to eval/recordings for offline replay")
++    ap.add_argument("--no-gate", action="store_true", help="do not update eval/gate.json")
++    args = ap.parse_args()
++
++    llm._load_dotenv()
++    if args.model:
++        os.environ["OLLAMA_MODEL" if os.environ.get("LLM_PROVIDER") == "ollama" else "ANTHROPIC_MODEL"] = args.model
++    try:
++        client = llm.from_env()
++    except llm.LLMUnavailable as e:
++        print(f"GenAI service not available: {e}")
++        return 2
++    if args.record:
++        client = Recorder(client)
++
++    key = load_answer_key(DATA / "answer_key_threads.csv")
++    store = Store()
++    load_november(store)
++    cases = sorted({r["case_id"] for r in key})
++    print(f"{len(cases)} labeled threads; sending those with tenant texts to {client.provider}:{client.model} "
++          f"(prompt {PROMPT_VERSION}), one at a time ...")
++    report = extract_pending(store, client, enforce_gate=False, case_ids=cases)
++    if report.outage:
++        print(f"Stopped: GenAI service became unavailable after {len(report.cases_sent)} threads: {report.outage}")
++        print("Nothing was saved. Re-run when the service is back.")
++        return 2
++
++    scores = score(genai_predictions(store, key), key)
++    run_at = datetime.now().isoformat(timespec="seconds")
++    run = {"run_at": run_at, "provider": report.provider, "model": report.model, "prompt_version": PROMPT_VERSION,
++           "calls": len(report.cases_sent), "input_tokens": report.input_tokens, "output_tokens": report.output_tokens,
++           "cost_usd": cost_usd(report.model, report.input_tokens, report.output_tokens), "seconds": report.seconds,
++           "refused": report.refused, "scores": scores}
++
++    stem = f"{run_at[:10]}_{report.model.replace(':', '-')}_{PROMPT_VERSION}"
++    (EVAL / "results").mkdir(parents=True, exist_ok=True)
++    (EVAL / "results" / f"{stem}.json").write_text(json.dumps(run, indent=2, default=str) + "\n", encoding="utf-8")
++    md = summary_markdown(run)
++    (EVAL / "results" / f"{stem}.md").write_text(md, encoding="utf-8")
++    print(md)
++
++    if not args.no_gate:
++        gate = Gate.load(GATE_FILE)
++        for lang, s in scores["languages"].items():
++            fp = s["firm_promise"]
++            gate.set(report.model, PROMPT_VERSION, lang, {
++                "enabled": s["meets_nfr08"], "precision": fp["precision"], "recall": fp["recall"],
++                "expected": fp["expected"], "evaluated_at": run_at, "result_file": f"eval/results/{stem}.json"})
++        gate.save(GATE_FILE)
++        print("Gate updated:", {lang: ("on" if s["meets_nfr08"] else "off") for lang, s in scores["languages"].items()})
++
++    if args.record:
++        (EVAL / "recordings").mkdir(parents=True, exist_ok=True)
++        path = EVAL / "recordings" / f"{report.model.replace(':', '-')}_{PROMPT_VERSION}.json"
++        path.write_text(json.dumps({"model": report.model, "prompt_version": PROMPT_VERSION, "recorded_at": run_at,
++                                    "responses": client.responses}, indent=2, ensure_ascii=False) + "\n",
++                        encoding="utf-8")
++        print(f"Recorded {len(client.responses)} responses to {path.relative_to(ROOT)}")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/outage_test.py b/scripts/outage_test.py
+new file mode 100644
+index 0000000..394d579
+--- /dev/null
++++ b/scripts/outage_test.py
+@@ -0,0 +1,74 @@
++"""Outage test (NFR-16): the system keeps working with the GenAI service switched off.
++
++    python scripts/outage_test.py
++
++Loads the synthetic month, records the daily list with no AI involved, then runs extraction
++against a GenAI endpoint that refuses every connection (a local port with nothing listening),
++runs the Case Engine again and rebuilds the list. Writes eval/outage-log.md with what happened.
++The same checks run offline in tests/test_extraction.py.
++"""
++
++from __future__ import annotations
++
++import sys
++from datetime import date, datetime
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "src"))
++
++from rent_coordinator.case_engine import CaseEngine  # noqa: E402
++from rent_coordinator.demo import REVIEWER, load_november  # noqa: E402
++from rent_coordinator.extraction import extract_pending  # noqa: E402
++from rent_coordinator.llm import OllamaClient  # noqa: E402
++from rent_coordinator.queues import daily_list, manual_queues  # noqa: E402
++from rent_coordinator.store import Store  # noqa: E402
++from rent_coordinator.workbench import enter_candidate  # noqa: E402
++
++AS_OF = date(2026, 11, 30)
++
++
++def main() -> int:
++    store = Store(clock=lambda: datetime(2026, 11, 30, 9, 0))
++    load_november(store, as_of=AS_OF)
++    before = [(i.case_id, i.state, i.balance) for i in daily_list(store, AS_OF)]
++
++    dead = OllamaClient(model="any", host="http://127.0.0.1:9", timeout=3)   # nothing listens on port 9
++    report = extract_pending(store, dead, enforce_gate=False)
++    changed = CaseEngine(store).run(AS_OF)
++    after = [(i.case_id, i.state, i.balance) for i in daily_list(store, AS_OF)]
++    waiting = manual_queues(store).get("texts_to_review", [])
++
++    # Manual entry still drives a follow-up (the workaround the outage leaves).
++    late = {c for c, state, _ in before if state == "Late"}
++    item = next(w for w in waiting if w["case_id"] in late)
++    case = item["case_id"]
++    cid = enter_candidate(store, REVIEWER, case, "firm promise", item["message_ids"][:1], 100.0, "2026-12-04")
++    CaseEngine(store).run(AS_OF)
++    follow = store.get("case", case).body.get("follow_up_date")
++
++    checks = [
++        ("Extraction reported the outage", report.outage is not None),
++        ("No candidate written by E6", not [c for c in store.all("candidate") if c.body.get("source") == "genai"]),
++        ("Case Engine ran", isinstance(changed, dict)),
++        ("Daily list unchanged by the outage", before == after),
++        ("Every thread with tenant texts waits in the manual queue", len(waiting) > 0),
++        ("A hand-entered promise sets the follow-up date", follow == "2026-12-04"),
++    ]
++    lines = ["# Outage test (NFR-16)", "",
++             f"Run {datetime.now().isoformat(timespec='seconds')} · as of {AS_OF} · GenAI endpoint http://127.0.0.1:9 (refuses connections)", "",
++             f"Extraction result: `{report.outage}`", "",
++             f"- Daily list before the outage: {len(before)} cases; after: {len(after)} cases",
++             f"- Threads waiting for manual review: {len(waiting)}",
++             f"- Hand-entered candidate {cid} on {case}: follow-up date {follow}", "",
++             "| Check | Result |", "|---|---|"]
++    lines += [f"| {name} | {'pass' if ok else 'FAIL'} |" for name, ok in checks]
++    out = ROOT / "eval" / "outage-log.md"
++    out.parent.mkdir(exist_ok=True)
++    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
++    print("\n".join(lines))
++    return 0 if all(ok for _, ok in checks) else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/src/rent_coordinator/evaluation.py b/src/rent_coordinator/evaluation.py
+new file mode 100644
+index 0000000..8d0bc46
+--- /dev/null
++++ b/src/rent_coordinator/evaluation.py
+@@ -0,0 +1,154 @@
++"""Scoring extraction against the hand-labeled threads (NFR-08, gate C8).
++
++The NFR-08 measure: firm promises, per language. A proposed firm promise is correct when it is
++on the right thread with the same amount and the same date as an expected one (each expected
++promise can be matched once). Precision = correct / proposed; recall = correct / expected.
++Both thresholds must be met for that language's extraction to be switched on.
++
++The other candidate types are scored on type alone (right type on the right thread), as
++information for tuning; their notes are free text that a reviewer reads.
++"""
++
++from __future__ import annotations
++
++import csv
++from collections import Counter, defaultdict
++from pathlib import Path
++from typing import Optional
++
++from .extraction import PRECISION_MIN, RECALL_MIN
++from .extraction_prompt import CANDIDATE_TYPES
++from .store import Store
++
++# Dollars per million tokens (input, output), as seen on the Claude pricing page on 2026-12-03.
++PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00)}
++
++
++def load_answer_key(path: Path) -> list[dict]:
++    rows = []
++    with Path(path).open(encoding="utf-8") as f:
++        for r in csv.DictReader(f):
++            rows.append({"thread_id": r["thread_id"], "language": r["language"], "case_id": r["case_id"],
++                         "type": r["type"], "amount": float(r["amount"]) if r["amount"] else None,
++                         "date": r["date"] or None, "message_ids": r["message_ids"].split()})
++    return rows
++
++
++def genai_predictions(store: Store, key: list[dict]) -> list[dict]:
++    """Every candidate E6 proposed for a labeled thread, in the same shape as the answer key.
++    Status is ignored: what is scored is what the model proposed, before any review."""
++    thread_of = {r["case_id"]: (r["thread_id"], r["language"]) for r in key}
++    out = []
++    for c in store.all("candidate"):
++        b = c.body
++        if b.get("source") != "genai" or b.get("case_id") not in thread_of:
++            continue
++        tid, lang = thread_of[b["case_id"]]
++        out.append({"thread_id": tid, "language": lang, "case_id": b["case_id"], "type": b["type"],
++                    "amount": b.get("amount"), "date": b.get("date"), "message_ids": b["message_ids"],
++                    "candidate_id": c.rid, "evidence": b.get("evidence", "")})
++    return out
++
++
++def _ratio(num: int, den: int) -> Optional[float]:
++    return None if den == 0 else num / den
++
++
++def _same(p: dict, e: dict) -> bool:
++    return (p["amount"] is not None and e["amount"] is not None and abs(p["amount"] - e["amount"]) < 0.01
++            and p["date"] == e["date"])
++
++
++def score(predicted: list[dict], expected: list[dict]) -> dict:
++    expected = [e for e in expected if e["type"] != "NONE"]
++    result: dict = {"languages": {}, "misses": [], "wrong": []}
++    for lang in sorted({e["language"] for e in expected}):
++        exp = [e for e in expected if e["language"] == lang]
++        pred = [p for p in predicted if p["language"] == lang]
++
++        # Firm promises: amount and date must both match (NFR-08).
++        exp_fp = [e for e in exp if e["type"] == "firm promise"]
++        pred_fp = [p for p in pred if p["type"] == "firm promise"]
++        unmatched = list(exp_fp)
++        correct = 0
++        for p in pred_fp:
++            hit = next((e for e in unmatched if e["thread_id"] == p["thread_id"] and _same(p, e)), None)
++            if hit is None:
++                result["wrong"].append(p)
++            else:
++                unmatched.remove(hit)
++                correct += 1
++        result["misses"] += unmatched
++        precision = _ratio(correct, len(pred_fp))
++        recall = _ratio(correct, len(exp_fp))
++        passed = (precision if precision is not None else 0.0) >= PRECISION_MIN and \
++                 (recall if recall is not None else 0.0) >= RECALL_MIN
++
++        # Every type, on type alone.
++        by_type = {}
++        for t in CANDIDATE_TYPES:
++            e_count = Counter(e["thread_id"] for e in exp if e["type"] == t)
++            p_count = Counter(p["thread_id"] for p in pred if p["type"] == t)
++            tp = sum(min(e_count[k], p_count[k]) for k in e_count)
++            by_type[t] = {"expected": sum(e_count.values()), "proposed": sum(p_count.values()), "correct": tp,
++                          "precision": _ratio(tp, sum(p_count.values())), "recall": _ratio(tp, sum(e_count.values()))}
++
++        result["languages"][lang] = {
++            "threads": len({e["thread_id"] for e in exp}),
++            "firm_promise": {"expected": len(exp_fp), "proposed": len(pred_fp), "correct": correct,
++                             "precision": precision, "recall": recall},
++            "meets_nfr08": passed,
++            "by_type": by_type,
++        }
++    return result
++
++
++def cost_usd(model: str, input_tokens: int, output_tokens: int) -> Optional[float]:
++    if model not in PRICES:
++        return None
++    pin, pout = PRICES[model]
++    return (input_tokens * pin + output_tokens * pout) / 1_000_000
++
++
++def pct(x: Optional[float]) -> str:
++    return "n/a" if x is None else f"{100 * x:.0f}%"
++
++
++def summary_markdown(run: dict) -> str:
++    """A short report of one evaluation run, for docs and the report."""
++    lines = [f"# Extraction evaluation: {run['model']} / {run['prompt_version']}", "",
++             f"Run {run['run_at']} · provider {run['provider']} · {run['calls']} threads sent · "
++             f"{run['input_tokens']:,} input + {run['output_tokens']:,} output tokens · "
++             f"cost {'$%.4f' % run['cost_usd'] if run['cost_usd'] is not None else 'n/a'} · "
++             f"{run['seconds']:.0f} s", "",
++             "## Firm promises (NFR-08: precision ≥ 95%, recall ≥ 85%, amount and date both correct)", "",
++             "| Language | Expected | Proposed | Correct | Precision | Recall | Extraction |",
++             "|---|---|---|---|---|---|---|"]
++    for lang, s in run["scores"]["languages"].items():
++        fp = s["firm_promise"]
++        lines.append(f"| {lang} | {fp['expected']} | {fp['proposed']} | {fp['correct']} | {pct(fp['precision'])} | "
++                     f"{pct(fp['recall'])} | {'on' if s['meets_nfr08'] else 'off'} |")
++    lines += ["", "## All types (type on the right thread; amounts and dates not checked)", "",
++              "| Language | Type | Expected | Proposed | Correct | Precision | Recall |", "|---|---|---|---|---|---|---|"]
++    for lang, s in run["scores"]["languages"].items():
++        for t, v in s["by_type"].items():
++            lines.append(f"| {lang} | {t} | {v['expected']} | {v['proposed']} | {v['correct']} | "
++                         f"{pct(v['precision'])} | {pct(v['recall'])} |")
++    if run["scores"]["wrong"] or run["scores"]["misses"]:
++        lines += ["", "## Firm-promise errors", ""]
++        for p in run["scores"]["wrong"]:
++            lines.append(f"- Wrong: {p['thread_id']} proposed ${p['amount']} on {p['date']} "
++                         f"({', '.join(p['message_ids'])}): \"{p.get('evidence', '')}\"")
++        for e in run["scores"]["misses"]:
++            lines.append(f"- Missed: {e['thread_id']} expected ${e['amount']:,.0f} on {e['date']} ({', '.join(e['message_ids'])})")
++    if run.get("refused"):
++        lines += ["", "## Replies refused by the format check (C7)", ""]
++        lines += [f"- {c}: {why}" for c, why in run["refused"]]
++    return "\n".join(lines) + "\n"
++
++
++def by_thread(predicted: list[dict]) -> dict[str, list[dict]]:
++    out: dict[str, list[dict]] = defaultdict(list)
++    for p in predicted:
++        out[p["thread_id"]].append(p)
++    return out
+diff --git a/src/rent_coordinator/extraction.py b/src/rent_coordinator/extraction.py
+new file mode 100644
+index 0000000..1d37df8
+--- /dev/null
++++ b/src/rent_coordinator/extraction.py
+@@ -0,0 +1,284 @@
++"""E6 Extraction Service (extraction half): propose candidates from a tenant's text thread.
++
++What E6 does (Assignment 2, Section 7.2; FR-06, FR-08, FR-16):
++  - sends one thread at a time to the GenAI service, through the adapter in llm.py;
++  - checks the reply's form before writing anything (C7); a reply that fails is refused whole,
++    logged in the audit record, and its messages stay waiting for manual review;
++  - writes Candidate status only (C2), each linked to the message(s) it came from (C6), with the
++    provider, model and prompt version that produced it (C7, NFR-09);
++  - runs for a language only if the labeled test set passed for this model and prompt version
++    (C8 gate, NFR-08, NFR-10);
++  - on an outage writes nothing and stops (NFR-16). Cases, the daily list and manual entry do
++    not use E6, so they keep working.
++
++A candidate changes nothing on its own. The Case Engine reads confirmed or corrected candidates
++only, so a wrong extraction cannot move a case until a person has accepted it.
++
++The model says what the tenant said ("Friday", "half"); this module turns that into a date and
++an amount (resolve_date, resolve_amount). See extraction_prompt.py for why.
++"""
++
++from __future__ import annotations
++
++import json
++from dataclasses import dataclass, field
++from datetime import date, datetime, timedelta
++from pathlib import Path
++from typing import Optional
++
++from . import llm as llm_adapter
++from .extraction_prompt import CANDIDATE_TYPES, PROMPT_VERSION, SCHEMA, SYSTEM, WEEKDAYS, render_thread
++from .store import Actor, Store
++
++E6 = Actor("E6")
++GATE_FILE = Path(__file__).resolve().parents[2] / "eval" / "gate.json"
++
++# NFR-08: firm-promise extraction, per language, on amount and date.
++PRECISION_MIN = 0.95
++RECALL_MIN = 0.85
++
++
++class FormatError(ValueError):
++    """The model's reply is not in the agreed form (C7)."""
++
++
++# --------------------------------------------------------------------------- gate (C8, NFR-10)
++
++class Gate:
++    """Which languages extraction may run for, per model and prompt version.
++
++    The evaluation script writes eval/gate.json after a full run over the labeled threads.
++    A language is on only if that run met both NFR-08 thresholds for exactly this model and
++    prompt version. A new model or a new prompt has no entry, so it is off until evaluated.
++    """
++
++    def __init__(self, entries: Optional[dict] = None):
++        self.entries = entries or {}
++
++    @staticmethod
++    def key(model: str, prompt_version: str) -> str:
++        return f"{model}|{prompt_version}"
++
++    @classmethod
++    def load(cls, path: Path = GATE_FILE) -> "Gate":
++        if not Path(path).exists():
++            return cls()
++        return cls(json.loads(Path(path).read_text(encoding="utf-8")))
++
++    def allows(self, language: str, model: str, prompt_version: str = PROMPT_VERSION) -> bool:
++        entry = self.entries.get(self.key(model, prompt_version), {}).get(language, {})
++        return bool(entry.get("enabled"))
++
++    def set(self, model: str, prompt_version: str, language: str, result: dict) -> None:
++        self.entries.setdefault(self.key(model, prompt_version), {})[language] = result
++
++    def save(self, path: Path = GATE_FILE) -> None:
++        Path(path).parent.mkdir(parents=True, exist_ok=True)
++        Path(path).write_text(json.dumps(self.entries, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++
++
++# --------------------------------------------------------------------------- resolving what was said
++
++def resolve_date(spec: Optional[dict], said_on: date) -> Optional[date]:
++    """Turn the tenant's words for a date into a calendar date, counted from the day the message
++    was sent. Same rules as the labeled set (scripts/generate_data.py, resolve_date)."""
++    if spec is None:
++        return None
++    kind, value = spec.get("kind"), spec.get("value")
++    if kind == "weekday":
++        wd = str(value).strip().lower()[:3]
++        if wd not in WEEKDAYS:
++            raise FormatError(f"unknown weekday {value!r}")
++        ahead = (WEEKDAYS.index(wd) - said_on.weekday()) % 7 or 7    # "Friday" said on a Friday = next week
++        return said_on + timedelta(days=ahead)
++    if kind == "day_of_month":
++        n = int(value)
++        if not 1 <= n <= 31:
++            raise FormatError(f"day of month {value!r} out of range")
++        year, month = said_on.year, said_on.month
++        if n < said_on.day:                                           # "the 5th" said on the 20th = next month
++            year, month = (year + 1, 1) if month == 12 else (year, month + 1)
++        try:
++            return date(year, month, n)
++        except ValueError:
++            return None                                                # "the 31st" in a 30-day month: no date
++    if kind == "days_after":
++        n = int(value)
++        if not 0 <= n <= 60:
++            raise FormatError(f"days_after {value!r} out of range")
++        return said_on + timedelta(days=n)
++    raise FormatError(f"unknown date kind {kind!r}")
++
++
++def resolve_amount(spec: Optional[dict], rent: float) -> Optional[float]:
++    if spec is None:
++        return None
++    kind = spec.get("kind")
++    if kind == "full_rent":
++        return float(rent)
++    if kind == "half_rent":
++        return round(rent / 2, 2)
++    if kind == "number":
++        try:
++            value = float(spec.get("value"))
++        except (TypeError, ValueError):
++            raise FormatError(f"amount {spec.get('value')!r} is not a number") from None
++        if value <= 0:
++            raise FormatError(f"amount {value} is not positive")
++        return value
++    raise FormatError(f"unknown amount kind {kind!r}")
++
++
++# --------------------------------------------------------------------------- the format check (C7)
++
++def check_reply(data: object, thread_ids: set[str], new_ids: set[str], rent: float,
++                days: dict[str, date]) -> list[dict]:
++    """Check the model's reply and resolve it into candidate bodies. Raises FormatError if any
++    item is out of form; the whole reply is then refused (nothing is written for the thread).
++
++    thread_ids: tenant message IDs sent in the thread. new_ids: those not extracted before.
++    A candidate that cites only earlier messages was already proposed and is skipped.
++    """
++    if not isinstance(data, dict) or not isinstance(data.get("candidates"), list):
++        raise FormatError("reply has no candidate list")
++    out = []
++    for i, item in enumerate(data["candidates"]):
++        if not isinstance(item, dict):
++            raise FormatError(f"item {i} is not an object")
++        ctype = item.get("type")
++        if ctype not in CANDIDATE_TYPES:
++            raise FormatError(f"item {i}: unknown type {ctype!r}")
++        mids = item.get("message_ids")
++        if not isinstance(mids, list) or not mids:
++            raise FormatError(f"item {i}: no supporting message IDs")             # C6
++        unknown = [m for m in mids if m not in thread_ids]
++        if unknown:
++            raise FormatError(f"item {i}: cites messages not in the thread: {unknown}")
++        if not set(mids) & new_ids:
++            continue
++        said_on = min(days[m] for m in mids)
++        amount = resolve_amount(item.get("amount"), rent)
++        when = resolve_date(item.get("date"), said_on)
++        body = {"type": ctype, "amount": amount, "date": when.isoformat() if when else None,
++                "message_ids": sorted(mids), "made_on": said_on.isoformat(),
++                "note": (item.get("note") or "").strip(), "evidence": item.get("evidence", ""),
++                "amount_said": item.get("amount"), "date_said": item.get("date")}
++        if ctype == "firm promise" and (amount is None or when is None):
++            # Labeling rule: a firm promise has both an amount and a date. Kept, but as unclear.
++            body["type"] = "unclear promise"
++            body["format_note"] = "proposed as a firm promise without both amount and date; recorded as unclear"
++        out.append(body)
++    return out
++
++
++# --------------------------------------------------------------------------- running extraction
++
++@dataclass
++class ExtractionReport:
++    provider: str = ""
++    model: str = ""
++    prompt_version: str = PROMPT_VERSION
++    cases_sent: list[str] = field(default_factory=list)
++    candidates: list[str] = field(default_factory=list)
++    refused: list[tuple[str, str]] = field(default_factory=list)        # (case, reason)
++    gated_off: list[tuple[str, str]] = field(default_factory=list)      # (case, language)
++    outage: Optional[str] = None
++    input_tokens: int = 0
++    output_tokens: int = 0
++    seconds: float = 0.0
++
++
++def _day(ts: str) -> date:
++    return datetime.fromisoformat(ts).date()
++
++
++def pending_cases(store: Store) -> dict[str, list]:
++    """Cases with tenant texts not yet extracted. Call notes are typed by the owner, who enters
++    any promise from a call by hand, so they are not sent."""
++    out: dict[str, list] = {}
++    for m in store.all("message", status="Attached"):
++        b = m.body
++        if b.get("case_id") and b.get("sender") == "tenant" and b.get("channel") == "text":
++            out.setdefault(b["case_id"], []).append(m)
++    return out
++
++
++def _thread_for(store: Store, case_id: str) -> list:
++    msgs = [m for m in store.all("message") if m.body.get("case_id") == case_id and m.body.get("channel") == "text"
++            and m.status in ("Attached", "Extracted")]
++    return sorted(msgs, key=lambda m: (m.body["time"], m.rid))
++
++
++def extract_case(store: Store, client, case_id: str, report: ExtractionReport) -> list[str]:
++    """Send one case's thread, check the reply, write candidates. Raises LLMUnavailable on outage."""
++    case = store.get("case", case_id)
++    if case is None:
++        raise ValueError(f"no case {case_id}")
++    rent = float(case.body["amount_due"])
++    msgs = _thread_for(store, case_id)
++    tenant_ids = {m.rid for m in msgs if m.body["sender"] == "tenant"}
++    new_ids = {m.rid for m in msgs if m.body["sender"] == "tenant" and m.status == "Attached"}
++    days = {m.rid: _day(m.body["time"]) for m in msgs}
++    user = render_thread(rent, [{"id": m.rid, "day": days[m.rid].isoformat(), "weekday": days[m.rid].strftime("%a"),
++                                 "sender": m.body["sender"], "text": m.body["text"]} for m in msgs])
++
++    result = client.complete_json(SYSTEM, user, SCHEMA)       # LLMUnavailable propagates
++    report.cases_sent.append(case_id)
++    report.input_tokens += result.input_tokens
++    report.output_tokens += result.output_tokens
++    report.seconds += result.seconds
++
++    try:
++        bodies = check_reply(result.data, tenant_ids, new_ids, rent, days)
++    except (FormatError, ValueError, TypeError) as e:
++        store.log_refusal(E6, "extract", "candidate", case_id, "C7", f"reply refused, nothing written: {e}")
++        report.refused.append((case_id, str(e)))
++        return []
++
++    at = store.clock().isoformat(timespec="seconds")
++    n = len([c for c in store.all("candidate") if c.rid.startswith(f"K-{case_id}-G")])
++    written = []
++    for body in bodies:
++        n += 1
++        cid = f"K-{case_id}-G{n}"
++        store.write(E6, "candidate", cid, "Candidate", {
++            "case_id": case_id, **body, "source": "genai", "provider": result.provider,
++            "model": result.model, "prompt_version": PROMPT_VERSION, "extracted_at": at})
++        written.append(cid)
++    for m in msgs:
++        if m.rid in new_ids:
++            store.write(E6, "message", m.rid, "Extracted",
++                        dict(m.body, extracted_at=at, prompt_version=PROMPT_VERSION, model=result.model))
++    report.candidates += written
++    return written
++
++
++def extract_pending(store: Store, client=None, gate: Optional[Gate] = None, enforce_gate: bool = True,
++                    case_ids: Optional[list[str]] = None) -> ExtractionReport:
++    """Extract every case with new tenant texts (or just case_ids). Safe to run at any time:
++    with the service down it writes nothing and reports the outage."""
++    report = ExtractionReport()
++    if client is None:
++        try:
++            client = llm_adapter.from_env()
++        except llm_adapter.LLMUnavailable as e:
++            report.outage = str(e)
++            return report
++    report.provider, report.model = client.provider, client.model
++    gate = gate if gate is not None else Gate.load()
++
++    pending = pending_cases(store)
++    for case_id in sorted(case_ids if case_ids is not None else pending):
++        if case_id not in pending:
++            continue
++        lease = store.get("lease", store.get("case", case_id).body["lease_id"])
++        language = lease.body.get("language", "en")
++        if enforce_gate and not gate.allows(language, client.model):
++            report.gated_off.append((case_id, language))               # C8: stays for manual review
++            continue
++        try:
++            extract_case(store, client, case_id, report)
++        except llm_adapter.LLMUnavailable as e:
++            report.outage = str(e)                                      # NFR-16: stop; the rest waits
++            break
++    return report
+diff --git a/src/rent_coordinator/extraction_prompt.py b/src/rent_coordinator/extraction_prompt.py
+new file mode 100644
+index 0000000..1496790
+--- /dev/null
++++ b/src/rent_coordinator/extraction_prompt.py
+@@ -0,0 +1,108 @@
++"""The extraction prompt and the shape of the answer (versioned, control C7 and NFR-10).
++
++Any change to SYSTEM, SCHEMA or render_thread() is a new prompt: raise PROMPT_VERSION, then
++re-run scripts/evaluate_extraction.py before the new prompt is used. The gate (C8) only turns
++extraction on for the model and prompt version that were evaluated, so an unevaluated prompt
++cannot run on real messages.
++
++Division of work: the model reads the text and says WHAT was said ("Friday", "the 25th",
++"half the rent", "$600"). The code turns that into a calendar date and a dollar amount
++(extraction.resolve_date, extraction.resolve_amount). Calendar and arithmetic are where a
++language model is least reliable, and a wrong date is the error NFR-08 weighs most.
++
++The examples below are invented for the prompt. None of them is in the labeled test set.
++"""
++
++from __future__ import annotations
++
++PROMPT_VERSION = "extract-v1"
++
++CANDIDATE_TYPES = ("firm promise", "unclear promise", "reason note", "payment claim",
++                   "arrangement claim", "sensitive mention")
++WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
++
++SYSTEM = """You read text-message threads between a landlord and one tenant, in English or Spanish, and \
++list what the tenant said about paying rent. A person reviews everything you list before it is used. \
++Listing something that is not in the text is worse than missing something: when unsure, leave it out.
++
++Candidate types (use these exact names):
++- "firm promise": the tenant commits to paying a specific amount on a specific date. Both must be \
++stated or clearly implied ("the full rent", "the whole thing", "half"). If either is missing, it is \
++an "unclear promise".
++- "unclear promise": the tenant says they will pay but the amount or the date is not specific \
++("next week", "as soon as I can", "the rest later", "when my refund comes").
++- "reason note": the tenant gives a cause for paying late. Put the cause in "note" in a few neutral \
++English words (for example "waiting on paycheck"). No judgment of the tenant.
++- "payment claim": the tenant says they already paid some or all of the rent.
++- "arrangement claim": the tenant says the landlord agreed to a different date or amount before. \
++Put what they say was agreed in "note".
++- "sensitive mention": a repair problem, a dispute, a hardship (illness, job loss, hospital) or a \
++legal matter. Put the topic in "note" in neutral English, starting with one of "repair:", \
++"repair dispute:", "hardship:", "legal:" or "dispute:".
++
++Rules:
++- Only the tenant's messages produce candidates. The landlord's messages are context only.
++- One message can produce several candidates (for example a reason note and a promise).
++- Two payments on two dates are two firm promises.
++- If the tenant changes an earlier promise, list both; the system keeps the newest.
++- "the rest" / "lo demás" / "el resto" with no number is not an amount.
++- "now", "soon", "next week", "la semana que viene", "apenas pueda" are not specific dates.
++- "message_ids": the ID(s) of the tenant message(s) the candidate comes from.
++- "amount": {"kind": "number", "value": N} for a stated number; {"kind": "full_rent"} for the \
++whole rent; {"kind": "half_rent"} for half; null if no amount. Never compute an amount yourself.
++- "date": how the tenant said it, never a calendar date. {"kind": "weekday", "value": "fri"} for \
++a day of the week ("Friday", "el viernes", "Monday"); {"kind": "day_of_month", "value": 25} for \
++"the 25th" / "el 25"; {"kind": "days_after", "value": N} for "today"/"tonight"/"hoy"/"esta noche" (0) \
++or "tomorrow"/"tmrw"/"mañana" (1); null if no specific date.
++- "evidence": the exact words from the message that support the candidate.
++- If the tenant said nothing about rent, return an empty list.
++
++Example. Thread (rent $1,200):
++[M1] 2026-05-04 (Mon) Tenant: my brother is sick so I'm short this month, I'll send 400 on Friday \
++and the rest when I can
++Answer: {"candidates": [
++ {"type": "reason note", "message_ids": ["M1"], "amount": null, "date": null, "note": "family member ill", "evidence": "my brother is sick so I'm short"},
++ {"type": "sensitive mention", "message_ids": ["M1"], "amount": null, "date": null, "note": "hardship: family member ill", "evidence": "my brother is sick"},
++ {"type": "firm promise", "message_ids": ["M1"], "amount": {"kind": "number", "value": 400}, "date": {"kind": "weekday", "value": "fri"}, "note": null, "evidence": "I'll send 400 on Friday"},
++ {"type": "unclear promise", "message_ids": ["M1"], "amount": null, "date": null, "note": null, "evidence": "the rest when I can"}]}
++
++Example. Thread (rent $950):
++[M7] 2026-05-06 (Wed) Landlord: Hola, ¿todo bien con la renta?
++[M8] 2026-05-06 (Wed) Tenant: Sí, ya le mandé la mitad. La otra mitad se la mando el 20
++Answer: {"candidates": [
++ {"type": "payment claim", "message_ids": ["M8"], "amount": {"kind": "half_rent"}, "date": null, "note": null, "evidence": "ya le mandé la mitad"},
++ {"type": "firm promise", "message_ids": ["M8"], "amount": {"kind": "half_rent"}, "date": {"kind": "day_of_month", "value": 20}, "note": null, "evidence": "La otra mitad se la mando el 20"}]}
++
++Record your answer with the record_candidates tool."""
++
++_AMOUNT = {"type": ["object", "null"],
++           "properties": {"kind": {"type": "string", "enum": ["number", "full_rent", "half_rent"]},
++                          "value": {"type": "number"}},
++           "required": ["kind"]}
++_DATE = {"type": ["object", "null"],
++         "properties": {"kind": {"type": "string", "enum": ["weekday", "day_of_month", "days_after"]},
++                        "value": {"type": ["string", "integer"]}},
++         "required": ["kind", "value"]}
++
++SCHEMA = {
++    "type": "object",
++    "properties": {"candidates": {"type": "array", "items": {
++        "type": "object",
++        "properties": {"type": {"type": "string", "enum": list(CANDIDATE_TYPES)},
++                       "message_ids": {"type": "array", "items": {"type": "string"}},
++                       "amount": _AMOUNT, "date": _DATE,
++                       "note": {"type": ["string", "null"]},
++                       "evidence": {"type": "string"}},
++        "required": ["type", "message_ids", "amount", "date", "note", "evidence"]}}},
++    "required": ["candidates"],
++}
++
++
++def render_thread(rent: float, messages: list[dict]) -> str:
++    """The user turn: one thread, oldest first. Only what extraction needs is sent: no tenant name,
++    phone number, tenant ID or address (NFR-01)."""
++    lines = [f"Thread (rent ${rent:,.0f}):"]
++    for m in messages:
++        who = "Tenant" if m["sender"] == "tenant" else "Landlord"
++        lines.append(f"[{m['id']}] {m['day']} ({m['weekday']}) {who}: {m['text']}")
++    return "\n".join(lines)
+diff --git a/src/rent_coordinator/llm.py b/src/rent_coordinator/llm.py
+new file mode 100644
+index 0000000..42e54b1
+--- /dev/null
++++ b/src/rent_coordinator/llm.py
+@@ -0,0 +1,181 @@
++"""The single adapter between the system and a GenAI service (CH-07).
++
++Only E6 (extraction.py) imports this module; a test checks that (control C7: the GenAI
++service is reachable only from E1 and E6). Every provider takes the same inputs and returns
++the same result:
++
++    complete_json(system, user, schema) -> LLMResult(data, provider, model, tokens, seconds)
++
++`data` is the parsed JSON object the model returned. The adapter does not judge the content;
++E6 runs its own format check on it before anything is written (C7).
++
++Providers, chosen by LLM_PROVIDER in .env:
++  anthropic  Claude API (default). Model from ANTHROPIC_MODEL. The schema is sent as a tool the
++             model must call, so the reply is always one JSON object.
++  ollama     A local model (OLLAMA_HOST, OLLAMA_MODEL), for keeping texts on the owner's machine.
++  recorded   Replays responses saved by the evaluation script (no network, no key).
++
++Any failure to get an answer (no key, no network, timeout, server error, rate limit, spending
++limit reached) raises LLMUnavailable. The caller treats that as an outage (NFR-16): nothing is
++written and the messages wait for manual review.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import time
++import urllib.error
++import urllib.request
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Optional, Protocol
++
++
++class LLMUnavailable(RuntimeError):
++    """The GenAI service could not be reached or did not answer."""
++
++
++@dataclass
++class LLMResult:
++    data: dict
++    provider: str
++    model: str
++    input_tokens: int = 0
++    output_tokens: int = 0
++    seconds: float = 0.0
++
++
++class LLMClient(Protocol):
++    provider: str
++    model: str
++
++    def complete_json(self, system: str, user: str, schema: dict) -> LLMResult: ...
++
++
++def _load_dotenv() -> None:
++    try:
++        from dotenv import load_dotenv
++    except ImportError:          # python-dotenv is optional; plain environment variables still work
++        return
++    load_dotenv()
++
++
++def request_key(system: str, user: str) -> str:
++    """Identifies one request, so a recorded response can be replayed for exactly that request."""
++    return hashlib.sha256((system + "\x00" + user).encode("utf-8")).hexdigest()[:16]
++
++
++# --------------------------------------------------------------------------- Claude API
++
++class AnthropicClient:
++    provider = "anthropic"
++
++    def __init__(self, model: str, api_key: Optional[str] = None, timeout: float = 60.0, max_tokens: int = 1500):
++        try:
++            import anthropic
++        except ImportError as e:
++            raise LLMUnavailable('the anthropic package is not installed: pip install -e ".[llm]"') from e
++        key = api_key or os.environ.get("ANTHROPIC_API_KEY")
++        if not key:
++            raise LLMUnavailable("ANTHROPIC_API_KEY is not set")
++        self._anthropic = anthropic
++        self._client = anthropic.Anthropic(api_key=key, timeout=timeout, max_retries=2)
++        self.model = model
++        self.max_tokens = max_tokens
++
++    def complete_json(self, system: str, user: str, schema: dict) -> LLMResult:
++        start = time.monotonic()
++        try:
++            resp = self._client.messages.create(
++                model=self.model, max_tokens=self.max_tokens, temperature=0, system=system,
++                messages=[{"role": "user", "content": user}],
++                tools=[{"name": "record_candidates", "description": "Record the candidates found in the thread.",
++                        "input_schema": schema}],
++                tool_choice={"type": "tool", "name": "record_candidates"})
++        except self._anthropic.APIError as e:   # connection, timeout, 4xx/5xx, rate limit, billing
++            raise LLMUnavailable(f"Claude API: {type(e).__name__}: {e}") from e
++        blocks = [b for b in resp.content if getattr(b, "type", "") == "tool_use"]
++        if not blocks:
++            # A reply without the tool call is an answer in the wrong form, not an outage.
++            # E6's format check refuses it (C7).
++            data: dict = {"_unparsed": "".join(getattr(b, "text", "") for b in resp.content)}
++        else:
++            data = dict(blocks[0].input)
++        return LLMResult(data=data, provider=self.provider, model=resp.model or self.model,
++                         input_tokens=resp.usage.input_tokens, output_tokens=resp.usage.output_tokens,
++                         seconds=time.monotonic() - start)
++
++
++# --------------------------------------------------------------------------- Ollama (local)
++
++class OllamaClient:
++    provider = "ollama"
++
++    def __init__(self, model: str, host: str = "http://localhost:11434", timeout: float = 120.0):
++        self.model = model
++        self.host = host.rstrip("/")
++        self.timeout = timeout
++
++    def complete_json(self, system: str, user: str, schema: dict) -> LLMResult:
++        start = time.monotonic()
++        payload = {"model": self.model, "stream": False, "format": schema, "options": {"temperature": 0},
++                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
++        req = urllib.request.Request(f"{self.host}/api/chat", data=json.dumps(payload).encode("utf-8"),
++                                     headers={"Content-Type": "application/json"})
++        try:
++            with urllib.request.urlopen(req, timeout=self.timeout) as r:
++                body = json.loads(r.read().decode("utf-8"))
++        except (urllib.error.URLError, TimeoutError, OSError) as e:
++            raise LLMUnavailable(f"Ollama at {self.host}: {e}") from e
++        text = body.get("message", {}).get("content", "")
++        try:
++            data = json.loads(text)
++        except json.JSONDecodeError:
++            data = {"_unparsed": text}
++        return LLMResult(data=data, provider=self.provider, model=self.model,
++                         input_tokens=body.get("prompt_eval_count", 0), output_tokens=body.get("eval_count", 0),
++                         seconds=time.monotonic() - start)
++
++
++# --------------------------------------------------------------------------- recorded responses
++
++class RecordedClient:
++    """Replays responses saved by scripts/evaluate_extraction.py --record. A request that was not
++    recorded is treated as an outage, so a changed prompt can never reuse an old answer."""
++
++    provider = "recorded"
++
++    def __init__(self, path: Path):
++        saved = json.loads(Path(path).read_text(encoding="utf-8"))
++        self.model = saved["model"]
++        self.prompt_version = saved["prompt_version"]
++        self._responses = saved["responses"]
++
++    def complete_json(self, system: str, user: str, schema: dict) -> LLMResult:
++        key = request_key(system, user)
++        if key not in self._responses:
++            raise LLMUnavailable(f"no recorded response for request {key}")
++        r = self._responses[key]
++        return LLMResult(data=r["data"], provider=self.provider, model=self.model,
++                         input_tokens=r.get("input_tokens", 0), output_tokens=r.get("output_tokens", 0))
++
++
++# --------------------------------------------------------------------------- configuration
++
++def from_env() -> LLMClient:
++    """Build the provider named in .env. Raises LLMUnavailable if it cannot be set up."""
++    _load_dotenv()
++    provider = os.environ.get("LLM_PROVIDER", "anthropic").strip().lower()
++    if provider == "anthropic":
++        return AnthropicClient(model=os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5"))
++    if provider == "ollama":
++        return OllamaClient(model=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
++                            host=os.environ.get("OLLAMA_HOST", "http://localhost:11434"))
++    if provider == "recorded":
++        path = os.environ.get("LLM_RECORDING")
++        if not path or not Path(path).exists():
++            raise LLMUnavailable("LLM_PROVIDER=recorded needs LLM_RECORDING set to a recording file")
++        return RecordedClient(Path(path))
++    raise LLMUnavailable(f"unknown LLM_PROVIDER {provider!r} (use anthropic, ollama or recorded)")
+diff --git a/src/rent_coordinator/queues.py b/src/rent_coordinator/queues.py
+index 4eb5d9a..eed8b48 100644
+--- a/src/rent_coordinator/queues.py
++++ b/src/rent_coordinator/queues.py
+@@ -69,6 +69,16 @@ def manual_queues(store: Store) -> dict[str, list[dict]]:
+     queues: dict[str, list[dict]] = {}
+     for q in store.all("queue_item", status="Open"):
+         queues.setdefault(q.body["kind"], []).append({"id": q.rid, **q.body})
++    # Tenant texts no extraction has read: GenAI off for the language (C8), the service down
++    # (NFR-16), or a reply refused (C7). Derived from message status, so E7 still writes nothing.
++    waiting: dict[str, list[str]] = {}
++    for m in store.all("message", status="Attached"):
++        b = m.body
++        if b.get("case_id") and b.get("sender") == "tenant" and b.get("channel") == "text":
++            waiting.setdefault(b["case_id"], []).append(m.rid)
++    for case_id in sorted(waiting):
++        queues.setdefault("texts_to_review", []).append(
++            {"id": f"texts-{case_id}", "kind": "texts_to_review", "case_id": case_id, "message_ids": sorted(waiting[case_id])})
+     return queues
+ 
+ 
+diff --git a/tests/test_extraction.py b/tests/test_extraction.py
+new file mode 100644
+index 0000000..c34e861
+--- /dev/null
++++ b/tests/test_extraction.py
+@@ -0,0 +1,424 @@
++"""B7: the LLM adapter, E6 extraction, the evaluation, the gate and the outage test.
++
++No test calls a GenAI service. Replies come from fake clients defined here, or from a
++recording saved by scripts/evaluate_extraction.py --record.
++"""
++
++from __future__ import annotations
++
++import json
++import re
++import sys
++from datetime import date, datetime
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++from rent_coordinator import llm
++from rent_coordinator.case_engine import CaseEngine
++from rent_coordinator.demo import DATA, REVIEWER, load_november
++from rent_coordinator.evaluation import genai_predictions, load_answer_key, score
++from rent_coordinator.extraction import (FormatError, Gate, check_reply, extract_pending, resolve_amount,
++                                         resolve_date)
++from rent_coordinator.extraction_prompt import PROMPT_VERSION, SYSTEM, render_thread
++from rent_coordinator.queues import daily_list, manual_queues
++from rent_coordinator.store import Actor, Store, WriteRefused
++from rent_coordinator.workbench import review_candidate
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "scripts"))
++from thread_corpus import THREADS  # noqa: E402
++
++AS_OF = date(2026, 11, 30)
++KEY = load_answer_key(DATA / "answer_key_threads.csv")
++MODEL = "fake-model"
++EXPECTED = len([r for r in KEY if r["type"] != "NONE"])     # 62 candidates on 40 threads
++
++
++# --------------------------------------------------------------------------- fake clients
++
++class KeyReplay:
++    """A 'perfect model': answers each thread with its hand-written labels, expressed the way the
++    prompt asks (weekday, day of month, half the rent...). Scoring its output must give 100%."""
++
++    provider, model = "fake", MODEL
++
++    def __init__(self, fail_after: int | None = None, edit=None):
++        self.calls, self.fail_after, self.edit = 0, fail_after, edit
++        corpus = {t["id"]: t for t in THREADS}
++        self.by_msg, self.answers = {}, {}
++        for tid in {r["thread_id"] for r in KEY}:
++            rows = [r for r in KEY if r["thread_id"] == tid and r["type"] != "NONE"]
++            labels = corpus[tid]["labels"]
++            assert len(rows) == len(labels)
++            self.answers[tid] = [self._answer(lab, row) for lab, row in zip(labels, rows)]
++            for r in rows:
++                for m in r["message_ids"]:
++                    self.by_msg[m] = tid
++
++    @staticmethod
++    def _answer(label: dict, row: dict) -> dict:
++        a = label.get("amount")
++        amount = (None if row["amount"] is None else {"kind": "full_rent"} if a == "rent" else
++                  {"kind": "half_rent"} if a == "half" else {"kind": "number", "value": row["amount"]})
++        d = label.get("date")
++        kind, _, arg = (d or "").partition(":")
++        when = (None if d is None else {"kind": "weekday", "value": arg} if kind == "next" else
++                {"kind": "day_of_month", "value": int(arg)} if kind == "day" else
++                {"kind": "days_after", "value": int(arg)})
++        return {"type": row["type"], "message_ids": row["message_ids"], "amount": amount, "date": when,
++                "note": label.get("note"), "evidence": "..."}
++
++    def complete_json(self, system, user, schema):
++        self.calls += 1
++        if self.fail_after is not None and self.calls > self.fail_after:
++            raise llm.LLMUnavailable("service went down")
++        ids = re.findall(r"\[(SMS\d+)\]", user)
++        tid = next((self.by_msg[i] for i in ids if i in self.by_msg), None)
++        data = {"candidates": [dict(c) for c in self.answers.get(tid, [])]}
++        if self.edit:
++            data = self.edit(tid, data)
++        return llm.LLMResult(data=data, provider=self.provider, model=self.model, input_tokens=100, output_tokens=20)
++
++
++class Down:
++    provider, model = "fake", MODEL
++
++    def __init__(self):
++        self.calls = 0
++
++    def complete_json(self, system, user, schema):
++        self.calls += 1
++        raise llm.LLMUnavailable("connection refused")
++
++
++def gate_on(*langs, model=MODEL, prompt=PROMPT_VERSION) -> Gate:
++    g = Gate()
++    for lang in langs:
++        g.set(model, prompt, lang, {"enabled": True})
++    return g
++
++
++@pytest.fixture
++def nov():
++    s = Store(clock=lambda: datetime(2026, 11, 30, 9, 0))
++    load_november(s, as_of=AS_OF)
++    return s
++
++
++def genai(store):
++    return [c for c in store.all("candidate") if c.body.get("source") == "genai"]
++
++
++# --------------------------------------------------------------------------- the pipeline end to end
++
++def test_perfect_model_scores_100_percent_in_both_languages(nov):
++    """Date and amount resolution, the format check and the scorer agree with the hand labels."""
++    report = extract_pending(nov, KeyReplay(), enforce_gate=False)
++    assert report.outage is None and not report.refused
++    assert len(report.cases_sent) == 38            # 40 threads; 2 hold only owner messages and are not sent
++    s = score(genai_predictions(nov, KEY), KEY)
++    for lang in ("en", "es"):
++        fp = s["languages"][lang]["firm_promise"]
++        assert (fp["precision"], fp["recall"]) == (1.0, 1.0), lang
++        assert s["languages"][lang]["meets_nfr08"]
++        for t, v in s["languages"][lang]["by_type"].items():
++            assert v["correct"] == v["expected"] == v["proposed"], (lang, t)
++    assert not s["wrong"] and not s["misses"]
++
++
++def test_candidates_are_candidate_status_with_source_model_and_prompt(nov):
++    """C2, C6, C7/NFR-09: Candidate status only; linked to messages; model and prompt recorded."""
++    extract_pending(nov, KeyReplay(), enforce_gate=False)
++    cands = genai(nov)
++    assert len(cands) == EXPECTED == 62
++    for c in cands:
++        assert c.status == "Candidate"
++        assert c.body["message_ids"] and all(nov.get("message", m) for m in c.body["message_ids"])
++        assert c.body["model"] == MODEL and c.body["prompt_version"] == PROMPT_VERSION
++    assert all(e["actor"] == "E6" for e in nov.audit("candidate") if e["outcome"] == "Accepted")
++
++
++def test_messages_marked_extracted_and_a_second_run_sends_nothing(nov):
++    fake = KeyReplay()
++    extract_pending(nov, fake, enforce_gate=False)
++    calls = fake.calls
++    report = extract_pending(nov, fake, enforce_gate=False)
++    assert fake.calls == calls and report.cases_sent == []
++    assert len(genai(nov)) == EXPECTED                               # no duplicates
++    assert "texts_to_review" not in manual_queues(nov)
++
++
++def test_unconfirmed_promise_changes_nothing_until_a_person_confirms(nov):
++    """A GenAI candidate never moves a case by itself (C2, NFR-04)."""
++    extract_pending(nov, KeyReplay(), enforce_gate=False, case_ids=["C-L066-2026-11"])   # EN01: $1,750 Friday
++    CaseEngine(nov).run(date(2026, 11, 16))
++    assert nov.get("case", "C-L066-2026-11").status == "Late"
++    promise = next(c for c in genai(nov) if c.body["type"] == "firm promise")
++    assert (promise.body["amount"], promise.body["date"]) == (1750, "2026-11-20")
++    review_candidate(nov, REVIEWER, promise.rid, "confirm")
++    CaseEngine(nov).run(date(2026, 11, 16))
++    case = nov.get("case", "C-L066-2026-11")
++    assert case.status == "Promised" and case.body["follow_up_date"] == "2026-11-20"
++
++
++def test_e6_cannot_confirm_its_own_candidate(nov):
++    extract_pending(nov, KeyReplay(), enforce_gate=False, case_ids=["C-L066-2026-11"])
++    c = genai(nov)[0]
++    with pytest.raises(WriteRefused) as e:
++        nov.write(Actor("E6"), "candidate", c.rid, "Confirmed", c.body)
++    assert e.value.control == "C2"
++
++
++# --------------------------------------------------------------------------- format check (C7)
++
++def _edit_thread(tid_target, fn):
++    return lambda tid, data: fn(data) if tid == tid_target else data
++
++
++@pytest.mark.parametrize("bad, why", [
++    (lambda d: {"answer": "sure"}, "no candidate list"),
++    (lambda d: {"candidates": [dict(d["candidates"][0], type="promise-ish")]}, "unknown type"),
++    (lambda d: {"candidates": [dict(d["candidates"][0], message_ids=["SMS99999"])]}, "not in the thread"),
++    (lambda d: {"candidates": [dict(d["candidates"][0], message_ids=[])]}, "no supporting message"),
++    (lambda d: {"candidates": [dict(d["candidates"][0], date={"kind": "weekday", "value": "someday"})]}, "weekday"),
++    (lambda d: {"candidates": [dict(d["candidates"][0], amount={"kind": "number", "value": -5})]}, "not positive"),
++])
++def test_reply_out_of_form_is_refused_whole_and_logged(nov, bad, why):
++    fake = KeyReplay(edit=_edit_thread("EN01", bad))
++    report = extract_pending(nov, fake, enforce_gate=False, case_ids=["C-L066-2026-11"])
++    assert genai(nov) == []
++    assert report.refused and why in report.refused[0][1]
++    refusals = [e for e in nov.audit("candidate") if e["outcome"] == "Refused"]
++    assert len(refusals) == 1 and refusals[0]["control"] == "C7"
++    assert nov.get("message", "SMS00002").status == "Attached"     # still waiting for a person
++    assert any(q["case_id"] == "C-L066-2026-11" for q in manual_queues(nov)["texts_to_review"])
++
++
++def test_one_bad_thread_does_not_stop_the_others(nov):
++    fake = KeyReplay(edit=_edit_thread("EN01", lambda d: {"candidates": "?"}))
++    report = extract_pending(nov, fake, enforce_gate=False)
++    assert len(report.refused) == 1 and len(report.cases_sent) == 38
++    assert len(genai(nov)) == EXPECTED - 2                              # EN01's two candidates are missing
++
++
++def test_firm_promise_without_a_date_is_kept_as_unclear(nov):
++    fake = KeyReplay(edit=_edit_thread("EN01", lambda d: {"candidates": [dict(d["candidates"][0], date=None)]}))
++    extract_pending(nov, fake, enforce_gate=False, case_ids=["C-L066-2026-11"])
++    (c,) = genai(nov)
++    assert c.body["type"] == "unclear promise" and c.body["amount"] == 1750 and "format_note" in c.body
++
++
++def test_dates_are_resolved_by_code_from_the_message_day():
++    wed = date(2026, 11, 4)
++    assert resolve_date({"kind": "weekday", "value": "fri"}, wed) == date(2026, 11, 6)
++    assert resolve_date({"kind": "weekday", "value": "Wednesday"}, wed) == date(2026, 11, 11)   # same day -> next week
++    assert resolve_date({"kind": "day_of_month", "value": 25}, wed) == date(2026, 11, 25)
++    assert resolve_date({"kind": "day_of_month", "value": 2}, wed) == date(2026, 12, 2)         # already passed
++    assert resolve_date({"kind": "day_of_month", "value": 31}, wed) is None                     # no Nov 31
++    assert resolve_date({"kind": "days_after", "value": 1}, wed) == date(2026, 11, 5)
++    assert resolve_date({"kind": "day_of_month", "value": 5}, date(2026, 12, 20)) == date(2027, 1, 5)
++    assert resolve_date(None, wed) is None
++    with pytest.raises(FormatError):
++        resolve_date({"kind": "next payday", "value": 1}, wed)
++
++
++def test_amounts_are_resolved_by_code_from_the_rent():
++    assert resolve_amount({"kind": "full_rent"}, 1650) == 1650
++    assert resolve_amount({"kind": "half_rent"}, 1650) == 825
++    assert resolve_amount({"kind": "number", "value": "600"}, 1650) == 600
++    assert resolve_amount(None, 1650) is None
++    with pytest.raises(FormatError):
++        resolve_amount({"kind": "number", "value": "lots"}, 1650)
++
++
++def test_candidate_citing_only_earlier_messages_is_skipped():
++    days = {"M1": date(2026, 11, 2), "M2": date(2026, 11, 5)}
++    item = {"type": "reason note", "message_ids": ["M1"], "amount": None, "date": None, "note": "x", "evidence": ""}
++    assert check_reply({"candidates": [item]}, {"M1", "M2"}, {"M2"}, 1000, days) == []
++
++
++def test_prompt_sends_no_phone_or_tenant_id(nov):
++    """NFR-01: only the text, the day and the rent leave the system."""
++    seen = []
++
++    class Spy(KeyReplay):
++        def complete_json(self, system, user, schema):
++            seen.append(user)
++            return super().complete_json(system, user, schema)
++
++    extract_pending(nov, Spy(), enforce_gate=False)
++    phones = {m.body.get("phone") for m in nov.all("message")} - {None}
++    for user in seen:
++        assert not any(p in user for p in phones)
++        assert not re.search(r"\bT\d{3}\b", user) and "Harris" not in user
++
++
++# --------------------------------------------------------------------------- gate (C8, NFR-10)
++
++def test_without_an_evaluation_nothing_is_sent(nov):
++    fake = KeyReplay()
++    report = extract_pending(nov, fake, gate=Gate())
++    assert fake.calls == 0 and len(report.gated_off) == 38 and genai(nov) == []
++    assert len(manual_queues(nov)["texts_to_review"]) == 38
++
++
++def test_gate_switches_on_one_language_only(nov):
++    report = extract_pending(nov, KeyReplay(), gate=gate_on("en"))
++    langs = {nov.get("lease", nov.get("case", c).body["lease_id"]).body["language"] for c in report.cases_sent}
++    assert langs == {"en"}
++    assert {lang for _, lang in report.gated_off} == {"es"}
++
++
++def test_changed_prompt_or_model_needs_a_new_evaluation(nov):
++    """NFR-10: a gate entry for another prompt version or model does not switch this one on."""
++    fake = KeyReplay()
++    extract_pending(nov, fake, gate=gate_on("en", "es", prompt="extract-v0"))
++    extract_pending(nov, fake, gate=gate_on("en", "es", model="another-model"))
++    assert fake.calls == 0
++
++
++def test_gate_round_trips_through_its_file(tmp_path):
++    g = gate_on("es")
++    g.save(tmp_path / "gate.json")
++    g2 = Gate.load(tmp_path / "gate.json")
++    assert g2.allows("es", MODEL) and not g2.allows("en", MODEL)
++    assert not Gate.load(tmp_path / "missing.json").allows("es", MODEL)
++
++
++# --------------------------------------------------------------------------- scorer
++
++def test_scorer_counts_a_wrong_date_against_precision_and_recall():
++    exp = [{"thread_id": "T1", "language": "en", "type": "firm promise", "amount": 600.0, "date": "2026-11-25",
++            "message_ids": ["M1"]}]
++    wrong = [dict(exp[0], date="2026-11-26")]
++    s = score(wrong, exp)["languages"]["en"]["firm_promise"]
++    assert (s["precision"], s["recall"]) == (0.0, 0.0)
++    s = score(exp + wrong, exp)["languages"]["en"]["firm_promise"]
++    assert (s["precision"], s["recall"]) == (0.5, 1.0)
++
++
++def test_nfr08_needs_both_thresholds():
++    exp = [{"thread_id": f"T{i}", "language": "es", "type": "firm promise", "amount": 1.0, "date": "2026-11-01",
++            "message_ids": []} for i in range(20)]
++    s = score(exp[:17], exp)["languages"]["es"]             # precision 100%, recall 85%: passes
++    assert s["meets_nfr08"]
++    s = score(exp[:16], exp)["languages"]["es"]             # recall 80%: fails
++    assert not s["meets_nfr08"]
++    extra = [dict(exp[0], thread_id="T99")]
++    s = score(exp + extra, exp)["languages"]["es"]          # precision 20/21 = 95.2%: passes
++    assert s["meets_nfr08"]
++    s = score(exp + extra + [dict(extra[0], thread_id="T98")], exp)["languages"]["es"]   # 20/22 = 90.9%: fails
++    assert not s["meets_nfr08"]
++
++
++# --------------------------------------------------------------------------- outage (NFR-16)
++
++def test_outage_writes_nothing_and_the_daily_list_is_unchanged(nov):
++    before = [(i.case_id, i.state, i.balance) for i in daily_list(nov, AS_OF)]
++    down = Down()
++    report = extract_pending(nov, down, enforce_gate=False)
++    assert report.outage and down.calls == 1                  # stops at the first failure
++    assert genai(nov) == [] and not nov.all("message", status="Extracted")
++    CaseEngine(nov).run(AS_OF)
++    assert [(i.case_id, i.state, i.balance) for i in daily_list(nov, AS_OF)] == before
++    assert len(manual_queues(nov)["texts_to_review"]) == 38
++
++
++def test_outage_part_way_keeps_what_was_done_and_leaves_the_rest_waiting(nov):
++    report = extract_pending(nov, KeyReplay(fail_after=5), enforce_gate=False)
++    assert report.outage and len(report.cases_sent) == 5
++    assert {c.body["case_id"] for c in genai(nov)} <= set(report.cases_sent)
++    assert len(manual_queues(nov)["texts_to_review"]) == 38 - 5
++    rest = extract_pending(nov, KeyReplay(), enforce_gate=False)      # service back: picks up the rest
++    assert len(rest.cases_sent) == 33 and len(genai(nov)) == EXPECTED
++
++
++def test_no_key_means_outage_not_a_crash(nov, monkeypatch):
++    monkeypatch.setattr(llm, "_load_dotenv", lambda: None)            # never read a real .env in tests
++    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
++    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
++    report = extract_pending(nov)
++    assert report.outage and "ANTHROPIC_API_KEY" in report.outage and genai(nov) == []
++
++
++# --------------------------------------------------------------------------- adapter
++
++def test_provider_is_chosen_by_configuration(monkeypatch, tmp_path):
++    monkeypatch.setattr(llm, "_load_dotenv", lambda: None)
++    monkeypatch.setenv("LLM_PROVIDER", "ollama")
++    monkeypatch.setenv("OLLAMA_MODEL", "qwen2.5:7b")
++    c = llm.from_env()
++    assert isinstance(c, llm.OllamaClient) and c.model == "qwen2.5:7b"
++    monkeypatch.setenv("LLM_PROVIDER", "carrier-pigeon")
++    with pytest.raises(llm.LLMUnavailable):
++        llm.from_env()
++    monkeypatch.setenv("LLM_PROVIDER", "recorded")
++    monkeypatch.setenv("LLM_RECORDING", str(tmp_path / "none.json"))
++    with pytest.raises(llm.LLMUnavailable):
++        llm.from_env()
++
++
++def test_anthropic_client_reads_the_tool_reply_and_maps_errors_to_outage():
++    anthropic = pytest.importorskip("anthropic")
++    c = llm.AnthropicClient(model="claude-haiku-5-5", api_key="test-key-not-real")
++    reply = SimpleNamespace(model="claude-haiku-5-5", usage=SimpleNamespace(input_tokens=900, output_tokens=60),
++                            content=[SimpleNamespace(type="tool_use", input={"candidates": []})])
++    c._client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: reply))
++    r = c.complete_json(SYSTEM, "x", {})
++    assert r.data == {"candidates": []} and (r.input_tokens, r.output_tokens) == (900, 60)
++
++    def fail(**kw):
++        err = anthropic.APITimeoutError.__new__(anthropic.APITimeoutError)   # built without an HTTP request
++        Exception.__init__(err, "Request timed out.")
++        raise err
++    c._client = SimpleNamespace(messages=SimpleNamespace(create=fail))
++    with pytest.raises(llm.LLMUnavailable):
++        c.complete_json(SYSTEM, "x", {})
++
++
++def test_recorded_client_replays_only_the_exact_request(tmp_path):
++    user = render_thread(1000, [{"id": "M1", "day": "2026-11-02", "weekday": "Mon", "sender": "tenant", "text": "hi"}])
++    path = tmp_path / "rec.json"
++    path.write_text(json.dumps({"model": "m", "prompt_version": PROMPT_VERSION, "responses": {
++        llm.request_key(SYSTEM, user): {"data": {"candidates": []}, "input_tokens": 5, "output_tokens": 1}}}))
++    c = llm.RecordedClient(path)
++    assert c.complete_json(SYSTEM, user, {}).data == {"candidates": []}
++    with pytest.raises(llm.LLMUnavailable):
++        c.complete_json(SYSTEM, user + " changed", {})
++
++
++def test_only_e6_reaches_the_genai_service():
++    """C7: no module other than E6 (extraction.py) imports the adapter. E1 will be added with B6."""
++    allowed = {"extraction.py", "llm.py"}
++    offenders = []
++    for path in list((ROOT / "src" / "rent_coordinator").glob("*.py")) + list((ROOT / "app").glob("*.py")):
++        text = path.read_text(encoding="utf-8")
++        if path.name not in allowed and re.search(r"(from \.|rent_coordinator\.?)\s*(import\s+)?llm\b|import anthropic", text):
++            offenders.append(path.name)
++    assert offenders == []
++
++
++# --------------------------------------------------------------------------- recorded real runs
++
++RECORDINGS = sorted((ROOT / "eval" / "recordings").glob("*.json"))
++
++
++@pytest.mark.parametrize("path", RECORDINGS, ids=[p.stem for p in RECORDINGS])
++def test_recorded_run_reproduces_its_saved_scores(path):
++    """A real model run, replayed offline, gives the scores saved with it. Catches any change to
++    resolution, the format check or scoring that would silently change a reported number."""
++    rec = json.loads(path.read_text(encoding="utf-8"))
++    if rec["prompt_version"] != PROMPT_VERSION:
++        pytest.skip("recording is for an older prompt version")
++    results = sorted((ROOT / "eval" / "results").glob(f"*_{rec['model']}_{rec['prompt_version']}.json"))
++    if not results:
++        pytest.skip("no saved result for this recording")
++    saved = json.loads(results[-1].read_text(encoding="utf-8"))["scores"]
++    s = Store(clock=lambda: datetime(2026, 11, 30, 9, 0))
++    load_november(s, as_of=AS_OF)
++    extract_pending(s, llm.RecordedClient(path), enforce_gate=False, case_ids=sorted({r["case_id"] for r in KEY}))
++    now = score(genai_predictions(s, KEY), KEY)
++    for lang in saved["languages"]:
++        assert now["languages"][lang]["firm_promise"] == saved["languages"][lang]["firm_promise"]
+diff --git a/tests/test_workbench.py b/tests/test_workbench.py
+index 84abe53..5567d6d 100644
+--- a/tests/test_workbench.py
++++ b/tests/test_workbench.py
+@@ -224,3 +224,20 @@ def test_screen_keeps_the_selected_case_when_a_run_changes_the_list(tmp_path, mo
+     at.sidebar.date_input[0].set_value(date(2026, 11, 30)).run()
+     engine()            # the promise date passed unpaid: the owner's rule escalates it
+     assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Escalated")
++
++
++def test_screen_extraction_button_with_genai_down_warns_and_keeps_working(tmp_path, monkeypatch):
++    """NFR-16 on the screen: with no key, pressing extract shows a warning; the list still shows."""
++    testing = pytest.importorskip("streamlit.testing.v1")
++    from rent_coordinator import llm
++    monkeypatch.setattr(llm, "_load_dotenv", lambda: None)         # never read a real .env in tests
++    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
++    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
++    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
++    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
++    at.run()
++    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()
++    next(b for b in at.sidebar.button if b.label.startswith("Extract from new texts")).click().run()
++    assert not at.exception
++    assert any("GenAI service unavailable" in w.value for w in at.sidebar.warning)
++    assert any("Daily follow-up list: 20 cases" in s.value for s in at.subheader)

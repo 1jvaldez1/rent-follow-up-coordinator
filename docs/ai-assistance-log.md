@@ -96,3 +96,25 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   escalation was treated as coming after it (fixed by ordering on the audit log); a promise broken
   while a case was already escalated was not recorded.
 - **Reviewed by me:** _(date)_
+
+## 2026-12-03: B7 GenAI adapter and promise extraction
+
+- **Decisions made by me (before the code):** Claude API through one adapter, Ollama kept as a
+  setting; my own API key with a $5 limit, kept only in my `.env`; develop on Haiku, evaluate on
+  Haiku and Sonnet; tests stay offline; only synthetic data is sent.
+- **AI contribution:** wrote `llm.py`, `extraction_prompt.py` (prompt `extract-v1`), `extraction.py`,
+  `evaluation.py`, `scripts/evaluate_extraction.py`, `scripts/outage_test.py`, the screen button and
+  `tests/test_extraction.py`. Proposed that the model report how a date was said and the code compute
+  the date (CH-22), refusing a malformed reply whole (CH-23), and the gate file (CH-24).
+- **Prompt:** written for this project. Its two examples are invented and are not in the labeled set,
+  so the evaluation does not test the model on examples it was shown.
+- **Defects found before delivery:** the AI's first test helper built every date form at once and
+  crashed on a weekday; the test counts assumed 64 candidates, but the key's 64 rows include 2
+  "none expected" rows (62 candidates; CH-12 corrected).
+- **Defect found by me on the first live run:** the adapter passed a `temperature` setting that the
+  installed SDK does not accept, so the script crashed before sending anything. The AI's offline test
+  could not catch it because its fake accepted any argument. Now tested against the real SDK's
+  signature (V-18).
+- **Validation:** offline tests and six mutation checks (V-14, V-15); outage test against a real
+  refused connection (V-16). The live evaluation (V-17) uses my labels, which I check by hand first.
+- **Reviewed by me:** _(date, what you checked or changed)_

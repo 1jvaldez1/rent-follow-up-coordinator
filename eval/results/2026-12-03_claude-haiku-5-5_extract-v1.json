@@ -1,0 +1,178 @@
+{
+  "run_at": "2026-12-03T17:30:00",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "prompt_version": "extract-v1",
+  "calls": 38,
+  "input_tokens": 94326,
+  "output_tokens": 7135,
+  "cost_usd": 0.0130001,
+  "seconds": 39.74900000001071,
+  "refused": [],
+  "scores": {
+    "languages": {
+      "en": {
+        "threads": 19,
+        "firm_promise": {
+          "expected": 10,
+          "proposed": 10,
+          "correct": 10,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "meets_nfr08": true,
+        "by_type": {
+          "firm promise": {
+            "expected": 10,
+            "proposed": 10,
+            "correct": 10,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "unclear promise": {
+            "expected": 7,
+            "proposed": 8,
+            "correct": 7,
+            "precision": 0.875,
+            "recall": 1.0
+          },
+          "reason note": {
+            "expected": 5,
+            "proposed": 9,
+            "correct": 5,
+            "precision": 0.5555555555555556,
+            "recall": 1.0
+          },
+          "payment claim": {
+            "expected": 4,
+            "proposed": 5,
+            "correct": 4,
+            "precision": 0.8,
+            "recall": 1.0
+          },
+          "arrangement claim": {
+            "expected": 1,
+            "proposed": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "sensitive mention": {
+            "expected": 3,
+            "proposed": 5,
+            "correct": 3,
+            "precision": 0.6,
+            "recall": 1.0
+          }
+        }
+      },
+      "es": {
+        "threads": 19,
+        "firm_promise": {
+          "expected": 10,
+          "proposed": 10,
+          "correct": 8,
+          "precision": 0.8,
+          "recall": 0.8
+        },
+        "meets_nfr08": false,
+        "by_type": {
+          "firm promise": {
+            "expected": 10,
+            "proposed": 10,
+            "correct": 8,
+            "precision": 0.8,
+            "recall": 0.8
+          },
+          "unclear promise": {
+            "expected": 7,
+            "proposed": 8,
+            "correct": 6,
+            "precision": 0.75,
+            "recall": 0.8571428571428571
+          },
+          "reason note": {
+            "expected": 6,
+            "proposed": 7,
+            "correct": 5,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334
+          },
+          "payment claim": {
+            "expected": 4,
+            "proposed": 4,
+            "correct": 4,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "arrangement claim": {
+            "expected": 1,
+            "proposed": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "sensitive mention": {
+            "expected": 4,
+            "proposed": 6,
+            "correct": 4,
+            "precision": 0.6666666666666666,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    "misses": [
+      {
+        "thread_id": "ES06",
+        "language": "es",
+        "case_id": "C-L078-2026-11",
+        "type": "firm promise",
+        "amount": 2075.0,
+        "date": "2026-11-25",
+        "message_ids": [
+          "SMS00032"
+        ]
+      },
+      {
+        "thread_id": "ES14",
+        "language": "es",
+        "case_id": "C-L045-2026-11",
+        "type": "firm promise",
+        "amount": 1750.0,
+        "date": "2026-11-09",
+        "message_ids": [
+          "SMS00041"
+        ]
+      }
+    ],
+    "wrong": [
+      {
+        "thread_id": "ES07",
+        "language": "es",
+        "case_id": "C-L018-2026-11",
+        "type": "firm promise",
+        "amount": 1925.0,
+        "date": "2026-11-09",
+        "message_ids": [
+          "SMS00033"
+        ],
+        "candidate_id": "K-C-L018-2026-11-G1",
+        "evidence": "Le pago el lunes"
+      },
+      {
+        "thread_id": "ES03",
+        "language": "es",
+        "case_id": "C-L068-2026-11",
+        "type": "firm promise",
+        "amount": 887.5,
+        "date": "2026-11-03",
+        "message_ids": [
+          "SMS00029"
+        ],
+        "candidate_id": "K-C-L068-2026-11-G2",
+        "evidence": "Le doy la mitad ahora"
+      }
+    ]
+  }
+}

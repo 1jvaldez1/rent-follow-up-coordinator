@@ -14,7 +14,7 @@ writes to the store (E4). Only E1 and E6 call the GenAI service.
 | E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Built (B4) |
 | E4 Case Record and State Store | Holds every record, its status and source link; enforces write rules | `src/rent_coordinator/store.py` (`Store`) | Built (B2) |
 | E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built (B3): R1 to R7; R7 conflicts and R8 come with B8; R9 belongs to E7 (B5) |
-| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py`, `drafting.py` | Not started (B7, B8) |
+| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py` (E6 extraction), `extraction_prompt.py` (versioned prompt), `llm.py` (the one GenAI adapter); `drafting.py` (B8) | Extraction built (B7); live evaluation pending. Drafting with B8 |
 | E7 Task and Queue Service | Builds the daily list and manual queues; changes no record | `src/rent_coordinator/queues.py` | Built (B5) |
 | E8 Review Workbench | Shows items beside sources; records reviews, approvals, decisions | `src/rent_coordinator/workbench.py` (actions, role checks); `app/workbench_app.py` (Streamlit screen) | Built (B5) |
 | E9 Outcome and Audit Record | Append-only history of accepted and refused writes | `src/rent_coordinator/store.py` (`audit_events` table) | Built (B2) |
@@ -49,8 +49,8 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | C4 | Owner-only: approve or send a draft, record a decision, resolve a flag, end a lease | `Store._check`, `OWNER_ONLY`, and `workbench._owner_only` before every owner action | `test_c4_*`, `test_nfr05_*`, screen smoke test | Built (two layers) |
 | C5 | No interface to a tenant; owner sends from his phone and marks Sent | Boundary: no send function exists; `mark_sent` only records it | Code review; `test_owner_edit_of_draft_is_recorded` | Built |
 | C6 | Term, candidate, flag, allocation, payment, message need a source link | `_source_missing` | `test_c6_*` | Built |
-| C7 | GenAI reachable only from E1 and E6; format check; model and prompt versions recorded | LLM adapter | B7 tests | Not started |
-| C8 | Extraction switched on per language only after the labeled test set meets its threshold | Evaluation gate | B7 evaluation | Not started |
+| C7 | GenAI reachable only from E1 and E6; format check; model and prompt versions recorded | `llm.py` imported only by `extraction.py`; `extraction.check_reply` refuses a malformed reply whole; every candidate carries provider, model and prompt version | `test_only_e6_reaches_the_genai_service`, `test_reply_out_of_form_*`, `test_candidates_are_candidate_status_*` | Built |
+| C8 | Extraction switched on per language only after the labeled test set meets its threshold | `extraction.Gate` reads `eval/gate.json`, written by `scripts/evaluate_extraction.py` per model and prompt version (CH-24) | `test_without_an_evaluation_nothing_is_sent`, `test_gate_switches_on_one_language_only`, `test_changed_prompt_or_model_*` | Built; gate entries come from the live evaluation |
 | C9 | Drafts filled only from owner-approved templates; no legal wording | Drafting | B8 tests | Not started |
 | C10 | Every accepted and refused write is appended to an audit log with no update or delete | `audit_events` + SQLite triggers | `test_every_accepted_write_*`, `test_audit_log_is_append_only` | Built |
 | C11 | Synthetic data only; tenants identified by ID; E3 accepts company-phone exports only | `scripts/generate_data.py`, `DATA_INVENTORY.md`, `import_messages` | `test_every_file_is_in_the_inventory`, `test_c11_*` | Built |
@@ -70,3 +70,24 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | R9 | Stale import | `queues.import_status` | `test_r9_*` | Built |
 | R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |
 | Fees | Late fees (owner schedule, CH-20) | `CaseEngine._late_fees` | `test_late_fees_follow_the_owner_schedule` | Built: shown, never added to the balance |
+
+## GenAI access (B7)
+
+One adapter, `llm.py`, with one call: `complete_json(system, user, schema)`. The provider is a
+setting in `.env` (CH-07): `anthropic` (Claude API, default; model in `ANTHROPIC_MODEL`),
+`ollama` (local model) or `recorded` (replays a saved evaluation run, no network). Any failure to
+get an answer raises `LLMUnavailable`, which E6 treats as an outage (NFR-16).
+
+How one thread is extracted:
+
+1. E6 picks cases with tenant texts still in Attached status, one thread at a time.
+2. The gate (C8) is checked for the tenant's language and the current model and prompt version.
+   Off: the thread waits in the `texts_to_review` queue.
+3. The thread is sent with the day and weekday of each message and the rent. No name, phone
+   number or tenant ID is sent (NFR-01).
+4. The model answers through a forced tool call, so the reply is one JSON object. It says how
+   a date or amount was said; E6 computes the actual date and amount (CH-22).
+5. The format check (C7) refuses the whole reply if any item is out of form (CH-23).
+6. Each item is written as a Candidate (C2), linked to its messages (C6), with provider, model,
+   prompt version and the words it came from. The messages are marked Extracted.
+7. Nothing changes a case until a person confirms or corrects the candidate in E8.

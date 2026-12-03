@@ -69,6 +69,16 @@ def manual_queues(store: Store) -> dict[str, list[dict]]:
     queues: dict[str, list[dict]] = {}
     for q in store.all("queue_item", status="Open"):
         queues.setdefault(q.body["kind"], []).append({"id": q.rid, **q.body})
+    # Tenant texts no extraction has read: GenAI off for the language (C8), the service down
+    # (NFR-16), or a reply refused (C7). Derived from message status, so E7 still writes nothing.
+    waiting: dict[str, list[str]] = {}
+    for m in store.all("message", status="Attached"):
+        b = m.body
+        if b.get("case_id") and b.get("sender") == "tenant" and b.get("channel") == "text":
+            waiting.setdefault(b["case_id"], []).append(m.rid)
+    for case_id in sorted(waiting):
+        queues.setdefault("texts_to_review", []).append(
+            {"id": f"texts-{case_id}", "kind": "texts_to_review", "case_id": case_id, "message_ids": sorted(waiting[case_id])})
     return queues
 
 

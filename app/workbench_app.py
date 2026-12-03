@@ -16,6 +16,7 @@ import streamlit as st
 
 from rent_coordinator.case_engine import CaseEngine
 from rent_coordinator.demo import load_november
+from rent_coordinator.extraction import extract_pending, pending_cases
 from rent_coordinator.message_intake import attach_by_hand, thread
 from rent_coordinator.payment_intake import match_by_hand
 from rent_coordinator.queues import daily_list, import_status, manual_queues
@@ -79,6 +80,24 @@ if not store.all("lease"):
 if st.sidebar.button("Run Case Engine"):
     changed = CaseEngine(store).run(as_of)
     st.sidebar.write(changed)
+
+waiting = len(pending_cases(store))
+if st.sidebar.button(f"Extract from new texts (GenAI): {waiting} thread(s)", disabled=waiting == 0,
+                     help="Proposes candidates for review. Nothing changes a case until a person confirms it."):
+    with st.spinner("Sending one thread at a time..."):
+        rep = extract_pending(store)
+    if rep.outage:
+        st.sidebar.warning(f"GenAI service unavailable: {rep.outage}. Cases and the daily list still work; "
+                           "enter candidates by hand from the case view.")
+    if rep.cases_sent:
+        st.sidebar.success(f"{len(rep.candidates)} candidate(s) from {len(rep.cases_sent)} thread(s) "
+                           f"({rep.model}, {rep.prompt_version}). Review them in each case.")
+    if rep.gated_off:
+        langs = sorted({lang for _, lang in rep.gated_off})
+        st.sidebar.info(f"Extraction is off for {', '.join(langs)} until this model and prompt pass the "
+                        f"labeled test (C8). {len(rep.gated_off)} thread(s) wait in Manual queues.")
+    if rep.refused:
+        st.sidebar.error(f"{len(rep.refused)} reply(ies) refused by the format check; see the audit log.")
 
 status = import_status(store, as_of)
 st.sidebar.caption(f"Latest payment import: {status['latest_import'] or 'none'}"
@@ -153,7 +172,9 @@ with tab_case:
             b = c.body
             st.markdown(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
                         f"amount {money(b.get('amount'))} · date {b.get('date') or '-'} · from {', '.join(b['message_ids'])}"
-                        + (f"  \n_{b['note']}_" if b.get("note") else ""))
+                        + (f"  \n_{b['note']}_" if b.get("note") else "")
+                        + (f"  \nProposed by {b['model']} ({b['prompt_version']}) from: \"{b.get('evidence', '')}\""
+                           if b.get("source") == "genai" else ""))
             if c.status == "Candidate":
                 k1, k2 = st.columns(2)
                 if k1.button("Confirm", key=f"conf-{c.rid}"):

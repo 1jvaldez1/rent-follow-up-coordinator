@@ -14,9 +14,9 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-03 | Match and allocate payments | E2, E4, E5 | R2, R3, C1 | B3 | `test_fr03_*`, `test_r2_*`, `test_r3_*`, V-04 | Met |
 | FR-04 | Open cases on each due date | E5 | R1 | B3 | `test_fr04_every_case_matches_the_answer_key`, `test_r1_*`, V-04 | Met |
 | FR-05 | Import texts and call notes | E3 | C11 | B4 | `test_fr05_*`, `test_call_notes_*`, V-07 | Met |
-| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | | Not started |
+| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | `tests/test_extraction.py`, V-14, V-15; live: V-17 | Partial: built and tested offline; live evaluation pending |
 | FR-07 | Clarify an unclear promise | E5, E6 | R6 | B8 | `test_r6_*` (action created; draft with B8) | Partial |
-| FR-08 | Record reasons neutrally | E6 | C2 | B7 | | Not started |
+| FR-08 | Record reasons neutrally | E6 | C2 | B7 | Prompt asks for a neutral English note with no judgment; `test_perfect_model_*` (reason notes scored by type), V-14 | Partial: note wording checked by the reviewer; live evaluation pending |
 | FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_fr09_*`, `test_c3_*`, V-08 | Met |
 | FR-10 | Follow-up from confirmed promises | E5 | R4, R5 | B3 | `test_fr10_*`, `test_r4_*`, `test_r5_*`, V-05 | Met |
 | FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | `test_fr11_*`, `test_r9_*`, V-08 | Met |
@@ -24,26 +24,26 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-13 | Flag conflicts | E5, E6, E8 | R7 | B8 | | Not started |
 | FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*`, `test_broken_payment_plan_*`, V-13 | Partial: all R7 conditions except open conflicts (B8) |
 | FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_fr15_*`, V-08 | Met |
-| FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | | Not started |
+| FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | Extraction scored per language (V-14; live V-17); drafts with B8 | Partial |
 | FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), V-04, V-07 | Met |
 
 ## Non-functional requirements
 
 | ID | Requirement | Elements | Controls | Step | Tests / evidence | Status |
 |---|---|---|---|---|---|---|
-| NFR-01 | Privacy | E3 | C11 | B1 | `test_every_file_is_in_the_inventory`, `test_c11_*`, V-01, V-07 | Met (hand check pending) |
+| NFR-01 | Privacy | E3, E6 | C11 | B1, B7 | `test_every_file_is_in_the_inventory`, `test_c11_*`, `test_prompt_sends_no_phone_or_tenant_id`, V-01, V-07, V-14 | Met (hand check pending) |
 | NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_nfr05_*` (refusal logged at E8), `test_audit_log_is_append_only`, V-08 | Met |
 | NFR-03 | Source traceability | E4 | C6 | B2 | `test_c6_*`, V-02 | Met |
 | NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
 | NFR-05 | Retained human authority | E8 | C4, C5 | B5, B9 | `test_nfr05_*`, screen smoke test, V-08, V-09; owner walkthrough with B9 | Partial (walkthrough pending) |
 | NFR-06 | Response time | E3, E7 | | B9 | | Not started |
 | NFR-07 | Readability | E7, E8 | C9 | B9 | | Not started |
-| NFR-08 | AI extraction quality | E6 | C8 | B7 | | Not started |
-| NFR-09 | AI operating context | E1, E6 | C7 | B6, B7 | | Not started |
-| NFR-10 | Change control | E1, E6 | C8 | B6, B7 | | Not started |
+| NFR-08 | AI extraction quality | E6 | C8 | B7 | Scorer `evaluation.score`, `test_nfr08_needs_both_thresholds`; live: V-17 | Pending live run (10 firm promises per language, CH-12) |
+| NFR-09 | AI operating context | E1, E6 | C7 | B6, B7 | `test_only_e6_reaches_the_genai_service`, `test_candidates_are_candidate_status_*` (model and prompt version on every candidate), V-14 | Met for E6 (E1 with B6) |
+| NFR-10 | Change control | E1, E6 | C8 | B6, B7 | `test_changed_prompt_or_model_needs_a_new_evaluation`, gate per model and prompt version (CH-24), V-14 | Met for E6 |
 | NFR-11 | Fair and consistent treatment | E6 | C9 | B8 | | Not started |
 | NFR-12 | Legal boundary | E6, E8 | C9 | B8 | | Not started |
 | NFR-13 | Auditability | E9 | C10 | B2 | `test_every_accepted_write_has_one_audit_event`, `test_audit_log_is_append_only`, V-02 | Met |
 | NFR-14 | Lease traceability and accuracy | E1, E4 | C6, C8 | B6 | | Not started (stretch) |
 | NFR-15 | Lease extraction scope | E1 | C7 | B6 | | Not started (stretch) |
-| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); `test_nfr16_manual_entry_works_without_genai`; outage test with B7 | Partial |
+| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); `test_nfr16_manual_entry_works_without_genai`; `test_outage_*`, screen test, `scripts/outage_test.py`, V-14, V-16 | Met |
