@@ -137,3 +137,26 @@ def test_audit_log_is_append_only(store):
 
 def test_unknown_status_is_refused(store):
     refused(store, E5, "case", "C1", "Paid", {"balance": 0, "allocations": []}, "SCHEMA")
+
+
+def test_store_opened_on_one_thread_can_be_closed_on_another(tmp_path):
+    """Found on Windows: Streamlit ran redraws on different threads, so closing the session's
+    connection before a reset failed. The workbench opens its store with any_thread=True."""
+    import threading
+    db = tmp_path / "t.db"
+    holder = {}
+    t = threading.Thread(target=lambda: holder.setdefault("s", Store(str(db), any_thread=True)))
+    t.start(); t.join()
+    holder["s"].write(E5, "case", "C1", "Late", {"balance": 1, "allocations": []})   # used here
+    holder["s"].close()                                                             # closed here
+    db.unlink()                                                                      # file released
+    assert not db.exists()
+
+
+def test_default_store_still_refuses_cross_thread_use(tmp_path):
+    import threading
+    holder = {}
+    t = threading.Thread(target=lambda: holder.setdefault("s", Store(str(tmp_path / "u.db"))))
+    t.start(); t.join()
+    with pytest.raises(sqlite3.ProgrammingError):
+        holder["s"].close()

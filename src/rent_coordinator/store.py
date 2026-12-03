@@ -179,10 +179,18 @@ class Record:
 
 
 class Store:
-    def __init__(self, path: str = ":memory:", clock: Callable[[], datetime] = datetime.now):
-        self.db = sqlite3.connect(path)
+    def __init__(self, path: str = ":memory:", clock: Callable[[], datetime] = datetime.now,
+                 any_thread: bool = False):
+        # any_thread: let the connection be used and closed from other threads. The workbench
+        # screen needs this because Streamlit may run each redraw of a session on a different
+        # thread (it does on Windows). Redraws of one session never run at the same time.
+        self.db = sqlite3.connect(path, check_same_thread=not any_thread)
         self.db.executescript(SCHEMA)
         self.clock = clock
+
+    def close(self) -> None:
+        """Close the database connection. On Windows a file cannot be deleted while it is open."""
+        self.db.close()
 
     # ------------------------------------------------------------- reads
     def get(self, rtype: str, rid: str) -> Optional[Record]:

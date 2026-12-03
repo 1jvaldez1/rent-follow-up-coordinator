@@ -1,0 +1,214 @@
+"""E8 Review Workbench screen (Streamlit).
+
+Run:  streamlit run app/workbench_app.py
+
+The screen only displays and calls rent_coordinator.workbench; every rule lives there and in
+the store. It shows items beside their sources, shows no recommendation, and has no send button.
+"""
+
+from __future__ import annotations
+
+import os
+from datetime import date, datetime, time
+from pathlib import Path
+
+import streamlit as st
+
+from rent_coordinator.case_engine import CaseEngine
+from rent_coordinator.demo import load_november
+from rent_coordinator.message_intake import attach_by_hand, thread
+from rent_coordinator.payment_intake import match_by_hand
+from rent_coordinator.queues import daily_list, import_status, manual_queues
+from rent_coordinator.store import Store, User
+from rent_coordinator.workbench import (CANDIDATE_TYPES, DECISION_TYPES, NotAllowed, case_history,
+                                        enter_candidate, record_decision, resolve_flag, review_candidate)
+
+DB = Path(os.environ.get("RFC_DB", "rent_coordinator_demo.db"))
+
+st.set_page_config(page_title="Rent Follow-Up Coordinator", layout="wide")
+
+
+def get_store() -> Store:
+    """One database connection per browser session, reused across reruns.
+
+    Opening a new connection on every rerun leaves earlier ones open, and on Windows an open
+    file cannot be deleted, so "Load demo data" failed there. The demo's clock follows the
+    "As of" date, so imports and decisions are stamped on that day.
+    """
+    if "store" not in st.session_state:
+        st.session_state.store = Store(
+            str(DB), clock=lambda: datetime.combine(st.session_state.get("as_of", date(2026, 11, 30)), time(9)),
+            any_thread=True)
+    return st.session_state.store
+
+
+def reset_store() -> Store:
+    if "store" in st.session_state:
+        st.session_state.store.close()
+        del st.session_state["store"]
+    DB.unlink(missing_ok=True)
+    return get_store()
+
+
+def money(x) -> str:
+    return f"${x:,.0f}" if x is not None else "-"
+
+
+# ------------------------------------------------------------------ sidebar
+st.sidebar.title("Rent Follow-Up")
+role = st.sidebar.radio("Signed in as", ["owner", "reviewer"], horizontal=True)
+user = User(role, role)
+as_of = st.sidebar.date_input("As of", value=date(2026, 11, 30), key="as_of")
+
+if st.sidebar.button("Load demo data (resets)", help="Rebuilds the database from data/synthetic"):
+    try:
+        load_november(reset_store(), as_of=as_of)
+        st.sidebar.success("Demo data loaded")
+    except PermissionError:
+        st.sidebar.error("The database is open in another browser tab or program. Close it and try again.")
+        st.stop()
+
+store = get_store()
+if not store.all("lease"):
+    st.info("No data yet. Press **Load demo data** in the sidebar.")
+    st.stop()
+
+if st.sidebar.button("Run Case Engine"):
+    changed = CaseEngine(store).run(as_of)
+    st.sidebar.write(changed)
+
+status = import_status(store, as_of)
+st.sidebar.caption(f"Latest payment import: {status['latest_import'] or 'none'}"
+                   + ("  **(stale)**" if status["stale"] else ""))
+st.sidebar.caption("This system never contacts tenants. Approved messages are sent by the owner from the company phone.")
+
+
+def act(fn, *args, **kwargs):
+    """Run a workbench action and show the result; refusals are already in the audit log."""
+    try:
+        fn(*args, **kwargs)
+        st.success("Saved")
+        st.rerun()
+    except NotAllowed as e:
+        st.error(f"Refused: {e}. The attempt is recorded in the audit log.")
+    except Exception as e:  # noqa: BLE001 - show any store refusal to the user
+        st.error(f"Refused: {e}")
+
+
+tab_list, tab_case, tab_queues, tab_audit = st.tabs(["Daily list", "Case", "Manual queues", "Audit log"])
+
+# ------------------------------------------------------------------ daily list (E7)
+with tab_list:
+    items = daily_list(store, as_of)
+    st.subheader(f"Daily follow-up list: {len(items)} cases")
+    st.dataframe([{"Case": i.case_id, "State": i.state, "Balance": money(i.balance),
+                   "Days overdue": i.days_overdue, "Follow-up": i.follow_up_date or "",
+                   "Why it is listed": "; ".join(i.why)} for i in items],
+                 width="stretch", hide_index=True)
+
+# ------------------------------------------------------------------ one case
+with tab_case:
+    case_ids = [c.rid for c in store.all("case")]
+    listed = [i.case_id for i in daily_list(store, as_of)]
+    default = listed[0] if listed else case_ids[0]
+    cid = st.selectbox("Case", case_ids, index=case_ids.index(default))
+    case = store.get("case", cid)
+    lease = store.get("lease", case.body["lease_id"])
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("State", case.status)
+    c2.metric("Balance", money(case.body["balance"]))
+    c3.metric("Rent due", money(case.body["amount_due"]))
+    c4.metric("Follow-up", case.body.get("follow_up_date") or "-")
+    st.caption(f"Lease {lease.rid} · Unit {lease.body.get('unit_id')} · Tenant {lease.body.get('tenant_id')} "
+               f"· Language {lease.body.get('language')} · Due {case.body['due_date']}, late after {case.body['late_after']}")
+
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Messages** (source)")
+        msgs = thread(store, lease.rid)
+        if not msgs:
+            st.caption("No messages for this tenant.")
+        for m in msgs:
+            who = "Tenant" if m.body["sender"] == "tenant" else "Owner"
+            st.markdown(f"`{m.rid}` · {m.body['time'][:16].replace('T', ' ')} · {who} · {m.body['channel']}  \n> {m.body['text']}")
+        st.markdown("**Payments**")
+        st.dataframe([{"Payment": a["payment_id"], "Date": a["date"], "Applied": money(a["amount"])}
+                      for a in case.body.get("allocations", [])], hide_index=True, width="stretch")
+
+    with right:
+        st.markdown("**Candidates**")
+        cands = [c for c in store.all("candidate") if c.body.get("case_id") == cid]
+        if not cands:
+            st.caption("No candidates for this case.")
+        for c in cands:
+            b = c.body
+            st.markdown(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
+                        f"amount {money(b.get('amount'))} · date {b.get('date') or '-'} · from {', '.join(b['message_ids'])}"
+                        + (f"  \n_{b['note']}_" if b.get("note") else ""))
+            if c.status == "Candidate":
+                k1, k2 = st.columns(2)
+                if k1.button("Confirm", key=f"conf-{c.rid}"):
+                    act(review_candidate, store, user, c.rid, "confirm")
+                if k2.button("Reject", key=f"rej-{c.rid}"):
+                    act(review_candidate, store, user, c.rid, "reject")
+                with st.expander("Correct"):
+                    amt = st.number_input("Amount", value=float(b.get("amount") or 0), key=f"amt-{c.rid}")
+                    when = st.text_input("Date (YYYY-MM-DD)", value=b.get("date") or "", key=f"dt-{c.rid}")
+                    if st.button("Save correction", key=f"cor-{c.rid}"):
+                        act(review_candidate, store, user, c.rid, "correct", {"amount": amt, "date": when or None})
+
+        with st.expander("Enter a candidate by hand"):
+            ctype = st.selectbox("Type", CANDIDATE_TYPES, key="m-type")
+            mids = st.multiselect("Supporting message(s)", [m.rid for m in msgs], key="m-msgs")
+            amt = st.number_input("Amount (0 if none)", min_value=0.0, step=25.0, key="m-amt")
+            when = st.text_input("Date (YYYY-MM-DD, blank if none)", key="m-date")
+            note = st.text_input("Note", key="m-note")
+            if st.button("Save candidate"):
+                act(enter_candidate, store, user, cid, ctype, mids, amt or None, when or None, note)
+
+        st.markdown("**Flags**")
+        for f in [f for f in store.all("flag") if f.body.get("case_id") == cid]:
+            st.markdown(f"`{f.rid}` · {f.body['reason']} · {f.status}")
+            if f.status == "Open":
+                note = st.text_input("Resolution note", key=f"fn-{f.rid}")
+                if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):
+                    act(resolve_flag, store, user, f.rid, note)
+
+        st.markdown("**Owner decision**")
+        dtype = st.selectbox("Decision", DECISION_TYPES, key="d-type")
+        d_amt = st.number_input("Amount (for a plan)", min_value=0.0, step=25.0, key="d-amt")
+        d_when = st.text_input("Date (for grace or a plan)", key="d-date")
+        d_note = st.text_input("Note", key="d-note")
+        if st.button("Record decision (owner)"):
+            act(record_decision, store, user, cid, dtype, d_note, d_amt or None, d_when or None)
+
+    with st.expander("Case history"):
+        st.dataframe([{k: e[k] for k in ("at", "actor", "action", "rtype", "rid", "outcome", "control", "reason")}
+                      for e in case_history(store, cid)], hide_index=True, width="stretch")
+
+# ------------------------------------------------------------------ manual queues
+with tab_queues:
+    queues = manual_queues(store)
+    if not queues:
+        st.caption("All queues are empty.")
+    leases = [l.rid for l in store.all("lease", status="Current")]
+    for kind, entries in queues.items():
+        st.markdown(f"**{kind.replace('_', ' ').capitalize()}** ({len(entries)})")
+        for q in entries:
+            st.json(q, expanded=False)
+            if kind == "unmatched_payment":
+                target = st.selectbox("Attach to lease", leases, key=f"qp-{q['id']}")
+                if st.button("Match payment", key=f"qpb-{q['id']}"):
+                    act(match_by_hand, store, user, q["payment_id"], target)
+            if kind == "unknown_number":
+                target = st.selectbox("Attach to lease", leases, key=f"qm-{q['id']}")
+                if st.button("Attach message", key=f"qmb-{q['id']}"):
+                    act(attach_by_hand, store, user, q["message_id"], target)
+
+# ------------------------------------------------------------------ audit
+with tab_audit:
+    refused_only = st.checkbox("Refused actions only")
+    events = [e for e in store.audit() if not refused_only or e["outcome"] == "Refused"]
+    st.caption(f"{len(events)} events (append-only)")
+    st.dataframe([{k: e[k] for k in ("event_id", "at", "actor", "action", "rtype", "rid", "outcome", "control", "reason")}
+                  for e in events[-500:]], hide_index=True, width="stretch")

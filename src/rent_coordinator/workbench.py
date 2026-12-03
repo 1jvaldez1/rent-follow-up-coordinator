@@ -1,0 +1,128 @@
+"""E8 Review Workbench: the actions a reviewer and the owner take.
+
+This module is the workbench's logic; app/workbench_app.py is only the screen on top of it.
+Keeping them apart lets every rule here be tested without a browser.
+
+E8 checks the user's role before every write (Assignment 2, Section 7.2). The store checks
+again (controls C3 and C4), so a mistake in either layer is still caught by the other. A refused
+attempt is logged in the audit record (NFR-02). E8 shows no recommendation and has no send
+function: the owner sends an approved message from the company phone himself (C5).
+"""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from .store import Actor, Store, User
+
+CANDIDATE_TYPES = ("firm promise", "unclear promise", "reason note", "payment claim",
+                   "arrangement claim", "sensitive mention")
+DECISION_TYPES = ("grace", "payment plan", "close", "refer to attorney", "note")
+
+
+class NotAllowed(PermissionError):
+    pass
+
+
+def _owner_only(store: Store, user: User, action: str, rtype: str, rid: str) -> None:
+    if user.role != "owner":
+        store.log_refusal(Actor("E8", user), action, rtype, rid, "C4", f"{action} requires the owner role")
+        raise NotAllowed(f"{action} requires the owner role")
+
+
+# ------------------------------------------------------------- reviewer and owner
+
+def review_candidate(store: Store, user: User, candidate_id: str, action: str,
+                     changes: Optional[dict] = None, note: str = "") -> None:
+    """Confirm, correct or reject a candidate (FR-09). A correction keeps the prior value (C3)."""
+    rec = store.get("candidate", candidate_id)
+    if rec is None or rec.status != "Candidate":
+        raise ValueError(f"{candidate_id} is not waiting for review")
+    status = {"confirm": "Confirmed", "correct": "Corrected", "reject": "Rejected"}[action]
+    body = dict(rec.body)
+    if action == "correct":
+        if not changes:
+            raise ValueError("a correction needs at least one changed field")
+        body.update(changes)
+    body.update(reviewed_by=user.name, review_note=note)
+    store.write(Actor("E8", user), "candidate", candidate_id, status, body)
+
+
+def enter_candidate(store: Store, user: User, case_id: str, ctype: str, message_ids: list[str],
+                    amount: Optional[float] = None, when: Optional[str] = None, note: str = "") -> str:
+    """Enter a candidate by hand, for example while the GenAI service is down (NFR-16).
+
+    A person entering it is also confirming it, so it is stored as Confirmed with that person attached.
+    It still needs the message it comes from (C6).
+    """
+    if ctype not in CANDIDATE_TYPES:
+        raise ValueError(f"unknown candidate type {ctype!r}")
+    n = len([c for c in store.all("candidate") if c.rid.startswith(f"K-{case_id}-M")]) + 1
+    cid = f"K-{case_id}-M{n}"
+    store.write(Actor("E8", user), "candidate", cid, "Confirmed", {
+        "case_id": case_id, "type": ctype, "amount": amount, "date": when, "message_ids": message_ids,
+        "made_on": _message_date(store, message_ids), "note": note, "entered_by": user.name, "source": "manual"})
+    return cid
+
+
+def _message_date(store: Store, message_ids: list[str]) -> str:
+    days = [store.get("message", m).body["time"][:10] for m in message_ids if store.get("message", m)]
+    return min(days) if days else ""
+
+
+# ------------------------------------------------------------- owner only (C4)
+
+def record_decision(store: Store, user: User, case_id: str, dtype: str, note: str = "",
+                    amount: Optional[float] = None, when: Optional[str] = None) -> str:
+    """The owner decides on a case (FR-15): grace, a payment plan, closing it, and so on."""
+    did = f"D-{case_id}-{len(store.all('decision')) + 1}"
+    _owner_only(store, user, "record_decision", "decision", did)
+    if dtype not in DECISION_TYPES:
+        raise ValueError(f"unknown decision type {dtype!r}")
+    if dtype in ("grace", "payment plan") and not when:
+        raise ValueError("grace and payment plans need a date")
+    store.write(Actor("E8", user), "decision", did, "Recorded", {
+        "case_id": case_id, "type": dtype, "note": note, "amount": amount, "date": when,
+        "user": user.name, "time": store.clock().isoformat(timespec="seconds")})
+    return did
+
+
+def resolve_flag(store: Store, user: User, flag_id: str, note: str) -> None:
+    _owner_only(store, user, "resolve_flag", "flag", flag_id)
+    rec = store.get("flag", flag_id)
+    store.write(Actor("E8", user), "flag", flag_id, "Resolved", dict(rec.body, resolution=note, resolved_by=user.name))
+
+
+def approve_draft(store: Store, user: User, draft_id: str, edited_text: Optional[str] = None) -> None:
+    """The owner approves a draft, optionally editing it; an edit is recorded (C9)."""
+    _owner_only(store, user, "approve_draft", "draft", draft_id)
+    rec = store.get("draft", draft_id)
+    if rec is None or rec.status != "Draft":
+        raise ValueError(f"{draft_id} is not a draft waiting for approval")
+    body = dict(rec.body, approved_by=user.name)
+    if edited_text is not None and edited_text != rec.body.get("text"):
+        body.update(text=edited_text, original_text=rec.body.get("text"), edited=True)
+    store.write(Actor("E8", user), "draft", draft_id, "Approved", body)
+
+
+def mark_sent(store: Store, user: User, draft_id: str) -> None:
+    """The owner sent the approved text from the company phone himself and records that (C5)."""
+    _owner_only(store, user, "mark_sent", "draft", draft_id)
+    rec = store.get("draft", draft_id)
+    if rec is None or rec.status != "Approved":
+        raise ValueError(f"{draft_id} has not been approved")
+    store.write(Actor("E8", user), "draft", draft_id, "Sent", dict(rec.body, sent_by=user.name))
+
+
+def end_lease(store: Store, user: User, lease_id: str) -> None:
+    _owner_only(store, user, "end_lease", "lease", lease_id)
+    rec = store.get("lease", lease_id)
+    store.write(Actor("E8", user), "lease", lease_id, "Ended", rec.body)
+
+
+def case_history(store: Store, case_id: str) -> list[dict]:
+    """Every audit event about the case and the items attached to it (flow 15)."""
+    related = {case_id}
+    for rtype in ("candidate", "flag", "decision", "draft"):
+        related |= {r.rid for r in store.all(rtype) if r.body.get("case_id") == case_id}
+    return [e for e in store.audit() if e["rid"] in related]
