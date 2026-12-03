@@ -19,6 +19,7 @@ Names are random combinations of common first and last names.
 | `company_phone_export_2026-11_repeat.csv` | Copy of the last 5 messages | Repeat-import test for messages (R10, FR-17) |
 | `call_notes_2026-11.csv` | Hand-written | Call notes the owner types in |
 | `answer_key_threads.csv` | Hand-written labels in `scripts/thread_corpus.py` | Expected candidates per thread, used to evaluate extraction (B7, NFR-08) |
+| `THREADS.md` | Generated from the two files above | Readable table of each thread beside its expected labels, for the hand check |
 
 ## Counts
 

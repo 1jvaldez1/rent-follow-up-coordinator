@@ -1,6 +1,6 @@
 message_id,phone,timestamp,direction,text
-SMS00024,+1-954-555-0113,2026-11-16T12:12:00,in,"Sorry for the delay, sending the full rent Wednesday"
-SMS00006,+1-954-555-0102,2026-11-16T18:18:00,in,"I already paid you through Zelle on the 1st, please check again"
-SMS00016,+1-954-555-0115,2026-11-18T11:28:00,out,Following up again on November rent.
-SMS00028,+1-954-555-0101,2026-11-19T18:04:00,in,"Le mandé $650 hoy, el resto ($650) se lo mando el 28"
-SMS00036,+1-954-555-0116,2026-11-19T19:48:00,in,Mi esposo perdió el trabajo y estamos pasando por un momento difícil. Le pago apenas pueda.
+SMS00005,+1-954-555-0102,2026-11-16T17:05:00,out,"Checking in, I don't see November's rent."
+SMS00006,+1-954-555-0102,2026-11-16T17:24:00,in,"I already paid you through Zelle on the 1st, please check again"
+SMS00016,+1-954-555-0115,2026-11-18T13:28:00,out,Following up again on November rent.
+SMS00036,+1-954-555-0116,2026-11-19T09:48:00,in,Mi esposo perdió el trabajo y estamos pasando por un momento difícil. Le pago apenas pueda.
+SMS00028,+1-954-555-0101,2026-11-19T16:04:00,in,"Le mandé $650 hoy, el resto ($650) se lo mando el 28"
