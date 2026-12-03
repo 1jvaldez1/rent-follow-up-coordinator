@@ -15,7 +15,18 @@ validation section cites these IDs. To reproduce the automated checks: `pytest -
 
 | V-07 | 2026-12-02 | B4 message intake (FR-05, FR-17, C11) | `tests/test_message_intake.py`: every message the thread key cites attaches to the right tenant and case; 2 unknown numbers held; repeat export adds nothing; a non-company-phone export is refused; call notes and hand-attach | 8 of 8 pass; 62 of 62 overall |
 
+| V-08 | 2026-12-02 | B5 workbench rules (FR-09, FR-11, FR-15, NFR-02, NFR-05, NFR-16) | `tests/test_workbench.py`: daily list holds exactly the Late and Partial cases from the answer key, once each, most urgent first; confirm, correct (prior kept) and reject; manual entry without GenAI drives a follow-up; every owner-only action refused for the reviewer with one audit event (C4); owner decisions close a case or set a plan | 20 of 20 pass |
+| V-09 | 2026-12-02 | The workbench screen runs end to end with no AI | Headless Streamlit run: load demo data, show the daily list, switch to reviewer, press an owner-only button, see the refusal. Screenshots of the daily list and a case view checked by eye | Pass; 83 of 83 overall. One display defect fixed (import date used the real clock) |
+
+| V-10 | 2026-12-02 | Hand test of the workbench (Jonathan): enter a promise for C-L078 dated Nov 25 and run the engine on Nov 30, Nov 24 and Nov 26 | By hand in the screen, then replayed as two tests | Two defects found. (1) The same broken promise was counted twice when the run date moved back and forth, so the case escalated after one broken promise. (2) On the next run an escalated case lost its follow-up date. Both fixed; tests `test_same_broken_promise_counts_once_*` and `test_escalated_case_keeps_*`; 87 of 87 pass |
+| V-11 | 2026-12-02 | The screen on Windows | `pytest` on Jonathan's Windows machine | Two failures not seen on Linux: the demo reset could not delete the database while earlier connections were open, then could not close a connection opened on another thread. Fixed by one connection per session usable across Streamlit's threads; `test_store_opened_on_one_thread_*` reproduces the second error |
+
 ## Observed behavior
+
+- 2026-12-02, workbench as of 2026-11-30: the daily list shows 20 cases (12 Late, 8 Partial), Late
+  first, ordered by days overdue. A Spanish-speaking tenant's case shows her text ("Usted me dijo que
+  podía pagar el 25...") beside an empty candidate panel, ready for extraction or manual entry.
+
 
 _Notes from running the prototype by hand go here, with the date and what was seen._
 

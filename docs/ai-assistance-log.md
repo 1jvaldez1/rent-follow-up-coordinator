@@ -64,3 +64,24 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Still required from me:** read every thread and its labels in `answer_key_threads.csv`; change
   any label I would mark differently and note the change here.
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## 2026-12-02: B5 daily list, workbench and screen
+
+- **AI contribution:** Wrote `queues.py`, `workbench.py`, `demo.py`, `app/workbench_app.py` and
+  `tests/test_workbench.py`, and the generated thread table `THREADS.md` (requested by me for review).
+- **Checked by looking, not only by tests:** rendered the screen and read the screenshots. Found and
+  fixed a display defect the tests did not catch: the sidebar showed the real date as the latest
+  import because the demo store used the system clock.
+- **Reviewed by me:** _(date, what you checked or changed)_
+
+## 2026-12-02: defects found by me, fixed with AI help
+
+- **Found by me, testing the workbench by hand:** entering a promise and moving the as-of date back
+  and forth escalated the case after one broken promise, and a rerun blanked the follow-up date. The
+  AI's first walkthrough also told me to use a promise date that had already passed, which is why the
+  case showed Promise broken; the engine was right and the instructions were wrong.
+- **Found by me, running the tests on Windows:** the screen test failed twice (file lock, then thread
+  ownership of the SQLite connection). The AI's first fix addressed the wrong cause; the second error
+  message showed the real one.
+- **Fix approach:** each defect was first reproduced as a failing test, then fixed, so it cannot come back silently.
+- **Reviewed by me:** _(date)_

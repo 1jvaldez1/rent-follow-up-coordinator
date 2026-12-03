@@ -11,8 +11,8 @@ Status: Done, In progress, Not started, Cut.
 | B2 | E4 store with write rules, E9 audit log | Forbidden writes for C1, C2, C3, C6 refused; every write produces one audit event (NFR-03, NFR-04, NFR-13) | Done | V-02, V-03 |
 | B3 | E2 Payment Intake and E5 Case Engine, with the rent roll loaded from the answer key | FR-03, FR-04, FR-10, FR-17 tests match the answer key | Done (FR-17 for messages comes with B4) | V-04, V-05, V-06 |
 | B4 | E3 Message Intake | FR-05, FR-17 tests pass; unknown numbers are held | Done | V-07 |
-| B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Not started | |
-| Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | | |
+| B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Done | V-08, V-09 |
+| Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | Met early (Wed night) | V-09 |
 | B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Not started | |
 | B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Not started | |
 | B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
@@ -41,3 +41,17 @@ Status: Done, In progress, Not started, Cut.
   `answer_key_threads.csv`. The payment data and its answer keys are unchanged.
 - B4 built: message intake (company-phone exports only, unknown numbers held, repeats skipped,
   call notes, attach by hand). 8 new tests; all 62 pass.
+
+### 2026-12-02 (night)
+- B5 built: E7 daily list, manual queues and import status (`queues.py`); E8 workbench actions with
+  a role check before every write (`workbench.py`); the Streamlit screen (`app/workbench_app.py`);
+  a shared demo loader (`demo.py`). 21 new tests including a headless run of the screen; all 83 pass.
+- Screen checked by eye (screenshots): daily list ordered by urgency; case view shows messages
+  beside candidates. Fixed: the demo stamped imports with the real date instead of the as-of date.
+- Added `data/synthetic/THREADS.md`, a generated table of every thread beside its labels, for the
+  hand check.
+- The B5 checkpoint condition (end to end with no AI) is met two days early.
+
+### 2026-12-02 (late night)
+- Hand testing of the workbench found two Case Engine defects (V-10) and the Windows runs found two
+  screen defects (V-11). All four are fixed and covered by tests; 87 pass.

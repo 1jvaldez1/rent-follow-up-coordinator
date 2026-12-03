@@ -17,13 +17,13 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | | Not started |
 | FR-07 | Clarify an unclear promise | E5, E6 | R6 | B8 | `test_r6_*` (action created; draft with B8) | Partial |
 | FR-08 | Record reasons neutrally | E6 | C2 | B7 | | Not started |
-| FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_c3_*` (store side) | Partial |
+| FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_fr09_*`, `test_c3_*`, V-08 | Met |
 | FR-10 | Follow-up from confirmed promises | E5 | R4, R5 | B3 | `test_fr10_*`, `test_r4_*`, `test_r5_*`, V-05 | Met |
-| FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | | Not started |
+| FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | `test_fr11_*`, `test_r9_*`, V-08 | Met |
 | FR-12 | Drafts held for owner approval | E5, E6, E8 | R8, C4, C5, C9 | B8 | `test_c4_*` (store side) | Partial |
 | FR-13 | Flag conflicts | E5, E6, E8 | R7 | B8 | | Not started |
 | FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*` (flags raised; workbench with B5) | Partial |
-| FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_c4_*` (store side) | Partial |
+| FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_fr15_*`, V-08 | Met |
 | FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | | Not started |
 | FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), V-04, V-07 | Met |
 
@@ -32,10 +32,10 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | ID | Requirement | Elements | Controls | Step | Tests / evidence | Status |
 |---|---|---|---|---|---|---|
 | NFR-01 | Privacy | E3 | C11 | B1 | `test_every_file_is_in_the_inventory`, `test_c11_*`, V-01, V-07 | Met (hand check pending) |
-| NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_c4_*`, `test_audit_log_is_append_only` | Partial |
+| NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_nfr05_*` (refusal logged at E8), `test_audit_log_is_append_only`, V-08 | Met |
 | NFR-03 | Source traceability | E4 | C6 | B2 | `test_c6_*`, V-02 | Met |
 | NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
-| NFR-05 | Retained human authority | E8 | C4, C5 | B5, B9 | `test_c4_*` (store side) | Partial |
+| NFR-05 | Retained human authority | E8 | C4, C5 | B5, B9 | `test_nfr05_*`, screen smoke test, V-08, V-09; owner walkthrough with B9 | Partial (walkthrough pending) |
 | NFR-06 | Response time | E3, E7 | | B9 | | Not started |
 | NFR-07 | Readability | E7, E8 | C9 | B9 | | Not started |
 | NFR-08 | AI extraction quality | E6 | C8 | B7 | | Not started |
@@ -46,4 +46,4 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | NFR-13 | Auditability | E9 | C10 | B2 | `test_every_accepted_write_has_one_audit_event`, `test_audit_log_is_append_only`, V-02 | Met |
 | NFR-14 | Lease traceability and accuracy | E1, E4 | C6, C8 | B6 | | Not started (stretch) |
 | NFR-15 | Lease extraction scope | E1 | C7 | B6 | | Not started (stretch) |
-| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); outage test with B7 | Partial |
+| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); `test_nfr16_manual_entry_works_without_genai`; outage test with B7 | Partial |
