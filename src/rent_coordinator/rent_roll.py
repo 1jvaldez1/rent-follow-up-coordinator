@@ -34,6 +34,11 @@ def load_rent_roll(store: Store, data_dir: Path, reviewer: User, owner: User) ->
         for row in csv.DictReader(f):
             payers[row["lease_id"]].append(row["sender_name"])
 
+    phones: dict[str, str] = {}
+    if (data_dir / "tenant_phones.csv").exists():
+        with (data_dir / "tenant_phones.csv").open(encoding="utf-8") as f:
+            phones = {row["lease_id"]: row["phone"] for row in csv.DictReader(f)}
+
     e1, e8 = Actor("E1"), Actor("E8", reviewer)
     n = 0
     with (data_dir / "rent_roll.csv").open(encoding="utf-8") as f:
@@ -42,6 +47,7 @@ def load_rent_roll(store: Store, data_dir: Path, reviewer: User, owner: User) ->
             store.write(e1, "lease", lid, "Current", {
                 "unit_id": row["unit_id"], "tenant_id": row["tenant_id"], "language": row["language"],
                 "source_file": row["source_file"], "payers": payers.get(lid, []),
+                "phone": phones.get(lid),
             })
             for term in TERMS:
                 value = int(row[term]) if term in INT_TERMS else row[term]
