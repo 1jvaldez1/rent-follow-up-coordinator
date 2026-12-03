@@ -98,7 +98,8 @@ GENAI_ALLOWED = {
 }
 
 # Statuses E5 may set on records other than cases.
-E5_ALLOWED = {("candidate", "Superseded"), ("draft", "Withdrawn"), ("flag", "Open"), ("queue_item", "Open")}
+E5_ALLOWED = {("candidate", "Superseded"), ("draft", "Withdrawn"), ("flag", "Open"),
+              ("queue_item", "Open"), ("queue_item", "Done")}
 
 
 def _source_missing(rtype: str, body: dict) -> Optional[str]:

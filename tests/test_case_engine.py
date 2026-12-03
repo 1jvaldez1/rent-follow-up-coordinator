@@ -213,7 +213,8 @@ def test_r4_newer_promise_supersedes_older(store):
 
 
 def test_fr10_partial_payment_against_promise(store):
-    """The FR-10 example: $600 promised, $300 paid by the date -> Promise broken, $300 still expected."""
+    """The FR-10 example: $600 promised, $300 paid by the date. R5 marks the promise broken with $300
+    still expected; under the owner's rule (one broken promise is flagged) the case escalates."""
     one_lease(store, rent=1200)
     promise(store, "K1", "C-L900-2026-11", 600, "2026-11-20", "2026-11-10")
     pay(store, "P1", "2026-11-18", 300)
@@ -221,6 +222,16 @@ def test_fr10_partial_payment_against_promise(store):
     case = store.get("case", "C-L900-2026-11")
     assert (case.status, case.body["still_expected"]) == ("Promised", 300)
     CaseEngine(store).run(date(2026, 11, 21))
+    case = store.get("case", "C-L900-2026-11")
+    assert case.status == "Escalated" and case.body["promise_status"] == "broken"
+    flag = store.get("flag", "F-C-L900-2026-11-broken-K1")
+    assert flag.body["message"] == "Promise of $600 for 2026-11-20 not kept. Owner decides the next step."
+
+
+def test_r5_promise_broken_state_when_owner_allows_two(store):
+    one_lease(store, rent=1200)
+    promise(store, "K1", "C-L900-2026-11", 600, "2026-11-20", "2026-11-10")
+    CaseEngine(store, Settings(broken_promise_limit=2)).run(date(2026, 11, 21))
     assert store.get("case", "C-L900-2026-11").status == "Promise broken"
 
 
@@ -242,12 +253,14 @@ def test_r6_unclear_promise_creates_clarifying_action_and_no_date(store):
     assert store.get("queue_item", "Q-clarify-K1").body["kind"] == "clarifying_question"
 
 
-def test_r7_days_overdue_raises_flag_and_escalates(store):
-    one_lease(store)
-    CaseEngine(store, Settings(days_overdue_threshold=30)).run(date(2026, 12, 2))
+def test_r7_days_overdue_counts_from_the_late_date(store):
+    one_lease(store)                                  # due Nov 1, 5 days of grace: late on Nov 6
+    CaseEngine(store).run(date(2026, 12, 5))          # 29 days past the late date
+    assert store.get("case", "C-L900-2026-11").status == "Late"
+    CaseEngine(store).run(date(2026, 12, 6))          # 30 days
     assert store.get("case", "C-L900-2026-11").status == "Escalated"
     flag = store.get("flag", "F-C-L900-2026-11-days_overdue")
-    assert flag.status == "Open" and flag.body["source_links"]
+    assert flag.status == "Open" and flag.body["message"] == "30 days past the late date (2026-11-06); limit 30."
 
 
 def test_r7_owner_decision_moves_escalated_to_promised_or_closed(store):
@@ -264,17 +277,18 @@ def test_r7_owner_decision_moves_escalated_to_promised_or_closed(store):
     assert store.get("case", "C-L900-2026-11").status == "Closed"
 
 
-def test_r7_two_broken_promises_escalate(store):
+def test_r7_limit_of_two_broken_promises_when_owner_sets_it(store):
     one_lease(store)
+    two = Settings(broken_promise_limit=2)
     promise(store, "K1", "C-L900-2026-11", 1200, "2026-11-10", "2026-11-07")
-    CaseEngine(store).run(date(2026, 11, 11))
+    CaseEngine(store, two).run(date(2026, 11, 11))
     assert store.get("case", "C-L900-2026-11").status == "Promise broken"
     promise(store, "K2", "C-L900-2026-11", 1200, "2026-11-15", "2026-11-12")
-    CaseEngine(store).run(date(2026, 11, 13))
+    CaseEngine(store, two).run(date(2026, 11, 13))
     assert store.get("case", "C-L900-2026-11").status == "Promised"
-    CaseEngine(store).run(date(2026, 11, 16))
+    CaseEngine(store, two).run(date(2026, 11, 16))
     assert store.get("case", "C-L900-2026-11").status == "Escalated"
-    assert store.get("flag", "F-C-L900-2026-11-broken_promises") is not None
+    assert store.get("flag", "F-C-L900-2026-11-broken-K2") is not None
 
 
 def test_ambiguous_sender_is_not_guessed(store, tmp_path):
@@ -295,7 +309,7 @@ def test_same_broken_promise_counts_once_when_dates_move_back_and_forth(store):
     one_lease(store)
     promise(store, "K1", "C-L900-2026-11", 1200, "2026-11-25", "2026-11-06")
     for day in (30, 24, 26, 30, 26):
-        CaseEngine(store).run(date(2026, 11, day))
+        CaseEngine(store, Settings(broken_promise_limit=2)).run(date(2026, 11, day))
     case = store.get("case", "C-L900-2026-11")
     assert case.status == "Promise broken"
     assert case.body["broken_promises"] == ["K1"]
@@ -306,10 +320,83 @@ def test_escalated_case_keeps_its_follow_up_details_on_rerun(store):
     one_lease(store)
     promise(store, "K1", "C-L900-2026-11", 1200, "2026-11-10", "2026-11-07")
     CaseEngine(store).run(date(2026, 11, 11))
+    assert store.get("case", "C-L900-2026-11").status == "Escalated"      # one broken promise
     promise(store, "K2", "C-L900-2026-11", 1200, "2026-11-15", "2026-11-12")
-    CaseEngine(store).run(date(2026, 11, 16))
-    assert store.get("case", "C-L900-2026-11").status == "Escalated"
+    CaseEngine(store).run(date(2026, 11, 16))                             # K2 broken while escalated
     CaseEngine(store).run(date(2026, 11, 16))
     case = store.get("case", "C-L900-2026-11")
     assert case.status == "Escalated" and case.body["follow_up_date"] == "2026-11-15"
     assert case.body["broken_promises"] == ["K1", "K2"]
+
+
+def test_excess_queue_item_closes_when_next_period_absorbs_it(store):
+    """Found by hand (scenario 8): the $100 excess was carried into December by R2, but its manual
+    queue item stayed Open, inviting the owner to refund money already applied."""
+    one_lease(store, rent=1200)
+    pay(store, "P1", "2026-11-01", 1300)
+    CaseEngine(store).run(date(2026, 11, 30))
+    q = store.get("queue_item", "Q-excess-P1")
+    assert (q.status, q.body["amount"]) == ("Open", 100)
+    CaseEngine(store).run(date(2026, 12, 2))
+    assert store.get("case", "C-L900-2026-12").body["paid"] == 100
+    q = store.get("queue_item", "Q-excess-P1")
+    assert q.status == "Done" and q.body["carried_to"] == ["C-L900-2026-12"]
+
+
+
+# ===================================================== owner rules from the stakeholder session (2026-12-02)
+
+def test_late_on_the_late_date_itself(store):
+    """Owner: rent due the 1st is late on the 4th (3 days of grace)."""
+    one_lease(store, due_day=1, grace=3)
+    CaseEngine(store).run(date(2026, 11, 3))
+    assert store.get("case", "C-L900-2026-11").status == "Due"
+    CaseEngine(store).run(date(2026, 11, 4))
+    case = store.get("case", "C-L900-2026-11")
+    assert (case.status, case.body["late_on"]) == ("Late", "2026-11-04")
+
+
+def test_broken_payment_plan_escalates_again_after_owner_decision(store):
+    """Owner: a broken payment plan leads to a notice, so it must come back to him even though he
+    already decided on the case once."""
+    from rent_coordinator.workbench import record_decision
+    one_lease(store, due_day=1, grace=3)
+    CaseEngine(store).run(date(2026, 12, 4))                      # 30 days past Nov 4: escalated
+    assert store.get("case", "C-L900-2026-11").status == "Escalated"
+    record_decision(store, OWNER, "C-L900-2026-11", "payment plan", amount=1200, when="2026-12-10")
+    CaseEngine(store).run(date(2026, 12, 5))
+    assert store.get("case", "C-L900-2026-11").status == "Promised"
+    CaseEngine(store).run(date(2026, 12, 11))                     # plan date passed, nothing paid
+    case = store.get("case", "C-L900-2026-11")
+    assert case.status == "Escalated"
+    plan_flags = [f for f in store.all("flag", status="Open") if f.body["message"].startswith("Payment plan")]
+    assert len(plan_flags) == 1 and "not kept" in plan_flags[0].body["message"]
+    CaseEngine(store).run(date(2026, 12, 12))                     # the older decision does not release it
+    assert store.get("case", "C-L900-2026-11").status == "Escalated"
+
+
+@pytest.mark.parametrize("as_of,payments,fee", [
+    (date(2026, 11, 3), [], 0),                       # before the late date
+    (date(2026, 11, 4), [], 50),                      # on the late date: $50
+    (date(2026, 11, 10), [], 80),                     # 6 days later: 50 + 6 x 5
+    (date(2026, 11, 30), [("P1", "2026-11-08", 1200)], 70),   # paid in full on the 8th: fees stop there
+    (date(2026, 11, 30), [("P1", "2026-11-02", 1200)], 0),    # paid before it was late
+    (date(2026, 11, 10), [("P1", "2026-11-05", 600)], 80),    # a partial payment does not stop fees
+])
+def test_late_fees_follow_the_owner_schedule(store, as_of, payments, fee):
+    one_lease(store, due_day=1, grace=3)
+    for pid, day, amt in payments:
+        pay(store, pid, day, amt)
+    CaseEngine(store).run(as_of)
+    case = store.get("case", "C-L900-2026-11")
+    assert case.body["late_fees_accrued"] == fee
+    assert case.body["balance"] == 1200 - sum(a for _, _, a in payments)   # never added to the balance
+
+
+def test_fee_decisions_do_not_change_the_case_state(store):
+    from rent_coordinator.workbench import record_decision
+    one_lease(store, due_day=1, grace=3)
+    CaseEngine(store).run(date(2026, 11, 10))
+    record_decision(store, OWNER, "C-L900-2026-11", "waive late fee", note="good tenant, first time")
+    CaseEngine(store).run(date(2026, 11, 10))
+    assert store.get("case", "C-L900-2026-11").status == "Late"
