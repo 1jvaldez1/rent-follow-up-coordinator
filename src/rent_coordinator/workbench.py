@@ -17,7 +17,8 @@ from .store import Actor, Store, User
 
 CANDIDATE_TYPES = ("firm promise", "unclear promise", "reason note", "payment claim",
                    "arrangement claim", "sensitive mention")
-DECISION_TYPES = ("grace", "payment plan", "close", "refer to attorney", "note")
+DECISION_TYPES = ("grace", "payment plan", "close", "charge late fee", "waive late fee",
+                  "notice served", "refer to attorney", "note")
 
 
 class NotAllowed(PermissionError):

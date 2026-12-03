@@ -120,13 +120,16 @@ with tab_case:
     cid = st.selectbox("Case", case_ids, key="case_select")
     case = store.get("case", cid)
     lease = store.get("lease", case.body["lease_id"])
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("State", case.status)
     c2.metric("Balance", money(case.body["balance"]))
     c3.metric("Rent due", money(case.body["amount_due"]))
     c4.metric("Follow-up", case.body.get("follow_up_date") or "-")
+    c5.metric("Late fees accrued", money(case.body.get("late_fees_accrued", 0)),
+              help="$50 on the late date, then $5 a day until paid in full. Not added to the balance: "
+                   "the owner charges or waives them as a decision.")
     st.caption(f"Lease {lease.rid} · Unit {lease.body.get('unit_id')} · Tenant {lease.body.get('tenant_id')} "
-               f"· Language {lease.body.get('language')} · Due {case.body['due_date']}, late after {case.body['late_after']}")
+               f"· Language {lease.body.get('language')} · Due {case.body['due_date']}, late on {case.body['late_on']}")
 
     left, right = st.columns(2)
     with left:
@@ -174,7 +177,7 @@ with tab_case:
 
         st.markdown("**Flags**")
         for f in [f for f in store.all("flag") if f.body.get("case_id") == cid]:
-            st.markdown(f"`{f.rid}` · {f.body['reason']} · {f.status}")
+            st.markdown(f"**{f.status}:** {f.body.get('message', f.body['reason'])}  \n`{f.rid}`")
             if f.status == "Open":
                 note = st.text_input("Resolution note", key=f"fn-{f.rid}")
                 if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):

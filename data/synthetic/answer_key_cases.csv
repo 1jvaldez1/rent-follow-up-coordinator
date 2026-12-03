@@ -1,4 +1,4 @@
-lease_id,period,due_date,late_after,amount_due,expected_paid,expected_balance,expected_state,scenario,note
+lease_id,period,due_date,late_on,amount_due,expected_paid,expected_balance,expected_state,scenario,note
 L001,2026-11,2026-11-15,2026-11-18,1300,0,1300,Late,unknown_sender,payment held as Unmatched until matched by hand
 L002,2026-11,2026-11-10,2026-11-13,1900,0,1900,Late,unpaid,
 L003,2026-11,2026-11-05,2026-11-08,1625,1625,0,Closed,paid_on_time,

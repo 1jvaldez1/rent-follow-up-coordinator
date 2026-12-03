@@ -78,7 +78,7 @@ class Lease:
         return date(PERIOD_YEAR, PERIOD_MONTH, self.due_day)
 
     @property
-    def late_after(self) -> date:
+    def late_on(self) -> date:
         return self.due_date + timedelta(days=self.grace_days)
 
 
@@ -93,7 +93,7 @@ Landlord: Sample Rentals LLC
 
 2. RENT. Tenant shall pay monthly rent of ${rent:,}.00, due on day {due_day} of each month.
 
-3. GRACE PERIOD. Rent received within {grace_days} days after the due date is not late.
+3. GRACE PERIOD. Rent not received before day {late_day} of the month is late.
 
 4. LATE FEE. Rent received after the grace period is subject to a late fee of ${late_fee}.00.
 
@@ -189,7 +189,7 @@ def build_payments(rng: random.Random, leases: list[Lease]):
     for lease in leases:
         if lease.status != "Current":
             continue
-        rent, due, late_after = lease.rent, lease.due_date, lease.late_after
+        rent, due, late_on = lease.rent, lease.due_date, lease.late_on
         paid, state, note = 0, "Late", ""
         s = lease.scenario
 
@@ -202,7 +202,7 @@ def build_payments(rng: random.Random, leases: list[Lease]):
                          "expected_lease_id": lease.lease_id, "note": "registered second payer" if s == "relative_pays" else ""})
             paid, state = rent, "Closed"
         elif s == "paid_late":
-            day = late_after + timedelta(days=rng.randint(1, 6))
+            day = late_on + timedelta(days=rng.randint(1, 6))
             row = zelle_row(day, lease.tenant_name, rent)
             zelle.append(row)
             pkey.append({"source": "zelle", "txn_id": row["txn_id"], "expected_status": "Matched",
@@ -260,14 +260,14 @@ def build_payments(rng: random.Random, leases: list[Lease]):
 
         ckey.append({
             "lease_id": lease.lease_id, "period": PERIOD, "due_date": due.isoformat(),
-            "late_after": late_after.isoformat(), "amount_due": rent, "expected_paid": paid,
+            "late_on": late_on.isoformat(), "amount_due": rent, "expected_paid": paid,
             "expected_balance": rent - paid, "expected_state": state, "scenario": s, "note": note,
         })
 
     # Ended leases must not produce a November case (R1).
     for lease in leases:
         if lease.status == "Ended":
-            ckey.append({"lease_id": lease.lease_id, "period": PERIOD, "due_date": "", "late_after": "",
+            ckey.append({"lease_id": lease.lease_id, "period": PERIOD, "due_date": "", "late_on": "",
                          "amount_due": 0, "expected_paid": 0, "expected_balance": 0,
                          "expected_state": "NO_CASE", "scenario": "ended", "note": "lease ended 2025-02-28"})
 
@@ -505,7 +505,8 @@ def main() -> None:
         (out / "leases" / f"{lease.lease_id}.txt").write_text(LEASE_TEMPLATE.format(
             lease_id=lease.lease_id, unit_id=lease.unit_id, tenant_name=lease.tenant_name,
             tenant_id=lease.tenant_id, start=lease.start.isoformat(), end=lease.end.isoformat(),
-            rent=lease.rent, due_day=lease.due_day, grace_days=lease.grace_days, late_fee=lease.late_fee,
+            rent=lease.rent, due_day=lease.due_day, late_day=lease.due_day + lease.grace_days,
+            late_fee=lease.late_fee,
         ), encoding="utf-8")
 
     write_csv(out / "rent_roll.csv", [{
@@ -523,7 +524,7 @@ def main() -> None:
     write_csv(out / "payments_zelle_2026-11_reexport.csv", reexport, zfields)
     write_csv(out / "cash_entries_2026-11.csv", cash, ["entry_id", "date", "lease_id", "amount", "entered_by", "receipt_no"])
     write_csv(out / "answer_key_payments.csv", pkey, ["source", "txn_id", "expected_status", "expected_lease_id", "note"])
-    write_csv(out / "answer_key_cases.csv", ckey, ["lease_id", "period", "due_date", "late_after", "amount_due",
+    write_csv(out / "answer_key_cases.csv", ckey, ["lease_id", "period", "due_date", "late_on", "amount_due",
                                                    "expected_paid", "expected_balance", "expected_state", "scenario", "note"])
 
     export, reexport, notes, tkey, phone_rows, table = build_messages(leases, ckey)

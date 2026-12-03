@@ -44,7 +44,7 @@ def daily_list(store: Store, as_of: date) -> list[ListItem]:
     for case in store.all("case"):
         b = case.body
         due = date.fromisoformat(b["due_date"])
-        overdue = max((as_of - date.fromisoformat(b["late_after"])).days, 0)
+        overdue = max((as_of - date.fromisoformat(b["late_on"])).days, 0)   # counted from the late date
         why = []
         if case.status in ("Escalated", "Promise broken", "Late", "Partial"):
             why.append(case.status)

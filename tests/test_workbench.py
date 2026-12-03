@@ -218,8 +218,9 @@ def test_screen_keeps_the_selected_case_when_a_run_changes_the_list(tmp_path, mo
     next(t for t in at.text_input if t.key == "m-date").set_value("2026-11-25")
     next(b for b in at.button if b.label == "Save candidate").click().run()
     engine = lambda: next(b for b in at.sidebar.button if b.label == "Run Case Engine").click().run()
-    engine()
-    assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Promise broken")
     at.sidebar.date_input[0].set_value(date(2026, 11, 24)).run()
     engine()
     assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Promised")
+    at.sidebar.date_input[0].set_value(date(2026, 11, 30)).run()
+    engine()            # the promise date passed unpaid: the owner's rule escalates it
+    assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Escalated")

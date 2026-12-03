@@ -9,7 +9,7 @@ Landlord: Sample Rentals LLC
 
 2. RENT. Tenant shall pay monthly rent of $1,525.00, due on day 10 of each month.
 
-3. GRACE PERIOD. Rent received within 3 days after the due date is not late.
+3. GRACE PERIOD. Rent not received before day 13 of the month is late.
 
 4. LATE FEE. Rent received after the grace period is subject to a late fee of $75.00.
 
