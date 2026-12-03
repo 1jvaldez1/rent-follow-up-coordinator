@@ -1,0 +1,71 @@
+# Architecture: planned vs. built
+
+The architecture is the one designed in Assignment 2: nine elements around one store,
+following the course's Case and Workflow Intelligence pipeline, with a narrow Document
+Intelligence step for leases. No processing element calls another; each reads from and
+writes to the store (E4). Only E1 and E6 call the GenAI service.
+
+## Elements
+
+| Element | Responsibility | Code | Status |
+|---|---|---|---|
+| E1 Lease Intake | Registers leases, proposes the six rent terms | `src/rent_coordinator/lease_intake.py` (planned); `rent_roll.py` loads the reviewed rent roll | Stretch (B6). Until then `rent_roll.py` loads `rent_roll.csv` through E1 (Candidate) and E8 (Confirmed) |
+| E2 Payment Intake | Matches Zelle rows by registered sender name; skips repeats | `src/rent_coordinator/payment_intake.py` | Built (B3) |
+| E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Not started (B4) |
+| E4 Case Record and State Store | Holds every record, its status and source link; enforces write rules | `src/rent_coordinator/store.py` (`Store`) | Built (B2) |
+| E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built (B3): R1 to R7; R7 conflicts and R8 come with B8; R9 belongs to E7 (B5) |
+| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py`, `drafting.py` | Not started (B7, B8) |
+| E7 Task and Queue Service | Builds the daily list and manual queues; changes no record | `src/rent_coordinator/queues.py` | Not started (B5) |
+| E8 Review Workbench | Shows items beside sources; records reviews, approvals, decisions | `app/workbench.py` (Streamlit) | Not started (B5) |
+| E9 Outcome and Audit Record | Append-only history of accepted and refused writes | `src/rent_coordinator/store.py` (`audit_events` table) | Built (B2) |
+
+Module names for unbuilt elements are planned and may change; this table is updated when they land.
+
+## Record types
+
+From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
+
+| Record | Statuses | Written by |
+|---|---|---|
+| lease | Current, Ended | E1; owner marks Ended in E8 |
+| rent_term | Candidate, Confirmed, Corrected, Rejected | E1 proposes; E8 reviews |
+| payment | Matched, Unmatched, Reversed | E2; E8 matches by hand |
+| message | Attached, Unmatched, Extracted | E3; E6 marks Extracted; E8 matches by hand |
+| case | Due, Late, Partial, Promised, Promise broken, Escalated, Closed | E5 only |
+| candidate | Candidate, Confirmed, Corrected, Rejected, Superseded | E6 proposes; E8 reviews; E5 supersedes |
+| draft | Draft, Approved, Sent, Withdrawn | E6 fills; E5 withdraws; owner approves and marks Sent |
+| flag | Open, Resolved | E5 raises; owner resolves |
+| decision | Recorded | Owner, in E8 |
+| queue_item | Open, Done | Intake elements and E5 add; E8 closes (added, see CH-03) |
+| audit event | Accepted, Refused | E4 on every write attempt (stored in `audit_events`) |
+
+## Controls: where each is enforced
+
+| Control | Rule | Enforced in | Tested by | Status |
+|---|---|---|---|---|
+| C1 | Only E5 writes a case (balance, allocations, state) | `Store._check` | `test_c1_*` | Built |
+| C2 | E1 and E6 write Candidate and Draft status only | `Store._check`, `GENAI_ALLOWED` | `test_c2_*` | Built |
+| C3 | Confirmed, Corrected, Rejected only from E8 with a user; prior value kept | `Store._check`, `record_versions` table | `test_c3_*` | Built |
+| C4 | Owner-only: approve or send a draft, record a decision, resolve a flag, end a lease | `Store._check`, `OWNER_ONLY` | `test_c4_*` | Built in the store; the workbench check comes with B5 |
+| C5 | No interface to a tenant; owner sends from his phone and marks Sent | Boundary: no send function exists | Code review; B9 walkthrough | By design |
+| C6 | Term, candidate, flag, allocation, payment, message need a source link | `_source_missing` | `test_c6_*` | Built |
+| C7 | GenAI reachable only from E1 and E6; format check; model and prompt versions recorded | LLM adapter | B7 tests | Not started |
+| C8 | Extraction switched on per language only after the labeled test set meets its threshold | Evaluation gate | B7 evaluation | Not started |
+| C9 | Drafts filled only from owner-approved templates; no legal wording | Drafting | B8 tests | Not started |
+| C10 | Every accepted and refused write is appended to an audit log with no update or delete | `audit_events` + SQLite triggers | `test_every_accepted_write_*`, `test_audit_log_is_append_only` | Built |
+| C11 | Synthetic data only; tenants identified by ID | `scripts/generate_data.py`, `DATA_INVENTORY.md` | `test_every_file_is_in_the_inventory` | Built |
+
+## Processing rules: where each is implemented
+
+| Rule | Name | Implemented in | Tested by | Status |
+|---|---|---|---|---|
+| R1 | Case opening | `CaseEngine._periods`, `confirmed_terms` | `test_r1_*`, answer-key test | Built |
+| R2 | Allocation | `CaseEngine._allocate` | `test_r2_*`, `test_fr03_excess_goes_to_manual_queue` | Built |
+| R3 | Reversal | `import_zelle` marks Reversed; `_payments` excludes it | `test_r3_*`, answer-key test | Built |
+| R4 | Promise activation | `_promises`, `_supersede_promises` | `test_r4_*` | Built |
+| R5 | Promise check | `CaseEngine._state` | `test_fr10_*`, `test_r5_*` | Built |
+| R6 | Unclear promise | `_unclear_promise_actions` | `test_r6_*` | Built |
+| R7 | Escalation | `CaseEngine._escalate` | `test_r7_*` | Built except open conflicts (B8) |
+| R8 | Draft withdrawal | | | B8 |
+| R9 | Stale import | E7 | | B5 |
+| R10 | Repeat import | `import_zelle`, `enter_cash` (E3 with B4) | `test_fr17_*` | Built for payments |

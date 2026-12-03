@@ -41,3 +41,15 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   disabling C2 and, separately, C4 in the code made 5 tests fail each time, so the tests detect
   the loss of those controls.
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## 2026-12-02: B3 payment intake and Case Engine
+
+- **AI contribution:** Wrote `rent_roll.py`, `payment_intake.py`, `case_engine.py` and
+  `tests/test_case_engine.py` from rules R1 to R7 and R10 and the case state table.
+- **Defect found by the tests and fixed:** after the owner recorded a payment plan on an escalated
+  case, the engine escalated it again on the next run (days overdue still past the limit),
+  overruling the owner. Fixed so only a new reason re-escalates (CH-10).
+- **AI error in planning, corrected:** the first build log and tracker listed payment intake under
+  B4; the Assignment 2 table puts E2 in B3 and E3 in B4.
+- **Validation:** full November run matches both answer keys; 13 rule tests; mutation check (V-06).
+- **Reviewed by me:** _(date, what you checked or changed)_

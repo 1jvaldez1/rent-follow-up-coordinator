@@ -1,0 +1,35 @@
+# Build log
+
+Build order and done-when conditions come from the Assignment 2 report, Section 8.2.
+B7 was moved ahead of B6 (see [changes-from-design.md](changes-from-design.md), CH-01).
+
+Status: Done, In progress, Not started, Cut.
+
+| Step | Build | Done when | Status | Evidence |
+|---|---|---|---|---|
+| B1 | Synthetic data and answer keys | Data inventory lists a source for every file (NFR-01); every answer key checked by hand | In progress: data done, hand check pending | `data/synthetic/`, V-01 |
+| B2 | E4 store with write rules, E9 audit log | Forbidden writes for C1, C2, C3, C6 refused; every write produces one audit event (NFR-03, NFR-04, NFR-13) | Done | V-02, V-03 |
+| B3 | E2 Payment Intake and E5 Case Engine, with the rent roll loaded from the answer key | FR-03, FR-04, FR-10, FR-17 tests match the answer key | Done (FR-17 for messages comes with B4) | V-04, V-05, V-06 |
+| B4 | E3 Message Intake | FR-05, FR-17 tests pass; unknown numbers are held | Not started | |
+| B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Not started | |
+| Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | | |
+| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Not started | |
+| B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Not started | |
+| B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
+| B9 | End-to-end run | S1 to S5 and acceptance conditions pass; NFR-06 timing; owner walkthrough (NFR-07) | Not started | |
+
+## Session notes
+
+### 2026-12-02
+- Repo set up; packaging, license, environment template.
+- B1 generator written and run. Two generator defects found and fixed before commit
+  (see `ai-assistance-log.md`).
+- B2 store and audit log written; 27 store tests pass; mutation check done (V-03).
+
+### 2026-12-02 (evening)
+- Corrected the step labels: B3 is E2 Payment Intake with E5 Case Engine; B4 is E3 Message Intake
+  (as in the Assignment 2 table). The first version of this log had payments under B4.
+- B3 built: rent-roll loader, payment intake (Zelle matching, cash entry, reversals, repeats, hand
+  matching) and the Case Engine (R1 to R7 except R7 conflicts). 21 new tests; all 54 pass.
+- One defect found by the tests and fixed: an owner decision on an escalated case was overruled on
+  the next run because the days-overdue condition escalated it again (see CH-10).

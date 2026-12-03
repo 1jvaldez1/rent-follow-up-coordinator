@@ -1,0 +1,49 @@
+# Traceability
+
+Each requirement from the Assignment 2 report (Section 8.5), traced to what implements it
+and what shows it works. "Tests" names the test file or evidence ID in `validation.md`.
+
+Status: Met (tests pass), Partial, Not started, Cut.
+
+## Functional requirements
+
+| ID | Requirement | Elements | Rules, controls | Step | Tests / evidence | Status |
+|---|---|---|---|---|---|---|
+| FR-01 | Register leases | E1, E4 | C6, X1 | B6 | | Not started (stretch) |
+| FR-02 | Extract rent terms | E1, E4, E8 | C2, C3, C7 | B6 | | Not started (stretch) |
+| FR-03 | Match and allocate payments | E2, E4, E5 | R2, R3, C1 | B3 | `test_fr03_*`, `test_r2_*`, `test_r3_*`, V-04 | Met |
+| FR-04 | Open cases on each due date | E5 | R1 | B3 | `test_fr04_every_case_matches_the_answer_key`, `test_r1_*`, V-04 | Met |
+| FR-05 | Import texts and call notes | E3 | C11 | B4 | | Not started |
+| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | | Not started |
+| FR-07 | Clarify an unclear promise | E5, E6 | R6 | B8 | `test_r6_*` (action created; draft with B8) | Partial |
+| FR-08 | Record reasons neutrally | E6 | C2 | B7 | | Not started |
+| FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_c3_*` (store side) | Partial |
+| FR-10 | Follow-up from confirmed promises | E5 | R4, R5 | B3 | `test_fr10_*`, `test_r4_*`, `test_r5_*`, V-05 | Met |
+| FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | | Not started |
+| FR-12 | Drafts held for owner approval | E5, E6, E8 | R8, C4, C5, C9 | B8 | `test_c4_*` (store side) | Partial |
+| FR-13 | Flag conflicts | E5, E6, E8 | R7 | B8 | | Not started |
+| FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*` (flags raised; workbench with B5) | Partial |
+| FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_c4_*` (store side) | Partial |
+| FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | | Not started |
+| FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_repeat_import_adds_nothing`, V-04 | Partial: payments met; messages with B4 |
+
+## Non-functional requirements
+
+| ID | Requirement | Elements | Controls | Step | Tests / evidence | Status |
+|---|---|---|---|---|---|---|
+| NFR-01 | Privacy | E3 | C11 | B1 | `test_every_file_is_in_the_inventory`, V-01 | Met (hand check pending) |
+| NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_c4_*`, `test_audit_log_is_append_only` | Partial |
+| NFR-03 | Source traceability | E4 | C6 | B2 | `test_c6_*`, V-02 | Met |
+| NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
+| NFR-05 | Retained human authority | E8 | C4, C5 | B5, B9 | `test_c4_*` (store side) | Partial |
+| NFR-06 | Response time | E3, E7 | | B9 | | Not started |
+| NFR-07 | Readability | E7, E8 | C9 | B9 | | Not started |
+| NFR-08 | AI extraction quality | E6 | C8 | B7 | | Not started |
+| NFR-09 | AI operating context | E1, E6 | C7 | B6, B7 | | Not started |
+| NFR-10 | Change control | E1, E6 | C8 | B6, B7 | | Not started |
+| NFR-11 | Fair and consistent treatment | E6 | C9 | B8 | | Not started |
+| NFR-12 | Legal boundary | E6, E8 | C9 | B8 | | Not started |
+| NFR-13 | Auditability | E9 | C10 | B2 | `test_every_accepted_write_has_one_audit_event`, `test_audit_log_is_append_only`, V-02 | Met |
+| NFR-14 | Lease traceability and accuracy | E1, E4 | C6, C8 | B6 | | Not started (stretch) |
+| NFR-15 | Lease extraction scope | E1 | C7 | B6 | | Not started (stretch) |
+| NFR-16 | Reliability | E1, E5, E6 | C1 | B7 | Case Engine uses no GenAI (B3); outage test with B7 | Partial |

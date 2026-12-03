@@ -1,0 +1,18 @@
+# Changes from the Assignment 2 design
+
+The Final Project brief asks that changes found during implementation be recorded with
+their rationale and effect. Each entry names what changed, why, and what it affects.
+
+| ID | Date | Change | Reason | Effect |
+|---|---|---|---|---|
+| CH-01 | 2026-12-02 | Build order: B7 (promise extraction) before B6 (lease extraction); B6 becomes a stretch step | Deadline moved to Dec 6. Promise extraction is the core of the stakeholder's problem; the rent roll can load from the confirmed answer key, which B3 already does | If B6 is cut, FR-01, FR-02, NFR-14, NFR-15 are reported as not implemented, with the rent roll loaded from a reviewed file |
+| CH-02 | 2026-12-02 | The store keeps all records in one `records` table (type, ID, status, JSON body, version) instead of one table per record type | Puts every write rule in one place (`Store._check`), so each control is enforced and tested once | Record fields are validated in code, not by the database schema |
+| CH-03 | 2026-12-02 | Added an eleventh record type, `queue_item` (Open, Done) | The design has manual queues (unmatched payments, excess amounts, unknown senders) but no record type to hold them | E7 lists queue items; E8 closes them |
+| CH-04 | 2026-12-02 | Message statuses simplified to Attached, Unmatched, Extracted | The design gave messages two status groups (attachment and extraction); one status per record is the design's own rule | Unextracted messages are found as Attached without an extraction |
+| CH-05 | 2026-12-02 | Repeat-import detection (R10) keys on the Zelle transaction ID, not on source file and row | A later export of the same transactions is a different file with different row numbers, so file and row would not detect repeats | FR-17 test uses a re-export file with repeated transaction IDs |
+| CH-06 | 2026-12-02 | Test-month payments all fall inside November | A payment dated before the period opens has no open balance and would go to the manual queue under R2, which is a separate scenario | Early payment before a period opens is not covered by the test data; noted as a limitation |
+| CH-07 | 2026-12-02 | GenAI access through one adapter: hosted API by default, local model (Ollama) as a configuration switch | Hosted model is most likely to meet NFR-08 in the time available; the local option keeps tenant texts on the owner's machine | If time allows, both are evaluated on the same labeled threads |
+| CH-08 | 2026-12-02 | The Case Engine opens periods only from a tracking start date (default 2026-11-01), not from each lease's start date | Leases started as early as Dec 2025; opening every past month would create months of "Late" cases with no payment history. A go-live date is how the owner would adopt the system | Earlier months are out of scope; the start date is an owner setting |
+| CH-09 | 2026-12-02 | The Case Engine recomputes every allocation and state on each run instead of applying events one at a time | Makes R3 (reversal reopens a case) fall out naturally and makes runs repeatable | Running the engine twice on the same date writes nothing (tested) |
+| CH-10 | 2026-12-02 | After an owner decision on a case, only a new escalation reason escalates it again | Found by testing: the days-overdue condition re-escalated a case the owner had just put on a payment plan, overruling him | Supports C4 and NFR-05; a broken payment plan shows as Promise broken on the list instead of re-escalating automatically |
+| CH-11 | 2026-12-02 | Broken promises are counted per case (rent period), not per lease | Simplest reading of R7 that the case record can hold | A tenant who breaks one promise in each of two months is not flagged by this condition |
