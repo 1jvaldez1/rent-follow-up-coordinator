@@ -285,3 +285,31 @@ def test_ambiguous_sender_is_not_guessed(store, tmp_path):
     import_zelle(store, f)
     p = store.get("payment", "Z1")
     assert p.status == "Unmatched" and p.body["unmatched_reason"] == "sender registered on several leases"
+
+
+# ===================================================== defects found by hand in the workbench (2026-12-02)
+
+def test_same_broken_promise_counts_once_when_dates_move_back_and_forth(store):
+    """Found by hand: running the engine on Nov 30, then Nov 24, then Nov 26 counted the same
+    broken promise twice and escalated the case. One promise broken is one, however often it is seen."""
+    one_lease(store)
+    promise(store, "K1", "C-L900-2026-11", 1200, "2026-11-25", "2026-11-06")
+    for day in (30, 24, 26, 30, 26):
+        CaseEngine(store).run(date(2026, 11, day))
+    case = store.get("case", "C-L900-2026-11")
+    assert case.status == "Promise broken"
+    assert case.body["broken_promises"] == ["K1"]
+
+
+def test_escalated_case_keeps_its_follow_up_details_on_rerun(store):
+    """Found by hand: after escalation, the next run dropped the follow-up date."""
+    one_lease(store)
+    promise(store, "K1", "C-L900-2026-11", 1200, "2026-11-10", "2026-11-07")
+    CaseEngine(store).run(date(2026, 11, 11))
+    promise(store, "K2", "C-L900-2026-11", 1200, "2026-11-15", "2026-11-12")
+    CaseEngine(store).run(date(2026, 11, 16))
+    assert store.get("case", "C-L900-2026-11").status == "Escalated"
+    CaseEngine(store).run(date(2026, 11, 16))
+    case = store.get("case", "C-L900-2026-11")
+    assert case.status == "Escalated" and case.body["follow_up_date"] == "2026-11-15"
+    assert case.body["broken_promises"] == ["K1", "K2"]

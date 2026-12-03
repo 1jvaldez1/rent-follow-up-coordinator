@@ -176,38 +176,50 @@ class CaseEngine:
         promise = None
         if decision and decision.get("type") in ("grace", "payment plan") and decision.get("date"):
             promise = {"amount": decision.get("amount", balance), "date": decision["date"],
-                       "made_on": decision.get("time", "")[:10], "source": "decision"}
+                       "made_on": decision.get("time", "")[:10], "source": f"decision:{decision.get('time', '')}"}
         active = self._promises(p["case_id"])
         if active and promise is None:
             c = sorted(active, key=lambda c: (c.body.get("made_on", ""), c.rid))[-1]
             promise = {"amount": c.body["amount"], "date": c.body["date"], "made_on": c.body.get("made_on", ""),
                        "source": c.rid}
-        current = self.store.get("case", p["case_id"])
-        if current is not None and current.status == "Escalated" and not (decision and promise):
-            return "Escalated", {"escalation_reasons": current.body.get("escalation_reasons", [])}
+        # Work out the state the rules give, keeping the promise details either way.
         if promise is not None:
             # R5: compare what was allocated since the promise with what was promised.
             since = sum(a["amount"] for a in allocs if a["date"] >= (promise["made_on"] or "0000"))
             extra = {"active_promise": promise, "paid_since_promise": since,
                      "still_expected": max(promise["amount"] - since, 0), "follow_up_date": promise["date"]}
             if since >= promise["amount"]:
-                return ("Partial" if as_of > p["late_after"] else "Due"), extra   # promise kept, balance remains
-            if as_of > _d(promise["date"]):
-                return "Promise broken", extra
-            return "Promised", extra
-        if as_of > p["late_after"]:
-            return ("Partial" if paid > 0 else "Late"), extra
-        return "Due", extra
+                state = "Partial" if as_of > p["late_after"] else "Due"       # promise kept, balance remains
+            elif as_of > _d(promise["date"]):
+                state = "Promise broken"
+            else:
+                state = "Promised"
+        elif as_of > p["late_after"]:
+            state = "Partial" if paid > 0 else "Late"
+        else:
+            state = "Due"
+
+        # An escalated case stays escalated until the owner decides; it keeps its promise details
+        # (an earlier version returned early here and dropped the follow-up date).
+        current = self.store.get("case", p["case_id"])
+        if current is not None and current.status == "Escalated" and not (decision and promise):
+            return "Escalated", {**extra, "escalation_reasons": current.body.get("escalation_reasons", [])}
+        return state, extra
 
     def _write_if_changed(self, cid: str, status: str, body: dict) -> bool:
         current = self.store.get("case", cid)
         if current is not None:
-            keep = {k: current.body[k] for k in ("escalation_reasons", "broken_count") if k in current.body}
+            keep = {k: current.body[k] for k in ("escalation_reasons", "broken_promises") if k in current.body}
             body = {**keep, **body}
-            if current.status == status and current.body == body:
-                return False
-        if status == "Promise broken" and (current is None or current.status != "Promise broken"):
-            body["broken_count"] = body.get("broken_count", 0) + 1
+        # R7 counts broken promises, not the times the case was seen in that state: record each
+        # broken promise once, by its source. (An earlier version counted transitions, so moving the
+        # run date back and forth counted the same promise twice and escalated the case.)
+        if status == "Promise broken":
+            source = body["active_promise"]["source"]
+            if source not in body.get("broken_promises", []):
+                body["broken_promises"] = body.get("broken_promises", []) + [source]
+        if current is not None and current.status == status and current.body == body:
+            return False
         self.store.write(E5, "case", cid, status, body)
         return True
 
@@ -217,7 +229,7 @@ class CaseEngine:
             return 0
         reasons = []
         current = self.store.get("case", cid)
-        broken = current.body.get("broken_count", 0) if current else 0
+        broken = len(current.body.get("broken_promises", [])) if current else 0
         if broken >= self.settings.broken_promise_limit:
             reasons.append(("broken_promises", [cid]))
         if (as_of - _d(body["due_date"])).days >= self.settings.days_overdue_threshold:
