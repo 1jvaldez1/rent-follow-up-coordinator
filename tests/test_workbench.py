@@ -200,3 +200,26 @@ def test_workbench_screen_runs_and_refuses_reviewer(tmp_path, monkeypatch):
     at.sidebar.radio[0].set_value("reviewer").run()
     next(b for b in at.button if b.label == "Record decision (owner)").click().run()
     assert any("Refused" in e.value for e in at.error)
+
+
+def test_screen_keeps_the_selected_case_when_a_run_changes_the_list(tmp_path, monkeypatch):
+    """Found by hand: after running the engine on another date, the Case box jumped to the top of the
+    daily list, so the screen showed a different case than the one being tested."""
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()
+    box = lambda: next(s for s in at.selectbox if s.label == "Case")
+    box().set_value("C-L078-2026-11").run()
+    next(s for s in at.selectbox if s.key == "m-type").set_value("firm promise")
+    next(m for m in at.multiselect if m.key == "m-msgs").set_value(["SMS00032"])
+    next(n for n in at.number_input if n.key == "m-amt").set_value(2075.0)
+    next(t for t in at.text_input if t.key == "m-date").set_value("2026-11-25")
+    next(b for b in at.button if b.label == "Save candidate").click().run()
+    engine = lambda: next(b for b in at.sidebar.button if b.label == "Run Case Engine").click().run()
+    engine()
+    assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Promise broken")
+    at.sidebar.date_input[0].set_value(date(2026, 11, 24)).run()
+    engine()
+    assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Promised")

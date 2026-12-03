@@ -69,6 +69,9 @@ if st.sidebar.button("Load demo data (resets)", help="Rebuilds the database from
         st.stop()
 
 store = get_store()
+if not (date(2026, 11, 1) <= as_of <= date(2027, 3, 31)):
+    st.sidebar.warning(f"As of {as_of} is outside the demo data (Nov 2026 onward). "
+                       "The Case Engine will find nothing to change on that date.")
 if not store.all("lease"):
     st.info("No data yet. Press **Load demo data** in the sidebar.")
     st.stop()
@@ -109,9 +112,12 @@ with tab_list:
 # ------------------------------------------------------------------ one case
 with tab_case:
     case_ids = [c.rid for c in store.all("case")]
-    listed = [i.case_id for i in daily_list(store, as_of)]
-    default = listed[0] if listed else case_ids[0]
-    cid = st.selectbox("Case", case_ids, index=case_ids.index(default))
+    # The selection is kept under a fixed key. An earlier version passed the top of the daily list as
+    # the default; when a run changed the list, Streamlit reset the box and silently showed another case.
+    if st.session_state.get("case_select") not in case_ids:
+        listed = [i.case_id for i in daily_list(store, as_of)]
+        st.session_state.case_select = listed[0] if listed else case_ids[0]
+    cid = st.selectbox("Case", case_ids, key="case_select")
     case = store.get("case", cid)
     lease = store.get("lease", case.body["lease_id"])
     c1, c2, c3, c4 = st.columns(4)
