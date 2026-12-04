@@ -90,3 +90,10 @@ Status: Done, In progress, Not started, Cut.
   tests (V-21). One defect found by test and fixed (V-22, CH-30). A dry run of the demo found that a
   waiting late reminder blocked the clarifying question and survived a firm promise (V-23, CH-32); fixed.
 - Left for B9: Spanish wording review, owner approval of the templates, how often to repeat a reminder.
+
+### 2026-12-04 (night)
+- Owner view (CH-33): John's day at a glance, a second screen on the same database
+  (`streamlit run app/owner_app.py --server.port 8502`). The month's totals, then Decide, Broken promises,
+  Texts to approve, Approved to send, and the staff's work as counts. Only the owner texts tenants.
+- 13 new tests including two screen tests; 195 pass (V-24). Built as a shell from the mockup; wording and
+  details to settle next.

@@ -147,3 +147,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   them breaking; tests added (V-21). The AI's dry run of the demo, before handing me a demo script, found
   that its own one-draft-per-case rule blocked the clarifying question (V-23); fixed with tests first (CH-32).
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## Owner view (CH-33), 2026-12-04
+- **Idea:** mine. The owner needs a day at a glance, not the staff's full workbench.
+- **AI contribution:** a mockup of the screen, then `owner_view.py`, `app/owner_app.py` and
+  `tests/test_owner_view.py`. My change to the mockup: only the owner texts tenants, so he approves,
+  sends from the company phone and marks it sent; staff never sends.
+- **Reviewed by me:** _(date, what you checked or changed)_
