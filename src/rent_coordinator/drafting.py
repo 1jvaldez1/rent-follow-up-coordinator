@@ -97,47 +97,47 @@ def _write(store: Store, case, lease, kind: str, key: str, values: dict, links: 
     return did
 
 
+def needed_draft(store: Store, case, as_of: date) -> Optional[tuple]:
+    """The one message a case needs today, as (kind, key, source links, extra values), or None.
+    Used by drafting, and by the Case Engine to withdraw a draft that no longer fits (R8, CH-32)."""
+    b = case.body
+    if case.status in ("Escalated", "Closed"):
+        return None
+    if any(f.body.get("case_id") == case.rid and f.body.get("reason") == "conflict"
+           for f in store.all("flag", status="Open")):
+        return None
+    for q in sorted(store.all("queue_item", status="Open"), key=lambda q: q.rid):          # FR-07, R6
+        if q.body.get("kind") == "clarifying_question" and q.body.get("case_id") == case.rid:
+            return "clarifying_question", q.body["candidate_id"], [q.body["candidate_id"]], {}
+    if case.status == "Promised":
+        promise = b.get("active_promise") or {}
+        follow = b.get("follow_up_date")
+        if not follow or date.fromisoformat(follow) > as_of:
+            return None                                                    # not yet the promise date
+        return ("promise_reminder", promise.get("source", ""), [promise.get("source", case.rid)],
+                {"amount": b.get("still_expected", promise.get("amount")), "date": promise.get("date")})
+    if case.status in ("Late", "Partial", "Promise broken"):
+        return "late_reminder", f"{b['balance']:.2f}", [case.rid], {}
+    return None
+
+
 def prepare_drafts(store: Store, as_of: date) -> DraftReport:
     """Draft the follow-up messages today's cases need. Safe to run again: nothing is drafted twice."""
     report = DraftReport()
-    clarify = {}
-    for q in store.all("queue_item", status="Open"):
-        if q.body.get("kind") == "clarifying_question":
-            clarify.setdefault(q.body["case_id"], []).append(q)
-
     for case in sorted(store.all("case"), key=lambda c: c.rid):
+        need = needed_draft(store, case, as_of)
+        if need is None:
+            if case.status == "Escalated":
+                report.skipped.append((case.rid, "case is Escalated; the owner decides"))
+            continue
+        kind, key, links, extra = need
         b = case.body
-        if case.status in ("Escalated", "Closed", "Due") and case.rid not in clarify:
-            continue
-        if case.status in ("Escalated", "Closed"):
-            report.skipped.append((case.rid, f"case is {case.status}; the owner decides"))
-            continue
-        if any(f.body.get("case_id") == case.rid and f.body.get("reason") == "conflict"
-               for f in store.all("flag", status="Open")):
-            report.skipped.append((case.rid, "a conflict is open; the owner records which applies first"))
-            continue
-        lease = store.get("lease", b["lease_id"])
-        values = {"balance": b["balance"], "period": b["period"]}
-
-        if case.rid in clarify:                                                # FR-07, R6
-            q = clarify[case.rid][0]
-            kind, key, links = "clarifying_question", q.body["candidate_id"], [q.body["candidate_id"]]
-        elif case.status == "Promised":
-            promise = b.get("active_promise") or {}
-            follow = b.get("follow_up_date")
-            if not follow or date.fromisoformat(follow) > as_of:
-                continue                                                       # not yet the promise date
-            values.update(amount=b.get("still_expected", promise.get("amount")), date=promise.get("date"))
-            kind, key, links = "promise_reminder", promise.get("source", ""), [promise.get("source", case.rid)]
-        elif case.status in ("Late", "Partial", "Promise broken"):
-            kind, key, links = "late_reminder", f"{b['balance']:.2f}", [case.rid]
-        else:
-            continue
-
         why_not = _already(store, case.rid, kind, key, b["balance"])
         if why_not:
             report.skipped.append((case.rid, why_not))
             continue
+        lease = store.get("lease", b["lease_id"])
+        values = {"balance": b["balance"], "period": b["period"], **extra}
         report.drafted.append(_write(store, case, lease, kind, key, values, links, as_of))
     return report
 

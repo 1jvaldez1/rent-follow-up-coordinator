@@ -281,7 +281,7 @@ def test_r8_approval_checks_again_if_withdrawal_did_not_run(store, monkeypatch):
     cid = one_lease(store)
     run(store, "2026-11-10")
     [d] = drafts_for(store, cid)
-    monkeypatch.setattr(CaseEngine, "_withdraw_drafts", lambda self, cid: 0)
+    monkeypatch.setattr(CaseEngine, "_withdraw_drafts", lambda self, cid, as_of: 0)
     pay(store, "P1", "2026-11-12", 500)
     CaseEngine(store).run(date(2026, 11, 13))
     assert store.get("draft", d.rid).status == "Draft"
@@ -379,3 +379,30 @@ def test_open_conflict_blocks_drafts_after_the_owner_grants_grace(store):
     CaseEngine(store).run(date(2026, 11, 20))
     d = store.get("draft", "DR-x")
     assert d.status == "Withdrawn" and d.body["withdrawn_reason"] == "conflict open on the case"
+
+
+def test_tenant_reply_replaces_the_waiting_late_reminder(store):
+    """Found in the demo dry run (L008): a late reminder was waiting when the tenant replied with a vague
+    promise, and the one-draft-per-case rule blocked the clarifying question."""
+    cid = one_lease(store)
+    run(store, "2026-11-10")
+    [late] = drafts_for(store, cid)
+    candidate(store, "K1", cid, "unclear promise")
+    run(store, "2026-11-11")
+    w = store.get("draft", late.rid)
+    assert w.status == "Withdrawn" and w.body["withdrawn_reason"] == "replaced: the case now needs a clarifying question"
+    [d] = drafts_for(store, cid, "Draft")
+    assert d.body["kind"] == "clarifying_question"
+
+
+def test_firm_promise_withdraws_the_waiting_late_reminder(store):
+    """Once the tenant has said when they will pay, "let me know when you can pay" is the wrong message."""
+    cid = one_lease(store)
+    run(store, "2026-11-10")
+    [late] = drafts_for(store, cid)
+    approve_draft(store, OWNER, late.rid)
+    candidate(store, "K1", cid, "firm promise", 1200, "2026-11-20", made_on="2026-11-11")
+    run(store, "2026-11-11")
+    w = store.get("draft", late.rid)
+    assert w.status == "Withdrawn" and w.body["withdrawn_reason"] == "case is now Promised; no message is due yet"
+    assert not drafts_for(store, cid, "Draft")

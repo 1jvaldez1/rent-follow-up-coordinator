@@ -144,5 +144,6 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Defects found before delivery:** an older test built a draft with no balance, which the new rule
   correctly treated as stale (test updated); a late reminder was drafted the day after a clarifying
   question went out (V-22, CH-30). The mutation check found three rules with no test that would catch
-  them breaking; tests added (V-21).
+  them breaking; tests added (V-21). The AI's dry run of the demo, before handing me a demo script, found
+  that its own one-draft-per-case rule blocked the clarifying question (V-23); fixed with tests first (CH-32).
 - **Reviewed by me:** _(date, what you checked or changed)_

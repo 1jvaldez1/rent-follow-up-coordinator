@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Optional
 
+from .drafting import needed_draft
 from .rent_roll import confirmed_terms
 from .store import Actor, Store
 
@@ -98,8 +99,8 @@ class CaseEngine:
                 if self._write_if_changed(cid, status, body):
                     changed["cases_written"] += 1
                 changed["flags_raised"] += self._escalate(cid, status, body, lease, as_of)
-                changed["drafts_withdrawn"] += self._withdraw_drafts(cid)
                 changed["queue_items"] += self._unclear_promise_actions(cid)
+                changed["drafts_withdrawn"] += self._withdraw_drafts(cid, as_of)     # last: sees the new queue items
             changed["queue_items"] += self._excess_queue(lease.rid, excess, allocations)
         return changed
 
@@ -379,9 +380,11 @@ class CaseEngine:
         return msg + " Nothing was changed. Owner records which applies."
 
     # ------------------------------------------------------------- R8
-    def _withdraw_drafts(self, cid: str) -> int:
+    def _withdraw_drafts(self, cid: str, as_of: date) -> int:
         """R8: withdraw a Draft or Approved message when a payment changes the balance it cites,
-        a conflict flag opens on its case, or the case is escalated. A Sent message is history."""
+        a conflict flag opens on its case, or the case is escalated. Also when the case now needs a
+        different message, for example after the tenant replied with a promise (CH-32).
+        A Sent message is history."""
         case = self.store.get("case", cid)
         if case is None:
             return 0
@@ -397,6 +400,10 @@ class CaseEngine:
                 why = "conflict open on the case"
             elif case.body.get("balance") != d.body.get("cited_balance"):
                 why = f"balance changed from {d.body.get('cited_balance')} to {case.body.get('balance')}"
+            elif (needed_draft(self.store, case, as_of) or (None,))[0] != d.body.get("kind"):
+                need = (needed_draft(self.store, case, as_of) or (None,))[0]
+                why = (f"replaced: the case now needs a {need.replace('_', ' ')}" if need
+                       else f"case is now {case.status}; no message is due yet")
             else:
                 continue
             self.store.write(E5, "draft", d.rid, "Withdrawn", dict(d.body, withdrawn_reason=why,

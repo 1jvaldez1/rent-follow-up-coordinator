@@ -14,7 +14,7 @@ Status: Done, In progress, Not started, Cut.
 | B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Done | V-08, V-09 |
 | Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | Met early (Wed night) | V-09 |
 | B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Done 2026-12-03: NFR-08 met in both languages (Haiku 3 runs, Sonnet 1); Haiku chosen. Hand check of labels pending | V-14 to V-19 |
-| B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Done 2026-12-04 except the template review: Spanish by Jonathan, approval by the owner at B9 | V-20 to V-22 |
+| B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Done 2026-12-04 except the template review: Spanish by Jonathan, approval by the owner at B9 | V-20 to V-23 |
 | B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
 | B9 | End-to-end run | S1 to S5 and acceptance conditions pass; NFR-06 timing; owner walkthrough (NFR-07) | Not started | |
 
@@ -86,6 +86,7 @@ Status: Done, In progress, Not started, Cut.
   (`drafting.py`), R7 conflicts and R8 withdrawal in the Case Engine, the stale check at approval, and
   drafts on the daily list and the case screen (approve, edit, mark sent). Drafts are filled by code,
   not GenAI (CH-28).
-- 44 new tests plus a screen test; 180 pass. Mutation check: every broken rule caught after three new
-  tests (V-21). One defect found by test and fixed (V-22, CH-30).
+- 46 new tests plus a screen test; 182 pass. Mutation check: every broken rule caught after three new
+  tests (V-21). One defect found by test and fixed (V-22, CH-30). A dry run of the demo found that a
+  waiting late reminder blocked the clarifying question and survived a firm promise (V-23, CH-32); fixed.
 - Left for B9: Spanish wording review, owner approval of the templates, how often to repeat a reminder.

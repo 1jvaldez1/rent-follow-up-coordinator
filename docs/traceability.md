@@ -20,7 +20,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_fr09_*`, `test_c3_*`, V-08 | Met |
 | FR-10 | Follow-up from confirmed promises | E5 | R4, R5 | B3 | `test_fr10_*`, `test_r4_*`, `test_r5_*`, V-05 | Met |
 | FR-11 | Daily follow-up list | E7, E8 | R9 | B5 | `test_fr11_*`, `test_r9_*`, V-08 | Met |
-| FR-12 | Drafts held for owner approval | E5, E6, E8 | R8, C4, C5, C9 | B8 | `test_fr12_*`, `test_r8_*`, `test_c2_drafting_*`, screen test, V-20, V-21 | Met: reviewer approval refused and logged; stale draft withdrawn and refused at approval; no send function |
+| FR-12 | Drafts held for owner approval | E5, E6, E8 | R8, C4, C5, C9 | B8 | `test_fr12_*`, `test_r8_*`, `test_c2_drafting_*`, `test_tenant_reply_replaces_*`, `test_firm_promise_withdraws_*`, screen test, V-20, V-21, V-23 | Met: reviewer approval refused and logged; stale draft withdrawn and refused at approval; no send function |
 | FR-13 | Flag conflicts | E5, E6, E8 | R7 | B8 | `test_fr13_*` (six labeled payment claims, one arrangement claim; balance and rent roll unchanged), V-20 | Met (CH-29) |
 | FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*`, `test_broken_payment_plan_*`, `test_fr14_conflict_escalates_*`, V-13, V-20 | Met |
 | FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_fr15_*`, V-08 | Met |

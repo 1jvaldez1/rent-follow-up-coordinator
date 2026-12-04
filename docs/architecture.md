@@ -66,7 +66,7 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | R5 | Promise check | `CaseEngine._state` | `test_fr10_*`, `test_r5_*` | Built |
 | R6 | Unclear promise | `_unclear_promise_actions` | `test_r6_*` | Built |
 | R7 | Escalation | `CaseEngine._escalate`: one flag per broken promise or plan (limit 1, owner setting), 30 days past the late date, ended lease with balance, sensitive mention, open conflict (`_conflicts`, CH-29; flagged even on an escalated case); plain-words messages | `test_r7_*`, `test_broken_payment_plan_*`, `test_fr13_*`, `test_fr14_*` | Built |
-| R8 | Draft withdrawal | `CaseEngine._withdraw_drafts` on every run; `workbench.approve_draft` checks again (`drafting.stale_reason`, CH-31) | `test_r8_*`, `test_open_conflict_blocks_drafts_*` | Built |
+| R8 | Draft withdrawal | `CaseEngine._withdraw_drafts` on every run, including a draft the case no longer needs (`drafting.needed_draft`, CH-32); `workbench.approve_draft` checks again (`drafting.stale_reason`, CH-31) | `test_r8_*`, `test_open_conflict_blocks_drafts_*` | Built |
 | R9 | Stale import | `queues.import_status` | `test_r9_*` | Built |
 | R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |
 | Fees | Late fees (owner schedule, CH-20) | `CaseEngine._late_fees` | `test_late_fees_follow_the_owner_schedule` | Built: shown, never added to the balance |
