@@ -360,11 +360,11 @@ def test_provider_is_chosen_by_configuration(monkeypatch, tmp_path):
         llm.from_env()
 
 
-def test_anthropic_client_reads_the_tool_reply_and_maps_errors_to_outage():
+def test_anthropic_client_reads_the_json_reply_and_maps_errors_to_outage():
     anthropic = pytest.importorskip("anthropic")
     c = llm.AnthropicClient(model="claude-haiku-5-5", api_key="test-key-not-real")
     reply = SimpleNamespace(model="claude-haiku-5-5", usage=SimpleNamespace(input_tokens=900, output_tokens=60),
-                            content=[SimpleNamespace(type="tool_use", input={"candidates": []})])
+                            content=[SimpleNamespace(type="text", text='{"candidates": []}')])
     c._client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: reply))
     r = c.complete_json(SYSTEM, "x", {})
     assert r.data == {"candidates": []} and (r.input_tokens, r.output_tokens) == (900, 60)
@@ -434,7 +434,28 @@ def test_anthropic_client_passes_only_arguments_the_installed_sdk_accepts():
     seen = {}
     c = llm.AnthropicClient(model="claude-haiku-5-5", api_key="test-key-not-real")
     reply = SimpleNamespace(model="m", usage=SimpleNamespace(input_tokens=1, output_tokens=1),
-                            content=[SimpleNamespace(type="tool_use", input={"candidates": []})])
+                            content=[SimpleNamespace(type="text", text='{"candidates": []}')])
     c._client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: seen.update(kw) or reply))
     c.complete_json(SYSTEM, "x", {})
     assert set(seen) <= accepted, set(seen) - accepted
+
+
+def test_anthropic_request_does_not_force_a_tool_call():
+    """Found on the Sonnet run (V-19): claude-sonnet-5-5 rejects tool_choice "tool" (400). The reply's
+    form is now set by structured outputs (output_config json_schema), which both models accept."""
+    pytest.importorskip("anthropic")
+    seen = {}
+
+    def create(**kw):
+        if kw.get("tool_choice", {}).get("type") in ("tool", "any"):
+            raise llm.LLMUnavailable("400 tool_choice: type \"tool\" and \"any\" are not supported for this model")
+        seen.update(kw)
+        return SimpleNamespace(model="claude-sonnet-5-5", usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+                               content=[SimpleNamespace(type="text", text='{"candidates": []}')])
+    c = llm.AnthropicClient(model="claude-sonnet-5-5", api_key="test-key-not-real")
+    c._client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    from rent_coordinator.extraction_prompt import SCHEMA
+    r = c.complete_json(SYSTEM, "x", SCHEMA)
+    assert r.data == {"candidates": []}
+    assert seen["output_config"]["format"] == {"type": "json_schema", "schema": SCHEMA}
+    assert "tools" not in seen and "tool_choice" not in seen

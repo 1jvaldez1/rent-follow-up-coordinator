@@ -15,7 +15,7 @@ The examples below are invented for the prompt. None of them is in the labeled t
 
 from __future__ import annotations
 
-PROMPT_VERSION = "extract-v1"
+PROMPT_VERSION = "extract-v1.1"   # v1.1: same rules as v1; reply as plain JSON instead of a tool call (V-19)
 
 CANDIDATE_TYPES = ("firm promise", "unclear promise", "reason note", "payment claim",
                    "arrangement claim", "sensitive mention")
@@ -73,28 +73,32 @@ Answer: {"candidates": [
  {"type": "payment claim", "message_ids": ["M8"], "amount": {"kind": "half_rent"}, "date": null, "note": null, "evidence": "ya le mandé la mitad"},
  {"type": "firm promise", "message_ids": ["M8"], "amount": {"kind": "half_rent"}, "date": {"kind": "day_of_month", "value": 20}, "note": null, "evidence": "La otra mitad se la mando el 20"}]}
 
-Record your answer with the record_candidates tool."""
+Reply with the JSON object only."""
 
-_AMOUNT = {"type": ["object", "null"],
-           "properties": {"kind": {"type": "string", "enum": ["number", "full_rent", "half_rent"]},
-                          "value": {"type": "number"}},
-           "required": ["kind"]}
-_DATE = {"type": ["object", "null"],
-         "properties": {"kind": {"type": "string", "enum": ["weekday", "day_of_month", "days_after"]},
-                        "value": {"type": ["string", "integer"]}},
-         "required": ["kind", "value"]}
+# Nullable fields use anyOf, and every object closes with additionalProperties false: the form
+# structured outputs expects.
+_AMOUNT = {"anyOf": [{"type": "object", "additionalProperties": False,
+                      "properties": {"kind": {"type": "string", "enum": ["number", "full_rent", "half_rent"]},
+                                     "value": {"type": "number"}},
+                      "required": ["kind"]},
+                     {"type": "null"}]}
+_DATE = {"anyOf": [{"type": "object", "additionalProperties": False,
+                    "properties": {"kind": {"type": "string", "enum": ["weekday", "day_of_month", "days_after"]},
+                                   "value": {"anyOf": [{"type": "string"}, {"type": "integer"}]}},
+                    "required": ["kind", "value"]},
+                   {"type": "null"}]}
 
 SCHEMA = {
     "type": "object",
     "properties": {"candidates": {"type": "array", "items": {
-        "type": "object",
+        "type": "object", "additionalProperties": False,
         "properties": {"type": {"type": "string", "enum": list(CANDIDATE_TYPES)},
                        "message_ids": {"type": "array", "items": {"type": "string"}},
                        "amount": _AMOUNT, "date": _DATE,
-                       "note": {"type": ["string", "null"]},
+                       "note": {"anyOf": [{"type": "string"}, {"type": "null"}]},
                        "evidence": {"type": "string"}},
         "required": ["type", "message_ids", "amount", "date", "note", "evidence"]}}},
-    "required": ["candidates"],
+    "required": ["candidates"], "additionalProperties": False,
 }
 
 

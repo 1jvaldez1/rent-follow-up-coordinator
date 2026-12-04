@@ -10,8 +10,9 @@ the same result:
 E6 runs its own format check on it before anything is written (C7).
 
 Providers, chosen by LLM_PROVIDER in .env:
-  anthropic  Claude API (default). Model from ANTHROPIC_MODEL. The schema is sent as a tool the
-             model must call, so the reply is always one JSON object.
+  anthropic  Claude API (default). Model from ANTHROPIC_MODEL. The schema is sent as a structured
+             output format (output_config json_schema), so the reply is one JSON object. (A forced
+             tool call was used first; claude-sonnet-5-5 does not accept it, V-19.)
   ollama     A local model (OLLAMA_HOST, OLLAMA_MODEL), for keeping texts on the owner's machine.
   recorded   Replays responses saved by the evaluation script (no network, no key).
 
@@ -91,18 +92,15 @@ class AnthropicClient:
             resp = self._client.messages.create(
                 model=self.model, max_tokens=self.max_tokens, system=system,
                 messages=[{"role": "user", "content": user}],
-                tools=[{"name": "record_candidates", "description": "Record the candidates found in the thread.",
-                        "input_schema": schema}],
-                tool_choice={"type": "tool", "name": "record_candidates"})
+                output_config={"format": {"type": "json_schema", "schema": schema}})
         except self._anthropic.APIError as e:   # connection, timeout, 4xx/5xx, rate limit, billing
             raise LLMUnavailable(f"Claude API: {type(e).__name__}: {e}") from e
-        blocks = [b for b in resp.content if getattr(b, "type", "") == "tool_use"]
-        if not blocks:
-            # A reply without the tool call is an answer in the wrong form, not an outage.
-            # E6's format check refuses it (C7).
-            data: dict = {"_unparsed": "".join(getattr(b, "text", "") for b in resp.content)}
-        else:
-            data = dict(blocks[0].input)
+        text = "".join(getattr(b, "text", "") for b in resp.content if getattr(b, "type", "") == "text")
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            # An answer in the wrong form is not an outage. E6's format check refuses it (C7).
+            data = {"_unparsed": text}
         return LLMResult(data=data, provider=self.provider, model=resp.model or self.model,
                          input_tokens=resp.usage.input_tokens, output_tokens=resp.usage.output_tokens,
                          seconds=time.monotonic() - start)

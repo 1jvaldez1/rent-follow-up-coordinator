@@ -115,6 +115,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   installed SDK does not accept, so the script crashed before sending anything. The AI's offline test
   could not catch it because its fake accepted any argument. Now tested against the real SDK's
   signature (V-18).
+- **Second defect, found on the Sonnet run:** the AI chose a forced tool call to guarantee a JSON reply;
+  Sonnet 5.5 rejects it. Switched to structured output for both models, which made a prompt version
+  `extract-v1.1` with the same rules (V-19). Lesson: the adapter's request was tested against a fake,
+  never against each model it would run on.
 - **Validation:** offline tests and six mutation checks (V-14, V-15); outage test against a real
   refused connection (V-16). The live evaluation (V-17) uses my labels, which I check by hand first.
 - **Reviewed by me:** _(date, what you checked or changed)_

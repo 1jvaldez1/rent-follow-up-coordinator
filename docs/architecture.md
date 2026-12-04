@@ -85,7 +85,7 @@ How one thread is extracted:
    Off: the thread waits in the `texts_to_review` queue.
 3. The thread is sent with the day and weekday of each message and the rent. No name, phone
    number or tenant ID is sent (NFR-01).
-4. The model answers through a forced tool call, so the reply is one JSON object. It says how
+4. The model answers in structured-output mode (a JSON schema), so the reply is one JSON object. It says how
    a date or amount was said; E6 computes the actual date and amount (CH-22).
 5. The format check (C7) refuses the whole reply if any item is out of form (CH-23).
 6. Each item is written as a Candidate (C2), linked to its messages (C6), with provider, model,

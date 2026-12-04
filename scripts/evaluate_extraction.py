@@ -81,8 +81,8 @@ def main() -> int:
           f"(prompt {PROMPT_VERSION}), one at a time ...")
     report = extract_pending(store, client, enforce_gate=False, case_ids=cases)
     if report.outage:
-        print(f"Stopped: GenAI service became unavailable after {len(report.cases_sent)} threads: {report.outage}")
-        print("Nothing was saved. Re-run when the service is back.")
+        print(f"Stopped after {len(report.cases_sent)} threads: {report.outage}")
+        print("Nothing was saved.")
         return 2
 
     scores = score(genai_predictions(store, key), key)
