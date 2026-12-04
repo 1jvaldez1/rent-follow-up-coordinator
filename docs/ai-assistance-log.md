@@ -119,6 +119,12 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   Sonnet 5.5 rejects it. Switched to structured output for both models, which made a prompt version
   `extract-v1.1` with the same rules (V-19). Lesson: the adapter's request was tested against a fake,
   never against each model it would run on.
+- **Label decision (mine):** a dated promise with no amount means the full rent (CH-27). The AI found
+  that the key labeled the same wording two ways and showed the errors; I chose the rule. The AI
+  proposed keeping "the rest" as unclear, which I accepted.
+- **Prompt v2:** states my rule, and says plainly that "now" is not a date. The second change was
+  prompted by test errors, so v2 is partly tuned on the test set; v1.1 is reported as the untuned result.
+  The AI first wrote a v2 example ("my hours got cut") that was too close to test thread EN03; replaced.
 - **Validation:** offline tests and six mutation checks (V-14, V-15); outage test against a real
   refused connection (V-16). The live evaluation (V-17) uses my labels, which I check by hand first.
 - **Reviewed by me:** _(date, what you checked or changed)_

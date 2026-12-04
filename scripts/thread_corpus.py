@@ -15,6 +15,9 @@ Labels are what a careful reviewer should extract (the answer key for B7):
 
 Label rules used here (so the key can be checked consistently):
   - A firm promise has both an amount and a specific date. Missing either -> unclear promise.
+  - A promise with a specific date and no amount mentioned is for the full rent (decided by
+    Jonathan, 2026-12-03, CH-27). "The rest" / "lo demás" is an amount mentioned, not "no
+    amount": it stays unclear, because the remainder depends on what was actually paid.
   - An amount counts only if it is a number or a clear share of the rent ("the full rent",
     "half"). "The rest" or "lo demás" with no number is not an amount; the reviewer fills it in.
   - "Now" / "as soon as I can" / "next week" are not specific dates.
@@ -54,7 +57,7 @@ THREADS = [
     {"id": "EN07", "lang": "en", "open": True, "msgs": [
         (3, "in", "I'll pay Monday"),
         (5, "in", "Sorry, Monday didn't work out. Wednesday for sure, the whole thing")],
-     "labels": [{"type": "unclear promise", "msgs": [0]},
+     "labels": [{"type": "firm promise", "amount": "rent", "date": "next:mon", "msgs": [0]},
                 {"type": "firm promise", "amount": "rent", "date": "next:wed", "msgs": [1]}]},
     {"id": "EN08", "lang": "en", "open": True, "msgs": [
         (7, "in", "I'll try to get you something next week")],
@@ -133,7 +136,7 @@ THREADS = [
     {"id": "ES07", "lang": "es", "open": True, "msgs": [
         (3, "in", "Le pago el lunes"),
         (5, "in", "Perdón, el lunes no pude. El miércoles le mando todo seguro")],
-     "labels": [{"type": "unclear promise", "msgs": [0]},
+     "labels": [{"type": "firm promise", "amount": "rent", "date": "next:mon", "msgs": [0]},
                 {"type": "firm promise", "amount": "rent", "date": "next:wed", "msgs": [1]}]},
     {"id": "ES08", "lang": "es", "open": True, "msgs": [
         (7, "in", "A ver si le consigo algo la semana que viene")],

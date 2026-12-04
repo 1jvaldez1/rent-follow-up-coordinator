@@ -13,7 +13,7 @@ Status: Done, In progress, Not started, Cut.
 | B4 | E3 Message Intake | FR-05, FR-17 tests pass; unknown numbers are held | Done | V-07 |
 | B5 | E7 daily list, E8 workbench, roles, manual entry | FR-09, FR-11, FR-15 pass; reviewer attempts at owner actions refused (NFR-02, NFR-05) | Done | V-08, V-09 |
 | Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | Met early (Wed night) | V-09 |
-| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | In progress: adapter, extraction, gate, scorer and outage test done; live evaluation (Haiku, then Sonnet) pending | V-14, V-15, V-16; V-17 pending |
+| B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Done 2026-12-03: NFR-08 met in both languages (Haiku 3 runs, Sonnet 1); Haiku chosen. Hand check of labels pending | V-14 to V-19 |
 | B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Not started | |
 | B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
 | B9 | End-to-end run | S1 to S5 and acceptance conditions pass; NFR-06 timing; owner walkthrough (NFR-07) | Not started | |
@@ -72,3 +72,11 @@ Status: Done, In progress, Not started, Cut.
 - 31 new tests plus one screen test, all offline; 130 pass. Six rules broken on purpose were each
   caught (V-15). The outage test passes against a real refused connection (V-16).
 - Next: the live evaluation on Haiku, then Sonnet (V-17), after the thread labels are checked by hand.
+
+### 2026-12-03 (evening)
+- Live runs: Haiku v1, then Haiku and Sonnet on v1.1 (V-17a, V-17b). Two adapter defects found by the
+  live runs and fixed with tests first (V-18 `temperature`, V-19 forced tool call).
+- Label rule decided (CH-27); EN07 and ES07 relabeled. Prompt `extract-v2`. `scripts/rescore.py`
+  re-scores saved runs against the current key without calling the API. 133 tests pass.
+- v2 evaluated: Haiku 3 runs and Sonnet 1 run, all 11 of 11 firm promises in both languages (V-17d).
+  Haiku kept as the production model on cost. B7 done; B8 next.

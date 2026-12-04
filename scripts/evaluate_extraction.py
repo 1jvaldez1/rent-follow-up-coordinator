@@ -7,6 +7,8 @@ is sent. Run it after any change to the model or the prompt:
     python scripts/evaluate_extraction.py --model claude-sonnet-5-5
     python scripts/evaluate_extraction.py --record              # also save responses for replay
 
+To re-score a saved run after a label changes, with no API call, use scripts/rescore.py.
+
 It loads the synthetic month into a throwaway in-memory store, sends each labeled thread once,
 scores the proposals against data/synthetic/answer_key_threads.csv, and writes:
 
@@ -92,7 +94,8 @@ def main() -> int:
            "cost_usd": cost_usd(report.model, report.input_tokens, report.output_tokens), "seconds": report.seconds,
            "refused": report.refused, "scores": scores}
 
-    stem = f"{run_at[:10]}_{report.model.replace(':', '-')}_{PROMPT_VERSION}"
+    # Date and time in the name, so a repeat run on the same day keeps the earlier one.
+    stem = f"{run_at[:10]}_{run_at[11:13]}{run_at[14:16]}{run_at[17:19]}_{report.model.replace(':', '-')}_{PROMPT_VERSION}"
     (EVAL / "results").mkdir(parents=True, exist_ok=True)
     (EVAL / "results" / f"{stem}.json").write_text(json.dumps(run, indent=2, default=str) + "\n", encoding="utf-8")
     md = summary_markdown(run)

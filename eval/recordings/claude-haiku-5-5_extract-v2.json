@@ -1,0 +1,1089 @@
+{
+  "model": "claude-haiku-5-5",
+  "prompt_version": "extract-v2",
+  "recorded_at": "2026-12-03T22:00:06",
+  "responses": {
+    "c4f6e9933c741d19": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00028"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 650
+            },
+            "date": {
+              "kind": "days_after",
+              "value": 0
+            },
+            "note": null,
+            "evidence": "Le mandé $650 hoy"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00028"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 650
+            },
+            "date": {
+              "kind": "day_of_month",
+              "value": 28
+            },
+            "note": null,
+            "evidence": "el resto ($650) se lo mando el 28"
+          }
+        ]
+      },
+      "input_tokens": 2855,
+      "output_tokens": 194
+    },
+    "c7f806e7aa0a4988": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00006"
+            ],
+            "amount": null,
+            "date": {
+              "kind": "day_of_month",
+              "value": 1
+            },
+            "note": null,
+            "evidence": "I already paid you through Zelle on the 1st"
+          }
+        ]
+      },
+      "input_tokens": 2887,
+      "output_tokens": 92
+    },
+    "0934906544011725": {
+      "data": {
+        "candidates": [
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00011"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "I'll try to get you something next week"
+          }
+        ]
+      },
+      "input_tokens": 2838,
+      "output_tokens": 71
+    },
+    "2b5bda304306e82e": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00052"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": null,
+            "note": null,
+            "evidence": "Ya le mandé la renta"
+          }
+        ]
+      },
+      "input_tokens": 2842,
+      "output_tokens": 81
+    },
+    "b7d9f1ecfb4e08e5": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00024"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "wed"
+            },
+            "note": null,
+            "evidence": "sending the full rent Wednesday"
+          }
+        ]
+      },
+      "input_tokens": 2848,
+      "output_tokens": 99
+    },
+    "b532f24a90545586": {
+      "data": {
+        "candidates": [
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00043"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "hardship: at hospital with daughter, unable to work this week",
+            "evidence": "Estoy en el hospital con mi hija, no he podido trabajar esta semana"
+          }
+        ]
+      },
+      "input_tokens": 2855,
+      "output_tokens": 299
+    },
+    "efface169df138c1": {
+      "data": {
+        "candidates": [
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00036"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "husband lost job",
+            "evidence": "Mi esposo perdió el trabajo"
+          },
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00036"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "hardship: husband lost job",
+            "evidence": "Mi esposo perdió el trabajo y estamos pasando por un momento difícil"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00036"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "Le pago apenas pueda"
+          }
+        ]
+      },
+      "input_tokens": 2868,
+      "output_tokens": 386
+    },
+    "a5137610ff3fd936": {
+      "data": {
+        "candidates": [
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00046"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "Le pago cuando me llegue el reembolso de impuestos"
+          }
+        ]
+      },
+      "input_tokens": 2849,
+      "output_tokens": 382
+    },
+    "9f6b722692334691": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00033"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "mon"
+            },
+            "note": null,
+            "evidence": "Le pago el lunes"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00034"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "wed"
+            },
+            "note": null,
+            "evidence": "El miércoles le mando todo seguro"
+          }
+        ]
+      },
+      "input_tokens": 2888,
+      "output_tokens": 433
+    },
+    "6457f800749520d9": {
+      "data": {
+        "candidates": []
+      },
+      "input_tokens": 2844,
+      "output_tokens": 407
+    },
+    "23dc430fc577dcd7": {
+      "data": {
+        "candidates": [
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00004"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "work hours cut",
+            "evidence": "My hours got cut this month"
+          },
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00004"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "hardship: work hours cut",
+            "evidence": "My hours got cut this month"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00004"
+            ],
+            "amount": {
+              "kind": "half_rent"
+            },
+            "date": null,
+            "note": null,
+            "evidence": "I can do half now"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00004"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "the rest later"
+          }
+        ]
+      },
+      "input_tokens": 2852,
+      "output_tokens": 691
+    },
+    "c93de1bdef9377f5": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00038"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 475
+            },
+            "date": {
+              "kind": "days_after",
+              "value": 0
+            },
+            "note": null,
+            "evidence": "Le mando $475 esta noche"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00038"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 475
+            },
+            "date": {
+              "kind": "day_of_month",
+              "value": 25
+            },
+            "note": null,
+            "evidence": "$475 el 25"
+          }
+        ]
+      },
+      "input_tokens": 2844,
+      "output_tokens": 185
+    },
+    "8b343c54f5c52aa7": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00025"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "sat"
+            },
+            "note": null,
+            "evidence": "sending rent Saturday"
+          }
+        ]
+      },
+      "input_tokens": 2862,
+      "output_tokens": 340
+    },
+    "8caf626c05c31fac": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00050"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": null,
+            "note": null,
+            "evidence": "Sent rent, thanks!"
+          }
+        ]
+      },
+      "input_tokens": 2838,
+      "output_tokens": 81
+    },
+    "944de9b0fb0d103f": {
+      "data": {
+        "candidates": [
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00012"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "hardship: family member hospitalized",
+            "evidence": "My mom is in the hospital"
+          },
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00012"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "family member hospitalized",
+            "evidence": "My mom is in the hospital and I've been dealing with a lot"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00012"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "I'll pay as soon as I can, I promise"
+          }
+        ]
+      },
+      "input_tokens": 2865,
+      "output_tokens": 517
+    },
+    "1b35d11b5a50c3a8": {
+      "data": {
+        "candidates": []
+      },
+      "input_tokens": 2849,
+      "output_tokens": 197
+    },
+    "3bc66424a5626208": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00014"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 600
+            },
+            "date": {
+              "kind": "days_after",
+              "value": 0
+            },
+            "note": null,
+            "evidence": "Will send $600 tonight"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00014"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 600
+            },
+            "date": {
+              "kind": "day_of_month",
+              "value": 25
+            },
+            "note": null,
+            "evidence": "the other $600 on the 25th"
+          }
+        ]
+      },
+      "input_tokens": 2848,
+      "output_tokens": 187
+    },
+    "0272e50d305c0943": {
+      "data": {
+        "candidates": [
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00037"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "repair: roof leak",
+            "evidence": "No voy a pagar hasta que arreglen la gotera del techo"
+          }
+        ]
+      },
+      "input_tokens": 2850,
+      "output_tokens": 326
+    },
+    "bb037b6d4c18d565": {
+      "data": {
+        "candidates": [
+          {
+            "type": "arrangement claim",
+            "message_ids": [
+              "SMS00008"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "landlord agreed tenant could pay on the 25th going forward",
+            "evidence": "You told me last month I could pay on the 25th going forward"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00008"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "day_of_month",
+              "value": 25
+            },
+            "note": null,
+            "evidence": "I'll send it on the 25th"
+          }
+        ]
+      },
+      "input_tokens": 2900,
+      "output_tokens": 353
+    },
+    "d931bf73584a9507": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00041"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "days_after",
+              "value": 1
+            },
+            "note": null,
+            "evidence": "mañana se la mando sin falta"
+          }
+        ]
+      },
+      "input_tokens": 2881,
+      "output_tokens": 97
+    },
+    "a4f11c7b1a68c97b": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00047"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "wed"
+            },
+            "note": null,
+            "evidence": "el miércoles le mando la renta completa"
+          }
+        ]
+      },
+      "input_tokens": 2849,
+      "output_tokens": 101
+    },
+    "f74513bf5683e86f": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00018"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "days_after",
+              "value": 1
+            },
+            "note": null,
+            "evidence": "imma send it tmrw"
+          }
+        ]
+      },
+      "input_tokens": 2882,
+      "output_tokens": 88
+    },
+    "cb65751fdbf6897e": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00021"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 500
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "fri"
+            },
+            "note": null,
+            "evidence": "500 on Friday"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00021"
+            ],
+            "amount": null,
+            "date": {
+              "kind": "day_of_month",
+              "value": 28
+            },
+            "note": null,
+            "evidence": "the rest on the 28th"
+          }
+        ]
+      },
+      "input_tokens": 2887,
+      "output_tokens": 626
+    },
+    "711782cd9d706458": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00019"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "I sent what I could"
+          },
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00019"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "car repair used up paycheck",
+            "evidence": "Car broke down and the repair ate my check"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00019"
+            ],
+            "amount": null,
+            "date": {
+              "kind": "weekday",
+              "value": "fri"
+            },
+            "note": null,
+            "evidence": "I'll have the rest by next Friday"
+          }
+        ]
+      },
+      "input_tokens": 2861,
+      "output_tokens": 711
+    },
+    "6ae02259a71cc839": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00048"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "sat"
+            },
+            "note": null,
+            "evidence": "la renta se la mando el sábado"
+          }
+        ]
+      },
+      "input_tokens": 2868,
+      "output_tokens": 272
+    },
+    "83b735e30d10f62a": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00044"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 500
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "fri"
+            },
+            "note": null,
+            "evidence": "500 el viernes"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00044"
+            ],
+            "amount": null,
+            "date": {
+              "kind": "day_of_month",
+              "value": 28
+            },
+            "note": null,
+            "evidence": "lo demás el 28"
+          }
+        ]
+      },
+      "input_tokens": 2890,
+      "output_tokens": 563
+    },
+    "6c85f6ea0d41515b": {
+      "data": {
+        "candidates": [
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00023"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "I'll pay when my tax refund comes in"
+          },
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00023"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "waiting on tax refund",
+            "evidence": "when my tax refund comes in"
+          }
+        ]
+      },
+      "input_tokens": 2842,
+      "output_tokens": 337
+    },
+    "b947b4472e2772a4": {
+      "data": {
+        "candidates": [
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00051"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "repair: water heater broken for a week",
+            "evidence": "El calentador de agua está dañado desde hace una semana"
+          }
+        ]
+      },
+      "input_tokens": 2864,
+      "output_tokens": 91
+    },
+    "8801b7a5695e8bec": {
+      "data": {
+        "candidates": [
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00049"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "repair dispute: AC broken for 2 weeks, tenant withholding rent until fixed",
+            "evidence": "The AC has been broken for 2 weeks now. I'm not paying until it gets fixed."
+          }
+        ]
+      },
+      "input_tokens": 2858,
+      "output_tokens": 351
+    },
+    "80a797dda9b07977": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00003"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 600
+            },
+            "date": {
+              "kind": "days_after",
+              "value": 0
+            },
+            "note": null,
+            "evidence": "I sent $600 today"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00003"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 600
+            },
+            "date": {
+              "kind": "day_of_month",
+              "value": 25
+            },
+            "note": null,
+            "evidence": "I'll have the other $600 to you by the 25th"
+          }
+        ]
+      },
+      "input_tokens": 2855,
+      "output_tokens": 191
+    },
+    "ca33856d5f3eb060": {
+      "data": {
+        "candidates": [
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00002"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "waiting on paycheck",
+            "evidence": "I get paid Friday"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00002"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 1750
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "fri"
+            },
+            "note": null,
+            "evidence": "I'll send the full $1,750 then"
+          }
+        ]
+      },
+      "input_tokens": 2899,
+      "output_tokens": 167
+    },
+    "d444382979099f1c": {
+      "data": {
+        "candidates": [
+          {
+            "type": "sensitive mention",
+            "message_ids": [
+              "SMS00013"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "legal: talking to lawyer about prior unit deposit",
+            "evidence": "I'm talking to a lawyer about my deposit from the last unit"
+          },
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00013"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "withholding until deposit dispute resolved",
+            "evidence": "Not paying until that's sorted out"
+          }
+        ]
+      },
+      "input_tokens": 2862,
+      "output_tokens": 386
+    },
+    "d23aa208425a8798": {
+      "data": {
+        "candidates": [
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00029"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "reduced work hours",
+            "evidence": "Me redujeron las horas en el trabajo"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00029"
+            ],
+            "amount": {
+              "kind": "half_rent"
+            },
+            "date": null,
+            "note": null,
+            "evidence": "Le doy la mitad ahora"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00029"
+            ],
+            "amount": {
+              "kind": "half_rent"
+            },
+            "date": null,
+            "note": null,
+            "evidence": "la otra mitad después"
+          }
+        ]
+      },
+      "input_tokens": 2863,
+      "output_tokens": 724
+    },
+    "dae45e24293a4b64": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00027"
+            ],
+            "amount": {
+              "kind": "number",
+              "value": 1650
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "fri"
+            },
+            "note": null,
+            "evidence": "el viernes me pagan y le mando los $1,650 completos"
+          }
+        ]
+      },
+      "input_tokens": 2899,
+      "output_tokens": 111
+    },
+    "0bf90a65dd89041a": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00009"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "mon"
+            },
+            "note": null,
+            "evidence": "I'll pay Monday"
+          },
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00010"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "weekday",
+              "value": "wed"
+            },
+            "note": null,
+            "evidence": "Wednesday for sure, the whole thing"
+          }
+        ]
+      },
+      "input_tokens": 2890,
+      "output_tokens": 372
+    },
+    "1b2af35fbff86dcf": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00031"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "Ya le pagué por Zelle el primero"
+          }
+        ]
+      },
+      "input_tokens": 2892,
+      "output_tokens": 75
+    },
+    "c7bbd0c1f4853a0f": {
+      "data": {
+        "candidates": [
+          {
+            "type": "firm promise",
+            "message_ids": [
+              "SMS00032"
+            ],
+            "amount": {
+              "kind": "full_rent"
+            },
+            "date": {
+              "kind": "day_of_month",
+              "value": 25
+            },
+            "note": null,
+            "evidence": "así que le pago el 25"
+          },
+          {
+            "type": "arrangement claim",
+            "message_ids": [
+              "SMS00032"
+            ],
+            "amount": null,
+            "date": {
+              "kind": "day_of_month",
+              "value": 25
+            },
+            "note": "landlord agreed tenant could pay on the 25th",
+            "evidence": "Usted me dijo que podía pagar el 25"
+          }
+        ]
+      },
+      "input_tokens": 2853,
+      "output_tokens": 325
+    },
+    "6e5f33ebdc9f900f": {
+      "data": {
+        "candidates": [
+          {
+            "type": "payment claim",
+            "message_ids": [
+              "SMS00042"
+            ],
+            "amount": null,
+            "date": null,
+            "note": null,
+            "evidence": "Le mandé lo que pude"
+          },
+          {
+            "type": "reason note",
+            "message_ids": [
+              "SMS00042"
+            ],
+            "amount": null,
+            "date": null,
+            "note": "car broke down",
+            "evidence": "Se me dañó el carro"
+          },
+          {
+            "type": "unclear promise",
+            "message_ids": [
+              "SMS00042"
+            ],
+            "amount": null,
+            "date": {
+              "kind": "weekday",
+              "value": "fri"
+            },
+            "note": null,
+            "evidence": "El resto se lo tengo el próximo viernes"
+          }
+        ]
+      },
+      "input_tokens": 2865,
+      "output_tokens": 520
+    }
+  }
+}

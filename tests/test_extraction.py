@@ -412,10 +412,11 @@ def test_recorded_run_reproduces_its_saved_scores(path):
     rec = json.loads(path.read_text(encoding="utf-8"))
     if rec["prompt_version"] != PROMPT_VERSION:
         pytest.skip("recording is for an older prompt version")
-    results = sorted((ROOT / "eval" / "results").glob(f"*_{rec['model']}_{rec['prompt_version']}.json"))
+    results = [json.loads(p.read_text(encoding="utf-8"))
+               for p in (ROOT / "eval" / "results").glob(f"*_{rec['model']}_{rec['prompt_version']}.json")]
     if not results:
         pytest.skip("no saved result for this recording")
-    saved = json.loads(results[-1].read_text(encoding="utf-8"))["scores"]
+    saved = max(results, key=lambda r: r["run_at"])["scores"]           # the latest run made this recording
     s = Store(clock=lambda: datetime(2026, 11, 30, 9, 0))
     load_november(s, as_of=AS_OF)
     extract_pending(s, llm.RecordedClient(path), enforce_gate=False, case_ids=sorted({r["case_id"] for r in KEY}))
@@ -459,3 +460,24 @@ def test_anthropic_request_does_not_force_a_tool_call():
     assert r.data == {"candidates": []}
     assert seen["output_config"]["format"] == {"type": "json_schema", "schema": SCHEMA}
     assert "tools" not in seen and "tool_choice" not in seen
+
+
+def test_rescore_matches_saved_responses_to_threads_without_the_request(nov, tmp_path):
+    """scripts/rescore.py scores a saved run against the current key with no API call (CH-27)."""
+    from rescore import rescore
+    fake, saved = KeyReplay(), {}
+
+    class Rec(KeyReplay):
+        def complete_json(self, system, user, schema):
+            r = fake.complete_json(system, user, schema)
+            saved[llm.request_key(system, user)] = {"data": r.data, "input_tokens": 10, "output_tokens": 2}
+            return r
+    s = Store(clock=lambda: datetime(2026, 11, 30, 9, 0))
+    load_november(s, as_of=AS_OF)
+    extract_pending(s, Rec(), enforce_gate=False)
+    path = tmp_path / "rec.json"
+    path.write_text(json.dumps({"model": "m", "prompt_version": "extract-v0", "responses": saved}))
+    run = rescore(path, nov, KEY)
+    for lang in ("en", "es"):
+        fp = run["scores"]["languages"][lang]["firm_promise"]
+        assert (fp["expected"], fp["precision"], fp["recall"]) == (11, 1.0, 1.0)

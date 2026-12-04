@@ -1,0 +1,128 @@
+{
+  "run_at": "2026-12-03T20:30:55",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "prompt_version": "extract-v2",
+  "calls": 38,
+  "input_tokens": 108842,
+  "output_tokens": 11334,
+  "cost_usd": 0.016551200000000002,
+  "seconds": 68.02999999999884,
+  "refused": [],
+  "scores": {
+    "languages": {
+      "en": {
+        "threads": 19,
+        "firm_promise": {
+          "expected": 11,
+          "proposed": 11,
+          "correct": 11,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "meets_nfr08": true,
+        "by_type": {
+          "firm promise": {
+            "expected": 11,
+            "proposed": 11,
+            "correct": 11,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "unclear promise": {
+            "expected": 6,
+            "proposed": 7,
+            "correct": 6,
+            "precision": 0.8571428571428571,
+            "recall": 1.0
+          },
+          "reason note": {
+            "expected": 5,
+            "proposed": 6,
+            "correct": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.8
+          },
+          "payment claim": {
+            "expected": 4,
+            "proposed": 4,
+            "correct": 4,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "arrangement claim": {
+            "expected": 1,
+            "proposed": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "sensitive mention": {
+            "expected": 3,
+            "proposed": 4,
+            "correct": 3,
+            "precision": 0.75,
+            "recall": 1.0
+          }
+        }
+      },
+      "es": {
+        "threads": 19,
+        "firm_promise": {
+          "expected": 11,
+          "proposed": 11,
+          "correct": 11,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "meets_nfr08": true,
+        "by_type": {
+          "firm promise": {
+            "expected": 11,
+            "proposed": 11,
+            "correct": 11,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "unclear promise": {
+            "expected": 6,
+            "proposed": 7,
+            "correct": 6,
+            "precision": 0.8571428571428571,
+            "recall": 1.0
+          },
+          "reason note": {
+            "expected": 6,
+            "proposed": 4,
+            "correct": 4,
+            "precision": 1.0,
+            "recall": 0.6666666666666666
+          },
+          "payment claim": {
+            "expected": 4,
+            "proposed": 4,
+            "correct": 4,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "arrangement claim": {
+            "expected": 1,
+            "proposed": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "sensitive mention": {
+            "expected": 4,
+            "proposed": 3,
+            "correct": 3,
+            "precision": 1.0,
+            "recall": 0.75
+          }
+        }
+      }
+    },
+    "misses": [],
+    "wrong": []
+  }
+}

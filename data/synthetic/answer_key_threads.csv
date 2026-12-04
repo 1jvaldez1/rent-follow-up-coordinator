@@ -8,7 +8,7 @@ EN03,L022,en,C-L022-2026-11,unclear promise,825,,SMS00004,
 EN04,L002,en,C-L002-2026-11,payment claim,,,SMS00006,
 EN06,L041,en,C-L041-2026-11,arrangement claim,,,SMS00008,says owner allowed paying on the 25th
 EN06,L041,en,C-L041-2026-11,firm promise,1150,2026-11-25,SMS00008,
-EN07,L074,en,C-L074-2026-11,unclear promise,,,SMS00009,
+EN07,L074,en,C-L074-2026-11,firm promise,1925,2026-11-09,SMS00009,
 EN07,L074,en,C-L074-2026-11,firm promise,1925,2026-11-11,SMS00010,
 EN08,L008,en,C-L008-2026-11,unclear promise,,,SMS00011,
 EN09,L032,en,C-L032-2026-11,sensitive mention,,,SMS00012,hardship: family member hospitalized
@@ -37,7 +37,7 @@ ES03,L068,es,C-L068-2026-11,unclear promise,900,,SMS00029,
 ES04,L075,es,C-L075-2026-11,payment claim,,,SMS00031,
 ES06,L078,es,C-L078-2026-11,arrangement claim,,,SMS00032,says owner allowed paying on the 25th
 ES06,L078,es,C-L078-2026-11,firm promise,2075,2026-11-25,SMS00032,
-ES07,L018,es,C-L018-2026-11,unclear promise,,,SMS00033,
+ES07,L018,es,C-L018-2026-11,firm promise,1925,2026-11-09,SMS00033,
 ES07,L018,es,C-L018-2026-11,firm promise,1925,2026-11-11,SMS00034,
 ES08,L020,es,C-L020-2026-11,unclear promise,,,SMS00035,
 ES09,L016,es,C-L016-2026-11,sensitive mention,,,SMS00036,hardship: spouse lost job

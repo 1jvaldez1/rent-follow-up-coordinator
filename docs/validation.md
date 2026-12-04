@@ -29,7 +29,34 @@ validation section cites these IDs. To reproduce the automated checks: `pytest -
 | V-18 | 2026-12-03 | First live run (Jonathan, Windows) | `scripts/evaluate_extraction.py --record` | Stopped before any request was sent: the adapter passed `temperature`, which the installed Anthropic SDK (2.x) does not accept. The offline test had used a fake that accepted any argument. Reproduced by `test_anthropic_client_passes_only_arguments_the_installed_sdk_accepts` (checks the real SDK's signature), then fixed; 131 pass. Without a temperature setting, repeated runs may differ slightly, so each reported run is kept with its recording |
 | V-17a | 2026-12-03 | Live extraction quality (NFR-08), Haiku, prompt `extract-v1` (forced tool call) | `scripts/evaluate_extraction.py --record`; 38 threads, 94,326 input + 7,135 output tokens, $0.013, 40 s | English: 10 of 10 firm promises, precision and recall 100%, extraction on. Spanish: 8 of 10, precision 80%, recall 80%, extraction off (the gate worked as designed). Errors: "ahora" (now) read as today's date (ES03); "se la mando" not read as the full rent (ES14); ES06 and ES07 ("le pago el 25" / "le pago el lunes") carry opposite labels in the key for the same wording, a label question for the hand check. Over-proposals outside NFR-08: 9 reason notes where 5 expected (en) |
 | V-19 | 2026-12-03 | First Sonnet run (Jonathan) | `--model claude-sonnet-5-5` | Stopped before any thread was extracted: Sonnet rejects a forced tool call (400). Reproduced by `test_anthropic_request_does_not_force_a_tool_call`; the adapter now asks for structured output (a JSON schema) for every model. The prompt's last line changed with it, so the prompt is `extract-v1.1` (same rules) and both models are re-run on it; 132 pass |
-| V-17b | | Haiku and Sonnet on `extract-v1.1` | `scripts/evaluate_extraction.py --record` (twice) | Pending |
+| V-17b | 2026-12-03 | Haiku and Sonnet on `extract-v1.1` (structured output), one run each | `scripts/evaluate_extraction.py --record`, then `--model claude-sonnet-5-5` | **Haiku**: English 9 of 10 (precision 100%, recall 90%), Spanish 9 of 10 (100%, 90%); both on; $0.016, 81 s. **Sonnet**: English precision 91% (10 right, 1 wrong), recall 100%, off; Spanish 9 of 10 (100%, 90%), on; $0.265, 80 s. Errors: "half now" read as today's date (Sonnet, EN03); "pay on the 25th" with no amount not read as the full rent (ES06 in both runs, EN06 in Haiku), the label question raised in V-17a. Same rules gave different results across Haiku runs (V-17a vs V-17b): without a temperature setting, single runs vary |
+| V-17c | 2026-12-03 | The two v1.1 runs re-scored against the key corrected by CH-27 | `scripts/rescore.py` on both recordings, no API call | Both fail recall in both languages: Haiku 9 of 11 (en) and 9 of 11 (es), precision 100%; Sonnet 10 of 11 with one wrong (en, "half now" read as today) and 9 of 11 (es). Every miss is a promise with a date and no amount, the case v1.1 told the model to call unclear. Shows the rule had to be in the prompt |
+| V-17d | 2026-12-03 | Prompt `extract-v2`: Haiku 3 runs, Sonnet 1 run | `scripts/evaluate_extraction.py --record`, 21:5x to 22:02 | **NFR-08 met in every run, both languages, both models: 11 of 11 firm promises, precision 100%, recall 100%.** Haiku $0.017 and about 68 s per run; Sonnet $0.283 and 87 s. Gate on for both languages and both models. Other types vary between runs (table below) |
+
+
+## Extraction results (B7)
+
+Firm promises (NFR-08: precision at least 95%, recall at least 85%, amount and date both correct), 11 per language. "Re-scored" = the saved run scored against the key after CH-27.
+
+| Prompt | Model | Run | English P / R | Spanish P / R | Gate | Cost |
+|---|---|---|---|---|---|---|
+| v1 | Haiku 5.5 | 17:30 (key before CH-27, 10 per language) | 100% / 100% | 80% / 80% | en on, es off | $0.013 |
+| v1.1 | Haiku 5.5 | 18:25, re-scored | 100% / 82% | 100% / 82% | off, off | $0.016 |
+| v1.1 | Sonnet 5.5 | 18:26, re-scored | 91% / 91% | 100% / 82% | off, off | $0.265 |
+| v2 | Haiku 5.5 | 3 runs | 100% / 100% each | 100% / 100% each | on, on | $0.017 |
+| v2 | Sonnet 5.5 | 22:02 | 100% / 100% | 100% / 100% | on, on | $0.283 |
+
+Other types on v2, recall (type on the right thread), Haiku range over 3 runs and Sonnet's one run. Not gated: each is reviewed beside its message.
+
+| Type | Haiku EN | Haiku ES | Sonnet EN | Sonnet ES |
+|---|---|---|---|---|
+| Unclear promise | 100% | 83 to 100% | 100% | 100% |
+| Reason note | 60 to 80% | 50 to 83% | 60% | 100% |
+| Payment claim | 100% | 100% | 100% | 100% |
+| Arrangement claim | 100% | 100% | 100% | 100% |
+| Sensitive mention | 100% | 50 to 100% | 100% | 100% |
+
+Decision: Haiku 5.5 is the production model (`ANTHROPIC_MODEL`). It meets NFR-08 in all three runs at about 1/17 of Sonnet's cost. Sonnet found more Spanish reason notes and sensitive mentions; a missed one is still in the thread the reviewer reads.
 
 ## Observed behavior
 
@@ -46,5 +73,10 @@ _Notes from running the prototype by hand go here, with the date and what was se
 - Late fees appear in the leases but no rule in the design adds them to a balance, so balances exclude late fees.
 - A payment dated before its rent period opens is not tested (CH-06).
 - Broken promises are counted per rent period (CH-11).
-- NFR-08 is measured on 10 firm promises per language (CH-12): one wrong firm promise fails precision, two missed fail recall.
+- NFR-08 is measured on 10 firm promises per language (11 after CH-27): one wrong firm promise fails precision, two missed fail recall.
+- Results vary between runs of the same model and prompt; reported figures name the run and its recording.
+- v1.1 changed only the reply format, so v1.1 results are untuned. v2 adds the CH-27 rule and a plainer statement that "now" is not a date, written after seeing test errors: v2 is partly tuned on the test set, with no held-out threads.
 - A promise heard on a phone call is entered by hand; call notes are not sent to the model (CH-26).
+- The v2 results are on the same 40 threads that showed the errors v2 was written to fix; there is no held-out set. v1.1 (re-scored) is the untuned result.
+- The B7 numbers count as evidence once the thread labels are checked by hand (DATA_INVENTORY.md).
+- Reason notes and sensitive mentions vary between runs (50 to 100% recall in Spanish on Haiku); only firm promises are gated.

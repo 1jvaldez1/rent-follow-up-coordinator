@@ -35,6 +35,24 @@
       "result_file": "eval/results/2026-12-03_claude-haiku-5-5_extract-v1.1.json"
     }
   },
+  "claude-haiku-5-5|extract-v2": {
+    "en": {
+      "enabled": true,
+      "evaluated_at": "2026-12-03T22:00:06",
+      "expected": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "result_file": "eval/results/2026-12-03_220006_claude-haiku-5-5_extract-v2.json"
+    },
+    "es": {
+      "enabled": true,
+      "evaluated_at": "2026-12-03T22:00:06",
+      "expected": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "result_file": "eval/results/2026-12-03_220006_claude-haiku-5-5_extract-v2.json"
+    }
+  },
   "claude-sonnet-5-5|extract-v1.1": {
     "en": {
       "enabled": false,
@@ -51,6 +69,24 @@
       "precision": 1.0,
       "recall": 0.9,
       "result_file": "eval/results/2026-12-03_claude-sonnet-5-5_extract-v1.1.json"
+    }
+  },
+  "claude-sonnet-5-5|extract-v2": {
+    "en": {
+      "enabled": true,
+      "evaluated_at": "2026-12-03T22:02:03",
+      "expected": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "result_file": "eval/results/2026-12-03_220203_claude-sonnet-5-5_extract-v2.json"
+    },
+    "es": {
+      "enabled": true,
+      "evaluated_at": "2026-12-03T22:02:03",
+      "expected": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "result_file": "eval/results/2026-12-03_220203_claude-sonnet-5-5_extract-v2.json"
     }
   }
 }
