@@ -13,8 +13,8 @@ writes to the store (E4). Only E1 and E6 call the GenAI service.
 | E2 Payment Intake | Matches Zelle rows by registered sender name; skips repeats | `src/rent_coordinator/payment_intake.py` | Built (B3) |
 | E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Built (B4) |
 | E4 Case Record and State Store | Holds every record, its status and source link; enforces write rules | `src/rent_coordinator/store.py` (`Store`) | Built (B2) |
-| E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built (B3): R1 to R7; R7 conflicts and R8 come with B8; R9 belongs to E7 (B5) |
-| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py` (E6 extraction), `extraction_prompt.py` (versioned prompt), `llm.py` (the one GenAI adapter); `drafting.py` (B8) | Extraction built and evaluated (B7, V-17d). Drafting with B8 |
+| E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built: R1 to R7 (B3), R7 conflicts and R8 (B8); R9 belongs to E7 (B5) |
+| E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py` (E6 extraction), `extraction_prompt.py` (versioned prompt), `llm.py` (the one GenAI adapter); `drafting.py` and `message_templates.py` (drafting, no GenAI) | Extraction built and evaluated (B7, V-17d). Drafting built (B8, V-20) |
 | E7 Task and Queue Service | Builds the daily list and manual queues; changes no record | `src/rent_coordinator/queues.py` | Built (B5) |
 | E8 Review Workbench | Shows items beside sources; records reviews, approvals, decisions | `src/rent_coordinator/workbench.py` (actions, role checks); `app/workbench_app.py` (Streamlit screen) | Built (B5) |
 | E9 Outcome and Audit Record | Append-only history of accepted and refused writes | `src/rent_coordinator/store.py` (`audit_events` table) | Built (B2) |
@@ -51,7 +51,7 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | C6 | Term, candidate, flag, allocation, payment, message need a source link | `_source_missing` | `test_c6_*` | Built |
 | C7 | GenAI reachable only from E1 and E6; format check; model and prompt versions recorded | `llm.py` imported only by `extraction.py`; `extraction.check_reply` refuses a malformed reply whole; every candidate carries provider, model and prompt version | `test_only_e6_reaches_the_genai_service`, `test_reply_out_of_form_*`, `test_candidates_are_candidate_status_*` | Built |
 | C8 | Extraction switched on per language only after the labeled test set meets its threshold | `extraction.Gate` reads `eval/gate.json`, written by `scripts/evaluate_extraction.py` per model and prompt version (CH-24) | `test_without_an_evaluation_nothing_is_sent`, `test_gate_switches_on_one_language_only`, `test_changed_prompt_or_model_*` | Built; on for both languages for Haiku and Sonnet on `extract-v2` (V-17d) |
-| C9 | Drafts filled only from owner-approved templates; no legal wording | Drafting | B8 tests | Not started |
+| C9 | Drafts filled only from owner-approved templates; no legal wording | `drafting.fill` uses only `message_templates.TEMPLATES` (versioned); owner edits recorded by `approve_draft` | `test_c9_*`, `test_nfr11_*`, `test_nfr12_*`, `test_owner_edit_of_draft_is_recorded` | Built; owner approval of the wording at B9 |
 | C10 | Every accepted and refused write is appended to an audit log with no update or delete | `audit_events` + SQLite triggers | `test_every_accepted_write_*`, `test_audit_log_is_append_only` | Built |
 | C11 | Synthetic data only; tenants identified by ID; E3 accepts company-phone exports only | `scripts/generate_data.py`, `DATA_INVENTORY.md`, `import_messages` | `test_every_file_is_in_the_inventory`, `test_c11_*` | Built |
 
@@ -65,8 +65,8 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | R4 | Promise activation | `_promises`, `_supersede_promises` | `test_r4_*` | Built |
 | R5 | Promise check | `CaseEngine._state` | `test_fr10_*`, `test_r5_*` | Built |
 | R6 | Unclear promise | `_unclear_promise_actions` | `test_r6_*` | Built |
-| R7 | Escalation | `CaseEngine._escalate`: one flag per broken promise or plan (limit 1, owner setting), 30 days past the late date, ended lease with balance, sensitive mention; plain-words messages | `test_r7_*`, `test_broken_payment_plan_*` | Built except open conflicts (B8) |
-| R8 | Draft withdrawal | | | B8 |
+| R7 | Escalation | `CaseEngine._escalate`: one flag per broken promise or plan (limit 1, owner setting), 30 days past the late date, ended lease with balance, sensitive mention, open conflict (`_conflicts`, CH-29; flagged even on an escalated case); plain-words messages | `test_r7_*`, `test_broken_payment_plan_*`, `test_fr13_*`, `test_fr14_*` | Built |
+| R8 | Draft withdrawal | `CaseEngine._withdraw_drafts` on every run; `workbench.approve_draft` checks again (`drafting.stale_reason`, CH-31) | `test_r8_*`, `test_open_conflict_blocks_drafts_*` | Built |
 | R9 | Stale import | `queues.import_status` | `test_r9_*` | Built |
 | R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |
 | Fees | Late fees (owner schedule, CH-20) | `CaseEngine._late_fees` | `test_late_fees_follow_the_owner_schedule` | Built: shown, never added to the balance |

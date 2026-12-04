@@ -2,7 +2,7 @@
 
 E7 changes no record (Assignment 2, Section 7.2). It reads the store and returns lists:
   - the daily list: each case that needs attention today, listed once, most urgent first,
-    with the items waiting on it (candidates to review, open flags);
+    with the items waiting on it (candidates to review, open flags, drafts waiting on the owner);
   - the manual queues: unmatched payments, unknown numbers, excess amounts, clarifying questions;
   - the import status (rule R9): date of the latest payment import, marked stale past a limit.
 """
@@ -29,6 +29,7 @@ class ListItem:
     why: list[str] = field(default_factory=list)
     candidates: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
+    drafts: list[str] = field(default_factory=list)
     follow_up_date: Optional[str] = None
 
 
@@ -39,6 +40,10 @@ def daily_list(store: Store, as_of: date) -> list[ListItem]:
     open_flags = {}
     for f in store.all("flag", status="Open"):
         open_flags.setdefault(f.body.get("case_id"), []).append(f.rid)
+    waiting_drafts: dict[str, dict[str, list[str]]] = {}      # drafts waiting on the owner (FR-12)
+    for d in store.all("draft"):
+        if d.status in ("Draft", "Approved"):
+            waiting_drafts.setdefault(d.body.get("case_id"), {}).setdefault(d.status, []).append(d.rid)
 
     items = []
     for case in store.all("case"):
@@ -55,12 +60,17 @@ def daily_list(store: Store, as_of: date) -> list[ListItem]:
             why.append(f"{len(pending[case.rid])} candidate(s) to review")
         if open_flags.get(case.rid):
             why.append(f"{len(open_flags[case.rid])} open flag(s)")
+        drafts = waiting_drafts.get(case.rid, {})
+        if drafts.get("Draft"):
+            why.append(f"{len(drafts['Draft'])} draft(s) to approve")
+        if drafts.get("Approved"):
+            why.append(f"{len(drafts['Approved'])} approved, to send from the company phone")
         if not why:
             continue
         items.append(ListItem(case_id=case.rid, lease_id=b["lease_id"], state=case.status,
                               balance=b["balance"], days_overdue=overdue if due <= as_of else 0, why=why,
                               candidates=pending.get(case.rid, []), flags=open_flags.get(case.rid, []),
-                              follow_up_date=follow))
+                              drafts=drafts.get("Draft", []) + drafts.get("Approved", []), follow_up_date=follow))
     items.sort(key=lambda i: (STATE_ORDER.get(i.state, 9), -i.days_overdue, i.case_id))
     return items
 

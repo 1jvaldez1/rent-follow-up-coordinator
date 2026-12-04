@@ -16,13 +16,14 @@ import streamlit as st
 
 from rent_coordinator.case_engine import CaseEngine
 from rent_coordinator.demo import load_november
+from rent_coordinator.drafting import prepare_drafts
 from rent_coordinator.extraction import extract_pending, pending_cases
 from rent_coordinator.message_intake import attach_by_hand, thread
 from rent_coordinator.payment_intake import match_by_hand
 from rent_coordinator.queues import daily_list, import_status, manual_queues
 from rent_coordinator.store import Store, User
-from rent_coordinator.workbench import (CANDIDATE_TYPES, DECISION_TYPES, NotAllowed, case_history,
-                                        enter_candidate, record_decision, resolve_flag, review_candidate)
+from rent_coordinator.workbench import (CANDIDATE_TYPES, DECISION_TYPES, NotAllowed, approve_draft, case_history,
+                                        enter_candidate, mark_sent, record_decision, resolve_flag, review_candidate)
 
 DB = Path(os.environ.get("RFC_DB", "rent_coordinator_demo.db"))
 
@@ -63,7 +64,9 @@ as_of = st.sidebar.date_input("As of", value=date(2026, 11, 30), key="as_of")
 
 if st.sidebar.button("Load demo data (resets)", help="Rebuilds the database from data/synthetic"):
     try:
-        load_november(reset_store(), as_of=as_of)
+        fresh = reset_store()
+        load_november(fresh, as_of=as_of)
+        prepare_drafts(fresh, as_of)
         st.sidebar.success("Demo data loaded")
     except PermissionError:
         st.sidebar.error("The database is open in another browser tab or program. Close it and try again.")
@@ -77,9 +80,11 @@ if not store.all("lease"):
     st.info("No data yet. Press **Load demo data** in the sidebar.")
     st.stop()
 
-if st.sidebar.button("Run Case Engine"):
+if st.sidebar.button("Run Case Engine and prepare drafts",
+                     help="Applies the rules (R1 to R8), then drafts today's follow-up messages from the approved templates"):
     changed = CaseEngine(store).run(as_of)
-    st.sidebar.write(changed)
+    drafted = prepare_drafts(store, as_of)
+    st.sidebar.write({**changed, "drafts_prepared": len(drafted.drafted)})
 
 waiting = len(pending_cases(store))
 if st.sidebar.button(f"Extract from new texts (GenAI): {waiting} thread(s)", disabled=waiting == 0,
@@ -203,6 +208,31 @@ with tab_case:
                 note = st.text_input("Resolution note", key=f"fn-{f.rid}")
                 if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):
                     act(resolve_flag, store, user, f.rid, note)
+
+        st.markdown("**Messages to the tenant** (drafts)")
+        st.caption("Filled from the approved templates. Nothing is sent from here: the owner sends an "
+                   "approved message from the company phone, then marks it sent.")
+        drafts = sorted([d for d in store.all("draft") if d.body.get("case_id") == cid], key=lambda d: d.rid, reverse=True)
+        if not drafts:
+            st.caption("No drafts for this case.")
+        for d in drafts:
+            b = d.body
+            kind = b.get("kind", "draft").replace("_", " ")
+            st.markdown(f"`{d.rid}` · **{kind}** · {d.status}  \n> {b.get('text', '')}")
+            if b.get("translation"):
+                st.caption(f"English: {b['translation']}")
+            if b.get("edited"):
+                st.caption(f"Edited by the owner. Template text was: {b.get('original_text')}")
+            if d.status == "Withdrawn":
+                st.caption(f"Withdrawn: {b.get('withdrawn_reason')}")
+            if d.status == "Draft":
+                text = st.text_area("Edit before approving (optional)", value=b.get("text", ""), key=f"dt-{d.rid}")
+                if st.button("Approve (owner)", key=f"da-{d.rid}"):
+                    act(approve_draft, store, user, d.rid, text if text != b.get("text") else None)
+            if d.status == "Approved":
+                if st.button("Mark sent (owner)", key=f"ds-{d.rid}",
+                             help="Press after sending this text from the company phone"):
+                    act(mark_sent, store, user, d.rid)
 
         st.markdown("**Owner decision**")
         dtype = st.selectbox("Decision", DECISION_TYPES, key="d-type")

@@ -128,3 +128,21 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Validation:** offline tests and six mutation checks (V-14, V-15); outage test against a real
   refused connection (V-16). The live evaluation (V-17) uses my labels, which I check by hand first.
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## 2026-12-04: B8 drafting, conflicts and draft withdrawal
+
+- **From my design (Assignment 2):** R8 (withdraw a draft when a payment changes its balance, a conflict
+  opens, or the case is escalated), C9 (drafts only from owner-approved templates, no legal wording),
+  FR-13 (flag a conflict without changing any value), NFR-07 (320 characters), NFR-11, NFR-12.
+- **Decision I asked for:** start B8 the same night B7 finished.
+- **AI contribution:** wrote `message_templates.py`, `drafting.py`, the conflict and withdrawal rules in
+  `case_engine.py`, the approval check, the screen section and `tests/test_drafting.py`. Proposed
+  filling templates by code instead of by the GenAI service (CH-28), the payment-claim matching window
+  (CH-29), and checking staleness again at approval (CH-31).
+- **Template wording:** drafted by the AI in English and Spanish (formal "usted"). To be checked by me
+  for natural Spanish and approved by the owner before it counts as "owner-approved" (C9).
+- **Defects found before delivery:** an older test built a draft with no balance, which the new rule
+  correctly treated as stale (test updated); a late reminder was drafted the day after a clarifying
+  question went out (V-22, CH-30). The mutation check found three rules with no test that would catch
+  them breaking; tests added (V-21).
+- **Reviewed by me:** _(date, what you checked or changed)_

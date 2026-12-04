@@ -177,7 +177,9 @@ def test_fr15_owner_payment_plan_sets_follow_up(nov):
 
 
 def test_owner_edit_of_draft_is_recorded(nov):
-    nov.write(Actor("E6"), "draft", "DR1", "Draft", {"case_id": "C-L001-2026-11", "text": "Hola"})
+    balance = nov.get("case", "C-L001-2026-11").body["balance"]     # a draft cites its balance (R8)
+    nov.write(Actor("E6"), "draft", "DR1", "Draft", {"case_id": "C-L001-2026-11", "text": "Hola",
+                                                    "cited_balance": balance})
     approve_draft(nov, OWNER, "DR1", edited_text="Hola, buenos días")
     d = nov.get("draft", "DR1")
     assert d.status == "Approved" and d.body["edited"] and d.body["original_text"] == "Hola"
@@ -217,7 +219,7 @@ def test_screen_keeps_the_selected_case_when_a_run_changes_the_list(tmp_path, mo
     next(n for n in at.number_input if n.key == "m-amt").set_value(2075.0)
     next(t for t in at.text_input if t.key == "m-date").set_value("2026-11-25")
     next(b for b in at.button if b.label == "Save candidate").click().run()
-    engine = lambda: next(b for b in at.sidebar.button if b.label == "Run Case Engine").click().run()
+    engine = lambda: next(b for b in at.sidebar.button if b.label.startswith("Run Case Engine")).click().run()
     at.sidebar.date_input[0].set_value(date(2026, 11, 24)).run()
     engine()
     assert (box().value, at.metric[0].value) == ("C-L078-2026-11", "Promised")
@@ -241,3 +243,24 @@ def test_screen_extraction_button_with_genai_down_warns_and_keeps_working(tmp_pa
     assert not at.exception
     assert any("GenAI service unavailable" in w.value for w in at.sidebar.warning)
     assert any("Daily follow-up list: 20 cases" in s.value for s in at.subheader)
+
+
+def test_screen_owner_approves_a_spanish_draft_and_reviewer_cannot(tmp_path, monkeypatch):
+    """FR-12, FR-16 on the screen: the Spanish draft shows its English beside it; the reviewer's
+    approval is refused and logged; the owner approves and marks it sent."""
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()
+    next(s for s in at.selectbox if s.label == "Case").set_value("C-L001-2026-11").run()   # Spanish, Late
+    assert any(m.value.startswith("English: Hi") for m in at.caption)
+    approve = lambda: next(b for b in at.button if b.label == "Approve (owner)").click().run()
+    at.sidebar.radio[0].set_value("reviewer").run()
+    approve()
+    assert any("Refused" in e.value for e in at.error)
+    at.sidebar.radio[0].set_value("owner").run()
+    approve()
+    next(b for b in at.button if b.label == "Mark sent (owner)").click().run()
+    assert not at.exception
+    assert any("· Sent" in m.value for m in at.markdown)

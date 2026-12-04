@@ -32,6 +32,9 @@ validation section cites these IDs. To reproduce the automated checks: `pytest -
 | V-17b | 2026-12-03 | Haiku and Sonnet on `extract-v1.1` (structured output), one run each | `scripts/evaluate_extraction.py --record`, then `--model claude-sonnet-5-5` | **Haiku**: English 9 of 10 (precision 100%, recall 90%), Spanish 9 of 10 (100%, 90%); both on; $0.016, 81 s. **Sonnet**: English precision 91% (10 right, 1 wrong), recall 100%, off; Spanish 9 of 10 (100%, 90%), on; $0.265, 80 s. Errors: "half now" read as today's date (Sonnet, EN03); "pay on the 25th" with no amount not read as the full rent (ES06 in both runs, EN06 in Haiku), the label question raised in V-17a. Same rules gave different results across Haiku runs (V-17a vs V-17b): without a temperature setting, single runs vary |
 | V-17c | 2026-12-03 | The two v1.1 runs re-scored against the key corrected by CH-27 | `scripts/rescore.py` on both recordings, no API call | Both fail recall in both languages: Haiku 9 of 11 (en) and 9 of 11 (es), precision 100%; Sonnet 10 of 11 with one wrong (en, "half now" read as today) and 9 of 11 (es). Every miss is a promise with a date and no amount, the case v1.1 told the model to call unclear. Shows the rule had to be in the prompt |
 | V-17d | 2026-12-03 | Prompt `extract-v2`: Haiku 3 runs, Sonnet 1 run | `scripts/evaluate_extraction.py --record`, 21:5x to 22:02 | **NFR-08 met in every run, both languages, both models: 11 of 11 firm promises, precision 100%, recall 100%.** Haiku $0.017 and about 68 s per run; Sonnet $0.283 and 87 s. Gate on for both languages and both models. Other types vary between runs (table below) |
+| V-20 | 2026-12-04 | B8 acceptance tests (FR-07, FR-12, FR-13, FR-14, FR-16; NFR-07, NFR-11, NFR-12) | `tests/test_drafting.py`, 44 tests, plus a screen test; all offline | Pass, 180 tests in all. Every template exists in both languages with the same fields and no legal or fee wording; the longest possible draft is under 320 characters; every draft on the November data is its template word for word. Payment claims from six labeled threads raise a conflict exactly where the records disagree (CH-29), with balances and rent terms unchanged |
+| V-21 | 2026-12-04 | The B8 tests detect broken rules | Mutation check, one at a time: R8 ignores balance changes, escalation, or open conflicts; conflicts ignore the claimed amount; arrangement claims ignored; conflicts do not escalate; approval skips the stale check; escalated cases drafted; no duplicate check; no English beside Spanish; a fee mention added to a template; clarifying queue item left open; drafts while a conflict is open; reminders before the late date | All caught. Three were missed on the first pass and got new tests: an open conflict after the owner grants grace; an escalated case with a vague promise; the before-late-date rule (guarded twice, so only breaking both shows) |
+| V-22 | 2026-12-04 | Defect found by test while writing B8 | `test_fr07_unclear_promise_gets_a_clarifying_question_and_no_date` | The day after the clarifying question was marked sent, a late reminder for the same balance was drafted. Fixed (CH-30) |
 
 
 ## Extraction results (B7)
@@ -65,6 +68,10 @@ Decision: Haiku 5.5 is the production model (`ANTHROPIC_MODEL`). It meets NFR-08
   podía pagar el 25...") beside an empty candidate panel, ready for extraction or manual entry.
 
 
+- 2026-12-04, demo data as of 2026-11-30: 20 late reminders drafted (15 English, 5 Spanish), one per
+  Late or Partial case, 114 to 128 characters. L001's reminder cites $1,300 although an unmatched payment
+  of $1,300 in the queue is probably hers: the owner should match the queue first.
+
 _Notes from running the prototype by hand go here, with the date and what was seen._
 
 ## Known limitations so far
@@ -80,3 +87,7 @@ _Notes from running the prototype by hand go here, with the date and what was se
 - The v2 results are on the same 40 threads that showed the errors v2 was written to fix; there is no held-out set. v1.1 (re-scored) is the untuned result.
 - The B7 numbers count as evidence once the thread labels are checked by hand (DATA_INVENTORY.md).
 - Reason notes and sensitive mentions vary between runs (50 to 100% recall in Spanish on Haiku); only firm promises are gated.
+- The message templates are reviewed by Jonathan (Spanish) but not yet approved by the owner (B9 walkthrough).
+- A draft can cite a balance an unmatched payment would change; the draft is withdrawn once the payment is matched and the Case Engine runs.
+- A draft's balance is checked against the case as of the last Case Engine run (CH-31).
+- Payment-claim matching uses a fixed window (CH-29); a tenant who pays from an unregistered account shows as a conflict plus an unmatched payment.

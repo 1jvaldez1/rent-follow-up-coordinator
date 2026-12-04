@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from .drafting import stale_reason
 from .store import Actor, Store, User
 
 CANDIDATE_TYPES = ("firm promise", "unclear promise", "reason note", "payment claim",
@@ -22,6 +23,10 @@ DECISION_TYPES = ("grace", "payment plan", "close", "charge late fee", "waive la
 
 
 class NotAllowed(PermissionError):
+    pass
+
+
+class StaleDraft(ValueError):
     pass
 
 
@@ -100,6 +105,10 @@ def approve_draft(store: Store, user: User, draft_id: str, edited_text: Optional
     rec = store.get("draft", draft_id)
     if rec is None or rec.status != "Draft":
         raise ValueError(f"{draft_id} is not a draft waiting for approval")
+    stale = stale_reason(store, rec)
+    if stale:                                       # R8: a stale draft cannot be approved
+        store.log_refusal(Actor("E8", user), "approve_draft", "draft", draft_id, "R8", f"stale draft: {stale}")
+        raise StaleDraft(f"{draft_id} can no longer be approved: {stale}. Run the Case Engine for a new draft.")
     body = dict(rec.body, approved_by=user.name)
     if edited_text is not None and edited_text != rec.body.get("text"):
         body.update(text=edited_text, original_text=rec.body.get("text"), edited=True)
@@ -113,6 +122,10 @@ def mark_sent(store: Store, user: User, draft_id: str) -> None:
     if rec is None or rec.status != "Approved":
         raise ValueError(f"{draft_id} has not been approved")
     store.write(Actor("E8", user), "draft", draft_id, "Sent", dict(rec.body, sent_by=user.name))
+    if rec.body.get("kind") == "clarifying_question":       # the question has been asked (R6)
+        for q in store.all("queue_item", status="Open"):
+            if q.body.get("kind") == "clarifying_question" and q.body.get("candidate_id") == rec.body.get("key"):
+                store.write(Actor("E8", user), "queue_item", q.rid, "Done", dict(q.body, answered_by_draft=draft_id))
 
 
 def end_lease(store: Store, user: User, lease_id: str) -> None:

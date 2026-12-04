@@ -11,7 +11,7 @@ It also makes the engine idempotent: running it twice on the same date changes n
 
 Rules implemented here: R1 case opening, R2 allocation, R3 reversal, R4 promise
 activation, R5 promise check, R6 unclear promise, and the R7 escalation conditions that
-need no conflict detection. R7 conflicts and R8 draft withdrawal come with build step B8.
+need no conflict detection. R7 conflicts (FR-13) and R8 draft withdrawal were added in build step B8.
 
 Owner rules from the stakeholder session of 2026-12-02 (docs/stakeholder-notes.md):
   - A case is late ON its late date, the due date plus the grace days (due the 1st, 3 days of
@@ -73,7 +73,7 @@ class CaseEngine:
     # ------------------------------------------------------------------
     def run(self, as_of: date) -> dict:
         """Apply the rules as of a date. Returns counts of what changed."""
-        changed = {"cases_written": 0, "flags_raised": 0, "queue_items": 0, "superseded": 0}
+        changed = {"cases_written": 0, "flags_raised": 0, "queue_items": 0, "superseded": 0, "drafts_withdrawn": 0}
         for lease in self.store.all("lease"):
             terms = confirmed_terms(self.store, lease.rid)
             if terms is None:
@@ -98,6 +98,7 @@ class CaseEngine:
                 if self._write_if_changed(cid, status, body):
                     changed["cases_written"] += 1
                 changed["flags_raised"] += self._escalate(cid, status, body, lease, as_of)
+                changed["drafts_withdrawn"] += self._withdraw_drafts(cid)
                 changed["queue_items"] += self._unclear_promise_actions(cid)
             changed["queue_items"] += self._excess_queue(lease.rid, excess, allocations)
         return changed
@@ -274,8 +275,12 @@ class CaseEngine:
     # ------------------------------------------------------------- R7
     def _escalate(self, cid: str, status: str, body: dict, lease, as_of: date) -> int:
         """R7: raise a flag, in plain words, for each condition the owner must decide on."""
-        if status in ("Closed", "Escalated"):
+        if status == "Closed":
             return 0
+        conflicts = self._conflicts(cid, body, lease, as_of)
+        if status == "Escalated":
+            # Already with the owner: a new conflict is still flagged (FR-13), the case is not rewritten.
+            return self._raise_flags(cid, [r for r in conflicts if self.store.get("flag", f"F-{cid}-{r[0]}") is None])
         reasons = []                                   # (flag code, source links, message)
         current = self.store.get("case", cid)
         broken = current.body.get("broken_promises", []) if current else []
@@ -298,12 +303,20 @@ class CaseEngine:
             if c.body.get("case_id") == cid and c.status in ACCEPTED and c.body.get("type") == "sensitive mention":
                 reasons.append((f"sensitive-{c.rid}", c.body.get("message_ids", [c.rid]),
                                 f"Tenant mentioned: {c.body.get('note') or 'a dispute, repair, hardship or legal matter'}."))
+        reasons += conflicts                           # R7: an open conflict escalates the case
         # Once the owner has decided on the case, a condition that was already flagged does
         # not escalate it again; only a new reason does (C4, retained human authority).
         if self._owner_decision(cid) is not None:
             reasons = [r for r in reasons if self.store.get("flag", f"F-{cid}-{r[0]}") is None]
         if not reasons:
             return 0
+        raised = self._raise_flags(cid, reasons)
+        self.store.write(E5, "case", cid, "Escalated",
+                         dict(current.body, escalation_reasons=[m for _, _, m in reasons],
+                              escalated_at=self.store.clock().isoformat(timespec="seconds")))
+        return raised
+
+    def _raise_flags(self, cid: str, reasons: list) -> int:
         raised = 0
         for code, links, msg in reasons:
             fid = f"F-{cid}-{code}"
@@ -311,10 +324,85 @@ class CaseEngine:
                 self.store.write(E5, "flag", fid, "Open",
                                  {"case_id": cid, "reason": code.split("-")[0], "message": msg, "source_links": links})
                 raised += 1
-        self.store.write(E5, "case", cid, "Escalated",
-                         dict(current.body, escalation_reasons=[m for _, _, m in reasons],
-                              escalated_at=self.store.clock().isoformat(timespec="seconds")))
         return raised
+
+    # ------------------------------------------------------------- R7 conflicts (FR-13)
+    CLAIM_WINDOW_BEFORE_DUE = 10     # days before the due date a payment still counts for the period
+    CLAIM_WINDOW_AFTER = 3           # days after the claim a bank export may lag
+
+    def _conflicts(self, cid: str, body: dict, lease, as_of: date) -> list:
+        """A confirmed claim the records do not bear out. Raises a flag and changes no value:
+        not the balance, not the rent roll. The owner records which applies."""
+        out = []
+        for c in self.store.all("candidate"):
+            cb = c.body
+            if cb.get("case_id") != cid or c.status not in ACCEPTED:
+                continue
+            links = list(cb.get("message_ids") or []) + [c.rid]
+            if cb.get("type") == "payment claim":
+                msg = self._payment_claim_conflict(cb, body, lease, as_of)
+                if msg:
+                    out.append((f"conflict-{c.rid}", links, msg))
+            elif cb.get("type") == "arrangement claim":
+                terms = confirmed_terms(self.store, lease.rid) or {}
+                said = cb.get("note") or cb.get("evidence") or "a different arrangement"
+                out.append((f"conflict-{c.rid}", links,
+                            f"Tenant says: {said}. Lease on file: ${terms.get('rent', 0):,.0f} due on day "
+                            f"{terms.get('due_day', '?')}, {terms.get('grace_days', '?')} days' grace. "
+                            "Nothing was changed. Owner records which applies."))
+        return out
+
+    def _payment_claim_conflict(self, claim: dict, body: dict, lease, as_of: date) -> Optional[str]:
+        made_on = _d(claim.get("made_on") or as_of.isoformat())
+        start = _d(body["due_date"]) - timedelta(days=self.CLAIM_WINDOW_BEFORE_DUE)
+        end = min(made_on + timedelta(days=self.CLAIM_WINDOW_AFTER), as_of)
+        pays = [p.body for p in self.store.all("payment", status="Matched")
+                if p.body.get("lease_id") == lease.rid and start <= _d(p.body["date"]) <= end]
+        total = sum(p["amount"] for p in pays)
+        claimed = claim.get("amount")
+        if claimed:
+            if any(abs(p["amount"] - claimed) <= 1 for p in pays) or (pays and abs(total - claimed) <= 1):
+                return None
+            said = f"Tenant says they paid ${claimed:,.0f} (message of {made_on})"
+        else:
+            if pays:
+                return None                  # the claim names no amount and a payment is on record
+            said = f"Tenant says they paid (message of {made_on})"
+        msg = f"{said}; the records show ${total:,.0f} from this tenant between {start} and {end}."
+        held = [p.body for p in self.store.all("payment", status="Unmatched")
+                if start <= _d(p.body["date"]) <= end and (not claimed or abs(p.body["amount"] - claimed) <= 1)]
+        if held:
+            msg += f" {len(held)} unmatched payment(s) in the queue could be theirs."
+        imports = [e["at"][:10] for e in self.store.audit("payment") if e["outcome"] == "Accepted" and e["actor"] == "E2"]
+        if imports and max(imports) < made_on.isoformat():
+            msg += f" The latest payment import is from {max(imports)}, before the claim."
+        return msg + " Nothing was changed. Owner records which applies."
+
+    # ------------------------------------------------------------- R8
+    def _withdraw_drafts(self, cid: str) -> int:
+        """R8: withdraw a Draft or Approved message when a payment changes the balance it cites,
+        a conflict flag opens on its case, or the case is escalated. A Sent message is history."""
+        case = self.store.get("case", cid)
+        if case is None:
+            return 0
+        conflict = any(f.body.get("case_id") == cid and f.body.get("reason") == "conflict"
+                       for f in self.store.all("flag", status="Open"))
+        n = 0
+        for d in self.store.all("draft"):
+            if d.body.get("case_id") != cid or d.status not in ("Draft", "Approved"):
+                continue
+            if case.status == "Escalated":
+                why = "case escalated"
+            elif conflict:
+                why = "conflict open on the case"
+            elif case.body.get("balance") != d.body.get("cited_balance"):
+                why = f"balance changed from {d.body.get('cited_balance')} to {case.body.get('balance')}"
+            else:
+                continue
+            self.store.write(E5, "draft", d.rid, "Withdrawn", dict(d.body, withdrawn_reason=why,
+                             withdrawn_at=self.store.clock().isoformat(timespec="seconds")))
+            n += 1
+        return n
 
     # ------------------------------------------------------------- late fees (owner schedule)
     def _late_fees(self, p: dict, allocs: list[dict], as_of: date) -> dict:
