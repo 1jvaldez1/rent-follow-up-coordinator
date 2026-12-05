@@ -104,3 +104,51 @@ def test_screen_demo_button(tmp_path, monkeypatch):
     from rent_coordinator.store import Store
     s = Store(str(tmp_path / "demo.db"))
     assert owner_day(s, AS_OF).broken_promises
+
+
+# ----------------------------------------------------- a database from before the late_after -> late_on rename
+
+def _make_old_format_db(path):
+    """A demo database as built before CH-17 renamed the case field late_after to late_on."""
+    from rent_coordinator.store import Actor, Store
+    s = Store(str(path))
+    load_november(s)
+    for c in s.all("case"):
+        body = dict(c.body)
+        body["late_after"] = body.pop("late_on")
+        s.write(Actor("E5"), "case", c.rid, c.status, body)
+    s.close()
+
+
+def test_old_format_is_detected(tmp_path):
+    from rent_coordinator.demo import outdated_data
+    from rent_coordinator.store import Store
+    fresh = Store(str(tmp_path / "new.db"))
+    load_november(fresh)
+    assert outdated_data(fresh) is None
+    _make_old_format_db(tmp_path / "old.db")
+    assert "older version" in outdated_data(Store(str(tmp_path / "old.db")))
+
+
+def test_workbench_with_an_old_database_asks_for_a_reload_instead_of_crashing(tmp_path, monkeypatch):
+    """Found by hand: KeyError: 'late_on' on a demo database built before the rename."""
+    testing = pytest.importorskip("streamlit.testing.v1")
+    _make_old_format_db(tmp_path / "demo.db")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    assert not at.exception
+    assert any("Load demo data" in w.value for w in at.warning)
+    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()   # the way out works
+    assert not at.exception and not at.warning
+    assert any("Daily follow-up list" in h.value for h in at.subheader)
+
+
+def test_owner_page_with_an_old_database_asks_for_a_reload_instead_of_crashing(tmp_path, monkeypatch):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    _make_old_format_db(tmp_path / "demo.db")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "owner_app.py"), default_timeout=60)
+    at.run()
+    assert not at.exception
+    assert any("staff workbench" in w.value for w in at.warning)

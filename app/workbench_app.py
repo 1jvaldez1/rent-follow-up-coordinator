@@ -15,7 +15,7 @@ from pathlib import Path
 import streamlit as st
 
 from rent_coordinator.case_engine import CaseEngine
-from rent_coordinator.demo import enter_labeled_candidates, load_november
+from rent_coordinator.demo import enter_labeled_candidates, load_november, outdated_data
 from rent_coordinator.drafting import prepare_drafts
 from rent_coordinator.extraction import extract_pending, pending_cases
 from rent_coordinator.message_intake import attach_by_hand, thread
@@ -78,6 +78,9 @@ if not (date(2026, 11, 1) <= as_of <= date(2027, 3, 31)):
                        "The Case Engine will find nothing to change on that date.")
 if not store.all("lease"):
     st.info("No data yet. Press **Load demo data** in the sidebar.")
+    st.stop()
+if (old := outdated_data(store)):
+    st.warning(f"{old} Press **Load demo data** in the sidebar to rebuild it.")
     st.stop()
 
 if st.sidebar.button("Run Case Engine and prepare drafts",

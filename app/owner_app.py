@@ -16,6 +16,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from rent_coordinator.demo import outdated_data
 from rent_coordinator.owner_view import owner_day
 from rent_coordinator.store import Store, User
 from rent_coordinator.workbench import approve_draft, mark_sent, resolve_flag
@@ -65,6 +66,9 @@ if not DB.exists():
 store = get_store()
 if not store.all("lease"):
     st.info("No data yet. Load the demo data in the staff workbench first.")
+    st.stop()
+if (old := outdated_data(store)):
+    st.warning(f"{old} Load the demo data again in the staff workbench.")
     st.stop()
 
 day = owner_day(store, as_of)

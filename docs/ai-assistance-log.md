@@ -166,3 +166,9 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Wording choice to check:** the AI kept lease IDs, not tenant names, in the sentences because the
   store keeps tenants by ID (C11).
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## Old-database crash (V-27), 2026-12-05
+- **Found by:** me, running the workbench on a database from before the `late_after` rename.
+- **AI contribution:** the failing tests (an old-format database built on purpose), `demo.outdated_data`
+  and the warning on both screens. Nothing is migrated in place; the demo data is reloaded.
+- **Reviewed by me:** _(date, what you checked or changed)_

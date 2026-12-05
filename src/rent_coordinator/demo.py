@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 from datetime import date
 from pathlib import Path
+from typing import Optional
 
 from .case_engine import CaseEngine
 from .message_intake import add_call_notes, import_messages
@@ -59,3 +60,19 @@ def enter_labeled_candidates(store: Store, user: User, data_dir: Path = DATA) ->
                             row["note"], source="demo answer key")
             n += 1
     return n
+
+
+# Fields a case must have in the current format. A database built by an older version of the
+# prototype (before CH-17 renamed late_after to late_on) lacks them and crashed the screens.
+CASE_FIELDS = ("late_on",)
+
+
+def outdated_data(store: Store) -> Optional[str]:
+    """None if the database matches this version; otherwise a sentence saying it must be rebuilt.
+    Read only: an old database is never changed in place, the person reloads the demo data."""
+    for c in store.all("case"):
+        missing = [k for k in CASE_FIELDS if k not in c.body]
+        if missing:
+            return (f"This database was built by an older version of the prototype (case {c.rid} has no "
+                    f"{', '.join(missing)}).")
+    return None

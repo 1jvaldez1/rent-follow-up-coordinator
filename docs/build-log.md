@@ -109,3 +109,7 @@ Status: Done, In progress, Not started, Cut.
   "demo answer key" (V-26). After either and a Case Engine run: 6 to decide, 11 broken promises.
 - Sign-in for the owner page: not built; stated as a known limitation.
 - 23 new tests; 218 pass, 3 skipped. Mutation check: 13 rule breaks, all caught after one stronger assertion; one line no test could reach was removed.
+
+### 2026-12-05 (afternoon, continued)
+- Fixed the crash on an old demo database (`KeyError: 'late_on'`): both screens check the database
+  format first and ask for a reload (V-27). 3 new tests; 221 pass, 3 skipped.
