@@ -67,7 +67,14 @@ def _ordinal(n) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def plain_sentence(who: str, reason: str, facts: Optional[dict], message: str) -> str:
+def plain_sentence(who: str, reason: str, facts: Optional[dict], message: str, paid_up: bool = False) -> str:
+    """The sentence for one flag, plus "Since paid in full." when the case has closed since: a flag
+    stays open until the owner resolves it (C4), so its sentence must stay true after a payment."""
+    out = _sentence(who, reason, facts, message)
+    return f"{out} Since paid in full." if paid_up and out != message else out
+
+
+def _sentence(who: str, reason: str, facts: Optional[dict], message: str) -> str:
     """One sentence the owner reads at a glance, built from the figures the Case Engine kept with
     the flag. The engine's own message (the audit wording) stays available as the details.
     A flag raised before the figures were kept falls back to that message."""
@@ -77,7 +84,7 @@ def plain_sentence(who: str, reason: str, facts: Optional[dict], message: str) -
             if f.get("amount") is not None and f.get("date"):
                 if f.get("what") == "plan":
                     return f"{who} missed the payment plan: {_money(f['amount'])} by {_day(f['date'])}."
-                return f"{who} promised {_money(f['amount'])} by {_day(f['date'])}. It has not come in."
+                return f"{who} promised {_money(f['amount'])} by {_day(f['date'])} and did not pay by then."
             if f.get("what"):
                 return f"{who} did not keep an earlier {'payment plan' if f['what'] == 'plan' else 'promise'}."
         elif reason == "conflict" and f.get("claim") == "payment":
@@ -112,8 +119,9 @@ def _case_lines(store: Store, flags: list) -> list[CaseLine]:
             lines[cid] = CaseLine(cid, case.body["lease_id"], case.body["balance"])
         who = lines[cid].lease_id                       # tenants are kept by ID only (C11)
         message = f.body.get("message", "")
+        paid_up = store.get("case", cid).status == "Closed"
         lines[cid].items.append({"flag_id": f.rid, "reason": f.body["reason"], "message": message,
-                                 "plain": plain_sentence(who, f.body["reason"], f.body.get("facts"), message)})
+                                 "plain": plain_sentence(who, f.body["reason"], f.body.get("facts"), message, paid_up)})
     out = list(lines.values())
     out.sort(key=lambda l: (min(FLAG_ORDER.get(i["reason"], 9) for i in l.items), l.case_id))
     return out

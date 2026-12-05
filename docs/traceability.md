@@ -25,7 +25,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-14 | Flag cases for the owner | E5, E8 | R7 | B8 | `test_r7_*`, `test_broken_payment_plan_*`, `test_fr14_conflict_escalates_*`, V-13, V-20 | Met |
 | FR-15 | Owner decides and closes | E5, E8, E9 | C4 | B5 | `test_fr15_*`, V-08 | Met |
 | FR-16 | English and Spanish | E6, E8 | C9 | B7, B8 | Extraction scored per language (V-14, V-17d); `test_fr16_*`, `test_spanish_promise_reminder_*`, screen test, V-20 | Met: extraction in both languages; Spanish drafts with the English beside them |
-| FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), V-04, V-07 | Met |
+| FR-17 | Repeat imports add nothing | E2, E3 | R10 | B3, B4 | `test_fr17_*` (payments and messages), `test_upload_twice_adds_nothing`, V-04, V-07, V-30 | Met |
 
 ## Non-functional requirements
 

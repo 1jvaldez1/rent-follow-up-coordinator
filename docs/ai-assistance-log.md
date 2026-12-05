@@ -179,3 +179,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   and its demo instructions said "confirm candidates (or press the Demo button)" without saying the two
   paths don't mix. Reproduced as a failing test; the shortcut now refuses and says what to do.
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## B9: payments upload (CH-36), and the paid-up wording (V-29), 2026-12-05
+- **Plan:** mine (decided Dec 4): a payment arrives live during the walkthrough.
+- **AI contribution:** `import_zelle_text` with the column check, `workbench.upload_payments`, the
+  uploader on the screen, the demo file and tests (failing first). The AI's dry run found its own
+  sentence from earlier today was wrong once the tenant paid (V-29).
+- **Reviewed by me:** _(date, what you checked or changed)_

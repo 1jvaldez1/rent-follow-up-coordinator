@@ -116,3 +116,11 @@ Status: Done, In progress, Not started, Cut.
 - Jonathan's demo run showed 4 to decide and 0 broken promises: Extract followed by the demo shortcut
   left the model's 62 proposals unconfirmed. The shortcut now refuses while proposals wait for review
   (V-28). The two demo paths are either/or. 222 pass, 3 skipped.
+
+### 2026-12-05 (late afternoon): B9 demo tools
+- Upload a payments CSV on the workbench (CH-36): import, then the Case Engine and drafting run.
+  Demo file `data/synthetic/demo_payments_2026-11-30.csv`: L066 pays $1,750, L062 pays the other $675,
+  and one row repeats (V-30).
+- The dry run found that the owner page told John "It has not come in" after L066 had paid; wording fixed
+  (V-29).
+- 228 pass, 3 skipped. Hand check of the upload on the screen pending.

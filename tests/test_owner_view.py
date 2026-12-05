@@ -168,7 +168,7 @@ def _plain(day, lease_id, reason):
 
 @pytest.mark.parametrize("thread_id, ctype, lease_id, reason, expected", [
     ("EN01", "firm promise", "L066", "broken",
-     "L066 promised $1,750 by Nov 20. It has not come in."),
+     "L066 promised $1,750 by Nov 20 and did not pay by then."),
     ("EN04", "payment claim", "L002", "conflict",
      "L002 says they paid on Nov 16. Records show $0. 2 payments with no tenant could be theirs."),
     ("EN02", "payment claim", "L062", "conflict",
@@ -246,7 +246,7 @@ def test_screen_shows_the_plain_sentence_and_keeps_the_details(tmp_path, monkeyp
     at = testing.AppTest.from_file(str(ROOT / "app" / "owner_app.py"), default_timeout=60)
     at.run()
     assert not at.exception
-    assert any(m.value == r"L066 promised \$1,750 by Nov 20. It has not come in." for m in at.markdown)
+    assert any(m.value == r"L066 promised \$1,750 by Nov 20 and did not pay by then." for m in at.markdown)
     assert any(e.label == "Details" for e in at.expander)
     assert any(c.value.endswith("not kept. Owner decides the next step.") for c in at.caption)   # engine words kept
 
@@ -265,3 +265,19 @@ def test_screen_escapes_dollar_signs_so_amounts_are_not_read_as_math(tmp_path, m
     at.run()
     assert any(m.value == r"L062 says they paid \$600 on Nov 9. Records show \$525." for m in at.markdown)
     assert not [c.value for c in at.caption if "$" in c.value.replace(r"\$", "")]
+
+
+def test_broken_promise_sentence_stays_true_after_the_tenant_pays(nov, tmp_path):
+    """Found in the B9 dry run: after L066's $1,750 arrived and her case closed, the open flag (still
+    the owner's to resolve, C4) said "It has not come in"."""
+    from rent_coordinator.payment_intake import import_zelle
+    confirm_from_key(nov, "EN01", "firm promise")
+    CaseEngine(nov).run(AS_OF)
+    f = tmp_path / "late_payment.csv"
+    f.write_text("txn_id,date,sender_name,amount,type,ref_txn_id,memo\n"
+                 "ZL79001,2026-11-30,Ashley Harris,1750.00,ZELLE_IN,,rent nov\n", encoding="utf-8")
+    import_zelle(nov, f)
+    CaseEngine(nov).run(AS_OF)
+    assert nov.get("case", "C-L066-2026-11").status == "Closed"
+    assert _plain(owner_day(nov, AS_OF), "L066", "broken") == [
+        "L066 promised $1,750 by Nov 20 and did not pay by then. Since paid in full."]

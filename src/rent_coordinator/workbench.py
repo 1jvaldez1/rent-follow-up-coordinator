@@ -11,6 +11,7 @@ function: the owner sends an approved message from the company phone himself (C5
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Optional
 
 from .drafting import stale_reason
@@ -141,3 +142,18 @@ def case_history(store: Store, case_id: str) -> list[dict]:
     for rtype in ("candidate", "flag", "decision", "draft"):
         related |= {r.rid for r in store.all(rtype) if r.body.get("case_id") == case_id}
     return [e for e in store.audit() if e["rid"] in related]
+
+
+# ------------------------------------------------------------- B9 demo tool: payments arriving live
+
+def upload_payments(store: Store, filename: str, data: bytes, as_of: date):
+    """Import an uploaded Zelle export, then run the Case Engine and prepare drafts, as the screen's
+    button does after any import: a draft must never cite a balance a new payment changed (R8, CH-31).
+    Repeats are skipped as for any import (R10). Returns the import report."""
+    from .case_engine import CaseEngine
+    from .drafting import prepare_drafts
+    from .payment_intake import import_zelle_text
+    report = import_zelle_text(store, filename, data.decode("utf-8-sig"))
+    CaseEngine(store).run(as_of)
+    prepare_drafts(store, as_of)
+    return report

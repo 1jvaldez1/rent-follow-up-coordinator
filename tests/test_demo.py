@@ -167,3 +167,63 @@ def test_owner_page_with_an_old_database_asks_for_a_reload_instead_of_crashing(t
     at.run()
     assert not at.exception
     assert any("staff workbench" in w.value for w in at.warning)
+
+
+# ----------------------------------------------------- B9 demo tool: upload a payments CSV
+
+DEMO_PAYMENTS = ROOT / "data" / "synthetic" / "demo_payments_2026-11-30.csv"
+
+
+@pytest.fixture
+def walkthrough(nov):
+    """Nov 30 after the shortcut and a Case Engine run: the state the owner walkthrough starts from."""
+    enter_labeled_candidates(nov, OWNER)
+    CaseEngine(nov).run(AS_OF)
+    prepare_drafts(nov, AS_OF)
+    return nov
+
+
+def test_uploaded_payments_update_the_cases_and_skip_repeats(walkthrough):
+    from rent_coordinator.workbench import upload_payments
+    s = walkthrough
+    rep = upload_payments(s, DEMO_PAYMENTS.name, DEMO_PAYMENTS.read_bytes(), AS_OF)
+    assert (rep.matched, rep.unmatched, rep.skipped_repeats) == (2, 0, 1)
+    assert s.get("case", "C-L066-2026-11").status == "Closed"           # $1,750 in full
+    assert s.get("case", "C-L062-2026-11").status == "Closed"           # the other $675
+    assert s.get("payment", "ZL79001").body["source_file"] == DEMO_PAYMENTS.name
+    stale = [d for d in s.all("draft") if d.body["case_id"] in ("C-L066-2026-11", "C-L062-2026-11")]
+    assert not [d for d in stale if d.status in ("Draft", "Approved")]   # R8 ran with the upload
+
+
+def test_upload_twice_adds_nothing(walkthrough):
+    from rent_coordinator.workbench import upload_payments
+    upload_payments(walkthrough, DEMO_PAYMENTS.name, DEMO_PAYMENTS.read_bytes(), AS_OF)
+    again = upload_payments(walkthrough, DEMO_PAYMENTS.name, DEMO_PAYMENTS.read_bytes(), AS_OF)
+    assert (again.matched, again.skipped_repeats) == (0, 3)
+
+
+def test_upload_with_wrong_columns_is_refused_and_writes_nothing(walkthrough):
+    from rent_coordinator.workbench import upload_payments
+    before = len(walkthrough.audit())
+    with pytest.raises(ValueError, match="sender_name"):
+        upload_payments(walkthrough, "bank.csv", b"date,name,amount\n2026-11-30,Ashley Harris,1750\n", AS_OF)
+    assert len(walkthrough.audit()) == before
+
+
+def test_upload_saved_by_excel_with_a_byte_order_mark(walkthrough):
+    from rent_coordinator.workbench import upload_payments
+    rep = upload_payments(walkthrough, "excel.csv", b"\xef\xbb\xbf" + DEMO_PAYMENTS.read_bytes(), AS_OF)
+    assert rep.matched == 2
+
+
+def test_screen_has_the_payments_upload(tmp_path, monkeypatch):
+    """Streamlit's test runner cannot attach a file, so the upload itself is tested through
+    workbench.upload_payments (above) and checked by hand on the screen."""
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()
+    button = next(b for b in at.sidebar.button if b.label == "Import payments")
+    assert button.disabled                                           # nothing chosen yet
+    assert not at.exception

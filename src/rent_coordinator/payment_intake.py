@@ -8,6 +8,7 @@ lease, or more than one, is stored as Unmatched and goes to the manual queue.
 from __future__ import annotations
 
 import csv
+import io
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -43,13 +44,24 @@ def _queue(store: Store, actor: Actor, qid: str, kind: str, body: dict) -> None:
         store.write(actor, "queue_item", qid, "Open", {"kind": kind, **body})
 
 
+ZELLE_COLUMNS = ("txn_id", "date", "sender_name", "amount", "type", "ref_txn_id")
+
+
 def import_zelle(store: Store, path: Path) -> ImportReport:
     """Import one Zelle export file (flows 4 and 5)."""
+    return import_zelle_text(store, path.name, path.read_text(encoding="utf-8-sig"))
+
+
+def import_zelle_text(store: Store, source: str, text: str) -> ImportReport:
+    """Import the text of a Zelle export (a file on disk or one uploaded on the screen).
+    A file without the export's columns is refused whole, before anything is written."""
+    rows = list(csv.DictReader(io.StringIO(text)))
+    missing = [c for c in ZELLE_COLUMNS if not rows or c not in rows[0]]
+    if missing:
+        raise ValueError(f"{source} is not a Zelle export: missing column(s) {', '.join(missing)}"
+                         if rows else f"{source} has no payment rows")
     report = ImportReport()
     index = _payer_index(store)
-    source = path.name
-    with path.open(encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
 
     for row in rows:
         txn = row["txn_id"]

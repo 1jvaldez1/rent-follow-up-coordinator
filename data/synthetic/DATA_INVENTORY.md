@@ -11,6 +11,7 @@ Names are random combinations of common first and last names.
 | `payers.csv` | Generated | Sender names registered per lease, used by payment intake (E2) |
 | `payments_zelle_2026-11.csv` | Generated | November Zelle export, input to E2 |
 | `payments_zelle_2026-11_reexport.csv` | Copy of the last 6 November rows | Repeat-import test (R10, FR-17) |
+| `demo_payments_2026-11-30.csv` | Hand-written for the B9 walkthrough | Payments that arrive during the demo (upload on the workbench): L066's $1,750 and L062's remaining $675, plus one row already imported (ZL70015) to show a repeat skipped |
 | `cash_entries_2026-11.csv` | Generated | Cash payments the owner enters by hand |
 | `answer_key_payments.csv` | Generated | Expected status and lease for every payment row |
 | `answer_key_cases.csv` | Generated | Expected November case per lease as of 2026-11-30, with no promises confirmed |

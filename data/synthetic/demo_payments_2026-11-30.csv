@@ -1,0 +1,4 @@
+txn_id,date,sender_name,amount,type,ref_txn_id,memo
+ZL79001,2026-11-30,Ashley Harris,1750.00,ZELLE_IN,,rent nov
+ZL79002,2026-11-30,Latoya Wilson,675.00,ZELLE_IN,,rest of rent
+ZL70015,2026-11-01,Danielle Johnson,1700.00,ZELLE_IN,,rent

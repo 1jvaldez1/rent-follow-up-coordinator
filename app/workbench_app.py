@@ -23,7 +23,8 @@ from rent_coordinator.payment_intake import match_by_hand
 from rent_coordinator.queues import daily_list, import_status, manual_queues
 from rent_coordinator.store import Store, User
 from rent_coordinator.workbench import (CANDIDATE_TYPES, DECISION_TYPES, NotAllowed, approve_draft, case_history,
-                                        enter_candidate, mark_sent, record_decision, resolve_flag, review_candidate)
+                                        enter_candidate, mark_sent, record_decision, resolve_flag, review_candidate,
+                                        upload_payments)
 
 DB = Path(os.environ.get("RFC_DB", "rent_coordinator_demo.db"))
 
@@ -118,6 +119,18 @@ if st.sidebar.button("Demo: enter the labeled candidates",
     except ReviewPending as e:
         st.sidebar.warning(f"{e.waiting} candidate(s) from Extract are waiting for review. Use one path: confirm "
                            "them in each case, or press Load demo data and use this button without Extract.")
+
+st.sidebar.markdown("**Payments arriving**")
+uploaded = st.sidebar.file_uploader("Zelle export (CSV)", type="csv", key="pay-upload",
+                                    help="Same columns as the bank's Zelle export. Rows already imported are skipped. "
+                                         "Demo file: data/synthetic/demo_payments_2026-11-30.csv")
+if st.sidebar.button("Import payments", disabled=uploaded is None):
+    try:
+        rep = upload_payments(store, uploaded.name, uploaded.getvalue(), as_of)
+        st.sidebar.success(f"{rep.matched} matched, {rep.unmatched} to the unmatched queue, "
+                           f"{rep.skipped_repeats} already imported. Case Engine run and drafts prepared.")
+    except ValueError as e:
+        st.sidebar.error(f"Refused: {e}. Nothing was imported.")
 
 status = import_status(store, as_of)
 st.sidebar.caption(f"Latest payment import: {status['latest_import'] or 'none'}"
