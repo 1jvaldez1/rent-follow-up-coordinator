@@ -20,3 +20,5 @@ answers. Wording below is Jonathan's summary of what the owner said.
 - The lease template in the synthetic data has a single flat late fee, which does not match the
   owner's $50 + $5/day schedule. To confirm with the owner which lease version is current.
 - Whether a partial payment should pause the daily fee (currently it does not).
+- Should a tenant's mention of a dispute, repair, hardship or legal matter reach the owner even when
+  the rent is paid? Today it raises a flag only on an unpaid case (found 2026-12-05).

@@ -37,7 +37,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
 | NFR-05 | Retained human authority | E8 | C4, C5 | B5, B9 | `test_nfr05_*`, screen smoke test, V-08, V-09; owner walkthrough with B9 | Partial (walkthrough pending) |
 | NFR-06 | Response time | E3, E7 | | B9 | | Not started |
-| NFR-07 | Readability | E7, E8 | C9 | B8, B9 | `test_nfr07_longest_possible_draft_fits` (320 characters), V-20; owner view lists today's owner actions on one screen (CH-33, V-24); 2-minute walkthrough with B9 | Partial: drafts and owner view met; walkthrough pending |
+| NFR-07 | Readability | E7, E8 | C9 | B8, B9 | `test_nfr07_longest_possible_draft_fits` (320 characters), V-20; owner view lists today's owner actions on one screen, each flag in one plain sentence (CH-33, CH-34, V-24, V-25); 2-minute walkthrough with B9 | Partial: drafts and owner view met; walkthrough pending |
 | NFR-08 | AI extraction quality | E6 | C8 | B7 | Scorer `evaluation.score`, `test_nfr08_needs_both_thresholds`; V-17a to V-17d | Met: precision and recall 100% in both languages, Haiku 3 runs and Sonnet 1 run on `extract-v2` (V-17d); 11 firm promises per language (CH-12) |
 | NFR-09 | AI operating context | E1, E6 | C7 | B6, B7 | `test_only_e6_reaches_the_genai_service`, `test_candidates_are_candidate_status_*` (model and prompt version on every candidate), V-14 | Met for E6 (E1 with B6) |
 | NFR-10 | Change control | E1, E6 | C8 | B6, B7 | `test_changed_prompt_or_model_needs_a_new_evaluation`, gate per model and prompt version (CH-24), V-14 | Met for E6 |

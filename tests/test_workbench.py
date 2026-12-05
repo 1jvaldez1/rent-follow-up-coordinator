@@ -264,3 +264,25 @@ def test_screen_owner_approves_a_spanish_draft_and_reviewer_cannot(tmp_path, mon
     next(b for b in at.button if b.label == "Mark sent (owner)").click().run()
     assert not at.exception
     assert any("· Sent" in m.value for m in at.markdown)
+
+
+def test_screen_escapes_dollar_signs_in_flags_candidates_and_drafts(tmp_path, monkeypatch):
+    """Streamlit reads text between two $ signs as math. On L062 the conflict flag ('$600 ... $525')
+    rendered garbled. Every amount on the case view must show as written."""
+    from .test_drafting import confirm_from_key
+    from rent_coordinator.drafting import prepare_drafts
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    s = Store(str(tmp_path / "demo.db"))
+    load_november(s)
+    prepare_drafts(s, AS_OF)
+    confirm_from_key(s, "EN02", "payment claim")
+    CaseEngine(s).run(AS_OF)
+    s.close()
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(sb for sb in at.selectbox if sb.label == "Case").set_value("C-L062-2026-11").run()
+    assert not at.exception
+    shown = [m.value for m in at.markdown] + [c.value for c in at.caption]
+    assert any(r"\$600" in v and r"\$525" in v for v in shown)                # the conflict flag
+    assert not [v for v in shown if "$" in v.replace(r"\$", "")]

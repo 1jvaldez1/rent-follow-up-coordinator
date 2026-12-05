@@ -55,7 +55,8 @@ def review_candidate(store: Store, user: User, candidate_id: str, action: str,
 
 
 def enter_candidate(store: Store, user: User, case_id: str, ctype: str, message_ids: list[str],
-                    amount: Optional[float] = None, when: Optional[str] = None, note: str = "") -> str:
+                    amount: Optional[float] = None, when: Optional[str] = None, note: str = "",
+                    source: str = "manual") -> str:
     """Enter a candidate by hand, for example while the GenAI service is down (NFR-16).
 
     A person entering it is also confirming it, so it is stored as Confirmed with that person attached.
@@ -67,7 +68,7 @@ def enter_candidate(store: Store, user: User, case_id: str, ctype: str, message_
     cid = f"K-{case_id}-M{n}"
     store.write(Actor("E8", user), "candidate", cid, "Confirmed", {
         "case_id": case_id, "type": ctype, "amount": amount, "date": when, "message_ids": message_ids,
-        "made_on": _message_date(store, message_ids), "note": note, "entered_by": user.name, "source": "manual"})
+        "made_on": _message_date(store, message_ids), "note": note, "entered_by": user.name, "source": source})
     return cid
 
 

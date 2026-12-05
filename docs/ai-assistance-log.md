@@ -154,3 +154,15 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   `tests/test_owner_view.py`. My change to the mockup: only the owner texts tenants, so he approves,
   sends from the company phone and marks it sent; staff never sends.
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## Owner view details and demo order (CH-34, CH-35), 2026-12-05
+- **Decisions:** mine. Both demo paths (scripted with the recorded replies, and a shortcut button);
+  no sign-in on the owner page, stated as a limitation.
+- **AI contribution:** the plain sentences (`owner_view.plain_sentence`, figures kept on each flag by the
+  Case Engine), the `$` escaping on both screens, `demo.enter_labeled_candidates` and its button, and the
+  tests (failing first). The AI found that the recorded Haiku replies run the real extraction with no key,
+  that both screens garbled text with two `$` amounts (V-25), and that no sensitive mention in the
+  answer key reaches the owner because those tenants have paid.
+- **Wording choice to check:** the AI kept lease IDs, not tenant names, in the sentences because the
+  store keeps tenants by ID (C11).
+- **Reviewed by me:** _(date, what you checked or changed)_

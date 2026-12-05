@@ -53,6 +53,56 @@ class OwnerDay:
         return len(self.decide) + len(self.broken_promises) + len(self.to_approve) + len(self.to_send)
 
 
+def _money(x) -> str:
+    return f"${x:,.2f}".replace(".00", "")
+
+
+def _day(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d:%b} {d.day}"
+
+
+def _ordinal(n) -> str:
+    n = int(n)
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def plain_sentence(who: str, reason: str, facts: Optional[dict], message: str) -> str:
+    """One sentence the owner reads at a glance, built from the figures the Case Engine kept with
+    the flag. The engine's own message (the audit wording) stays available as the details.
+    A flag raised before the figures were kept falls back to that message."""
+    f = facts or {}
+    try:
+        if reason == "broken":
+            if f.get("amount") is not None and f.get("date"):
+                if f.get("what") == "plan":
+                    return f"{who} missed the payment plan: {_money(f['amount'])} by {_day(f['date'])}."
+                return f"{who} promised {_money(f['amount'])} by {_day(f['date'])}. It has not come in."
+            if f.get("what"):
+                return f"{who} did not keep an earlier {'payment plan' if f['what'] == 'plan' else 'promise'}."
+        elif reason == "conflict" and f.get("claim") == "payment":
+            amount = f" {_money(f['claimed'])}" if f.get("claimed") else ""
+            out = f"{who} says they paid{amount} on {_day(f['made_on'])}. Records show {_money(f['records'])}."
+            if f.get("unmatched"):
+                n = f["unmatched"]
+                out += f" {n} payment{'s' if n > 1 else ''} with no tenant could be theirs."
+            return out
+        elif reason == "conflict" and f.get("claim") == "arrangement":
+            said = f["said"].strip().rstrip(".")
+            said = said[5:] if said.lower().startswith("says ") else f": {said}"
+            return (f"{who} says{' ' if not said.startswith(':') else ''}{said}. "
+                    f"The lease says {_money(f['rent'])} due on the {_ordinal(f['due_day'])}.")
+        elif reason == "sensitive":
+            return f"{who} mentioned {f.get('note') or 'a dispute, repair, hardship or legal matter'}."
+        elif reason == "days_overdue" and "days" in f:
+            return f"{who} is {f['days']} days past the late date."
+        elif reason == "ended_with_balance" and "balance" in f:
+            return f"{who}'s lease has ended with {_money(f['balance'])} still owed."
+    except (KeyError, TypeError, ValueError):
+        pass
+    return message
+
+
 def _case_lines(store: Store, flags: list) -> list[CaseLine]:
     lines: dict[str, CaseLine] = {}
     for f in flags:
@@ -60,7 +110,10 @@ def _case_lines(store: Store, flags: list) -> list[CaseLine]:
         if cid not in lines:
             case = store.get("case", cid)
             lines[cid] = CaseLine(cid, case.body["lease_id"], case.body["balance"])
-        lines[cid].items.append({"flag_id": f.rid, "reason": f.body["reason"], "message": f.body.get("message", "")})
+        who = lines[cid].lease_id                       # tenants are kept by ID only (C11)
+        message = f.body.get("message", "")
+        lines[cid].items.append({"flag_id": f.rid, "reason": f.body["reason"], "message": message,
+                                 "plain": plain_sentence(who, f.body["reason"], f.body.get("facts"), message)})
     out = list(lines.values())
     out.sort(key=lambda l: (min(FLAG_ORDER.get(i["reason"], 9) for i in l.items), l.case_id))
     return out

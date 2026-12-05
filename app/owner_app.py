@@ -43,6 +43,11 @@ def money(x) -> str:
     return f"${x:,.0f}" if x is not None else "-"
 
 
+def esc(text: str) -> str:
+    """Streamlit reads text between two $ signs as math; amounts must show as written."""
+    return text.replace("$", r"\$")
+
+
 def act(fn, *args, **kwargs):
     try:
         fn(*args, **kwargs)
@@ -88,9 +93,11 @@ if not day.decide:
     st.caption("Nothing to decide.")
 for line in day.decide:
     with st.container(border=True):
-        st.markdown(f"**{line.lease_id}** · balance {money(line.balance)}")
+        st.markdown(esc(f"**{line.lease_id}** · balance {money(line.balance)}"))
         for item in line.items:
-            st.write(item["message"])
+            st.markdown(esc(item["plain"]))
+            with st.expander("Details"):
+                st.caption(esc(item["message"]))
             note = st.text_input("What did you decide?", key=f"n-{item['flag_id']}")
             if st.button("Done", key=f"r-{item['flag_id']}", disabled=not note):
                 act(resolve_flag, store, OWNER, item["flag_id"], note)
@@ -101,9 +108,11 @@ if not day.broken_promises:
     st.caption("No broken promises.")
 for line in day.broken_promises:
     with st.container(border=True):
-        st.markdown(f"**{line.lease_id}** · balance {money(line.balance)}")
+        st.markdown(esc(f"**{line.lease_id}** · balance {money(line.balance)}"))
         for item in line.items:
-            st.write(item["message"])
+            st.markdown(esc(item["plain"]))
+            with st.expander("Details"):
+                st.caption(esc(item["message"]))
             note = st.text_input("Next step", key=f"n-{item['flag_id']}")
             if st.button("Done", key=f"r-{item['flag_id']}", disabled=not note):
                 act(resolve_flag, store, OWNER, item["flag_id"], note)
@@ -111,18 +120,18 @@ for line in day.broken_promises:
 if day.promises_today:
     st.subheader(f"Promised for today ({len(day.promises_today)})")
     for p in day.promises_today:
-        st.write(f"**{p['lease_id']}** · {money(p['balance'])}")
+        st.markdown(esc(f"**{p['lease_id']}** · {money(p['balance'])}"))
 
 # ------------------------------------------------------------------ 3. texts (only the owner texts tenants)
 st.subheader(f"3 · Texts to approve ({len(day.to_approve)})")
 st.caption("You are the only one who texts tenants. Approve, send it from the company phone, then mark it sent.")
 for d in day.to_approve:
     with st.container(border=True):
-        st.caption(f"{d['lease_id']} · {KIND.get(d['kind'], d['kind'])} · {money(d['balance'])}"
-                   + (" · Spanish" if d["language"] == "es" else ""))
-        st.write(f"\"{d['english']}\"")
+        st.caption(esc(f"{d['lease_id']} · {KIND.get(d['kind'], d['kind'])} · {money(d['balance'])}"
+                       + (" · Spanish" if d["language"] == "es" else "")))
+        st.markdown(esc(f"\"{d['english']}\""))
         if d["language"] == "es":
-            st.caption(f"Sent in Spanish: {d['text']}")
+            st.caption(esc(f"Sent in Spanish: {d['text']}"))
         if st.button("Approve", key=f"a-{d['draft_id']}", type="primary"):
             act(approve_draft, store, OWNER, d["draft_id"])
 

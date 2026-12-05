@@ -157,3 +157,111 @@ def test_conflicts_come_before_overdue_cases(nov):
     ranks = [min(0 if i["reason"] == "conflict" else 1 for i in l.items) for l in owner_day(nov, later).decide]
     assert 0 in ranks and 1 in ranks
     assert ranks == sorted(ranks)
+
+
+# ----------------------------------------------------- plain words for the owner (Dec 5)
+
+def _plain(day, lease_id, reason):
+    return [i["plain"] for l in day.decide + day.broken_promises if l.lease_id == lease_id
+            for i in l.items if i["reason"] == reason]
+
+
+@pytest.mark.parametrize("thread_id, ctype, lease_id, reason, expected", [
+    ("EN01", "firm promise", "L066", "broken",
+     "L066 promised $1,750 by Nov 20. It has not come in."),
+    ("EN04", "payment claim", "L002", "conflict",
+     "L002 says they paid on Nov 16. Records show $0. 2 payments with no tenant could be theirs."),
+    ("EN02", "payment claim", "L062", "conflict",
+     "L062 says they paid $600 on Nov 9. Records show $525."),
+    ("EN06", "arrangement claim", "L041", "conflict",
+     "L041 says owner allowed paying on the 25th. The lease says $1,150 due on the 5th."),
+])
+def test_owner_sees_each_flag_as_one_plain_sentence(nov, thread_id, ctype, lease_id, reason, expected):
+    confirm_from_key(nov, thread_id, ctype)
+    CaseEngine(nov).run(AS_OF)
+    plain = _plain(owner_day(nov, AS_OF), lease_id, reason)
+    assert len(plain) == 1
+    assert plain[0] == expected
+    assert "Owner" not in plain[0] and "Nothing was changed" not in plain[0]     # engine wording stays in the details
+
+
+def test_sensitive_mention_in_plain_words(nov):
+    from rent_coordinator.store import Actor
+    from rent_coordinator.workbench import review_candidate
+    nov.write(Actor("E6"), "candidate", "K-test-sensitive", "Candidate", {       # L022 is still owing
+        "case_id": "C-L022-2026-11", "type": "sensitive mention", "amount": None, "date": None,
+        "message_ids": ["SMS00004"], "made_on": "2026-11-12", "note": "hardship: work hours cut"})
+    review_candidate(nov, REVIEWER, "K-test-sensitive", "confirm")
+    CaseEngine(nov).run(AS_OF)
+    assert _plain(owner_day(nov, AS_OF), "L022", "sensitive") == ["L022 mentioned hardship: work hours cut."]
+
+
+def test_overdue_case_in_plain_words(nov):
+    later = date(2026, 12, 20)
+    CaseEngine(nov).run(later)
+    day = owner_day(nov, later)
+    overdue = [i["plain"] for l in day.decide for i in l.items if i["reason"] == "days_overdue"]
+    assert overdue and all(p.endswith("days past the late date.") for p in overdue)
+
+
+def test_flag_without_facts_falls_back_to_the_engine_message(nov):
+    confirm_from_key(nov, "EN01", "firm promise")
+    CaseEngine(nov).run(AS_OF)
+    f = next(f for f in nov.all("flag", status="Open") if f.body["reason"] == "broken")
+    body = {k: v for k, v in f.body.items() if k != "facts"}              # a flag raised before facts were kept
+    nov.write(nov_actor(), "flag", f.rid, "Open", body)
+    item = next(i for l in owner_day(nov, AS_OF).broken_promises for i in l.items if i["flag_id"] == f.rid)
+    assert item["plain"] == f.body["message"]
+
+
+def nov_actor():
+    from rent_coordinator.store import Actor
+    return Actor("E5")
+
+
+@pytest.mark.parametrize("reason, facts, expected", [
+    ("broken", {"what": "plan", "amount": 400, "date": "2026-12-01"}, "L900 missed the payment plan: $400 by Dec 1."),
+    ("broken", {"what": "promise"}, "L900 did not keep an earlier promise."),
+    ("ended_with_balance", {"balance": 887.5}, "L900's lease has ended with $887.50 still owed."),
+    ("conflict", {"claim": "arrangement", "said": "landlord agreed tenant could pay on the 25th", "rent": 2075,
+                  "due_day": 1}, "L900 says: landlord agreed tenant could pay on the 25th. The lease says $2,075 due on the 1st."),
+    ("conflict", {"claim": "payment", "claimed": None, "made_on": "2026-11-06", "records": 0, "unmatched": 1},
+     "L900 says they paid on Nov 6. Records show $0. 1 payment with no tenant could be theirs."),
+    ("days_overdue", {}, "engine text"),                      # figures missing: the engine's words
+])
+def test_plain_sentence_for_each_reason(reason, facts, expected):
+    from rent_coordinator.owner_view import plain_sentence
+    assert plain_sentence("L900", reason, facts, "engine text") == expected
+
+
+def test_screen_shows_the_plain_sentence_and_keeps_the_details(tmp_path, monkeypatch):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    from rent_coordinator.store import Store
+    s = Store(str(tmp_path / "demo.db"))
+    load_november(s)
+    confirm_from_key(s, "EN01", "firm promise")
+    CaseEngine(s).run(AS_OF)
+    s.close()
+    at = testing.AppTest.from_file(str(ROOT / "app" / "owner_app.py"), default_timeout=60)
+    at.run()
+    assert not at.exception
+    assert any(m.value == r"L066 promised \$1,750 by Nov 20. It has not come in." for m in at.markdown)
+    assert any(e.label == "Details" for e in at.expander)
+    assert any(c.value.endswith("not kept. Owner decides the next step.") for c in at.caption)   # engine words kept
+
+
+def test_screen_escapes_dollar_signs_so_amounts_are_not_read_as_math(tmp_path, monkeypatch):
+    """Streamlit renders text between two $ signs as LaTeX: '$600 ... $525' came out garbled."""
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    from rent_coordinator.store import Store
+    s = Store(str(tmp_path / "demo.db"))
+    load_november(s)
+    confirm_from_key(s, "EN02", "payment claim")
+    CaseEngine(s).run(AS_OF)
+    s.close()
+    at = testing.AppTest.from_file(str(ROOT / "app" / "owner_app.py"), default_timeout=60)
+    at.run()
+    assert any(m.value == r"L062 says they paid \$600 on Nov 9. Records show \$525." for m in at.markdown)
+    assert not [c.value for c in at.caption if "$" in c.value.replace(r"\$", "")]

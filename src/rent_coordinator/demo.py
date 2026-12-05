@@ -6,6 +6,7 @@ the evidence run the same steps: rent roll -> payments -> cash -> messages -> ca
 
 from __future__ import annotations
 
+import csv
 from datetime import date
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from .message_intake import add_call_notes, import_messages
 from .payment_intake import enter_cash, import_zelle
 from .rent_roll import load_rent_roll
 from .store import Store, User
+from .workbench import enter_candidate
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "synthetic"
 OWNER = User("owner", "owner")
@@ -29,3 +31,31 @@ def load_november(store: Store, data_dir: Path = DATA, as_of: date = date(2026, 
         "notes": add_call_notes(store, OWNER, data_dir / "call_notes_2026-11.csv"),
         "engine": CaseEngine(store).run(as_of),
     }
+
+
+def enter_labeled_candidates(store: Store, user: User, data_dir: Path = DATA) -> int:
+    """Demo shortcut: enter the hand-labeled candidates (answer_key_threads.csv) through the normal
+    manual-entry action, as staff would during an outage. Stands in for GenAI extraction plus staff
+    review when there is no time to confirm 60 items one by one. Each entry is tagged
+    source="demo answer key", so the audit log tells it apart from a person's own entry.
+    Skips a candidate already in the store (same case, type, messages, amount and date; one text can
+    hold two promises). Returns how many it entered."""
+    def key(case_id, ctype, mids, amount, when):
+        return case_id, ctype, tuple(mids or []), float(amount) if amount else None, when or None
+
+    have = {key(c.body.get("case_id"), c.body.get("type"), c.body.get("message_ids"), c.body.get("amount"),
+                c.body.get("date")) for c in store.all("candidate")}
+    n = 0
+    with (data_dir / "answer_key_threads.csv").open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["type"] == "NONE":                       # a thread labeled as holding nothing
+                continue
+            mids = row["message_ids"].split()
+            k = key(row["case_id"], row["type"], mids, row["amount"], row["date"])
+            if k in have or store.get("case", row["case_id"]) is None:
+                continue
+            enter_candidate(store, user, row["case_id"], row["type"], mids,
+                            float(row["amount"]) if row["amount"] else None, row["date"] or None,
+                            row["note"], source="demo answer key")
+            n += 1
+    return n

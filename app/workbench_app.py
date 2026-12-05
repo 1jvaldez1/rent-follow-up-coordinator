@@ -15,7 +15,7 @@ from pathlib import Path
 import streamlit as st
 
 from rent_coordinator.case_engine import CaseEngine
-from rent_coordinator.demo import load_november
+from rent_coordinator.demo import enter_labeled_candidates, load_november
 from rent_coordinator.drafting import prepare_drafts
 from rent_coordinator.extraction import extract_pending, pending_cases
 from rent_coordinator.message_intake import attach_by_hand, thread
@@ -104,10 +104,23 @@ if st.sidebar.button(f"Extract from new texts (GenAI): {waiting} thread(s)", dis
     if rep.refused:
         st.sidebar.error(f"{len(rep.refused)} reply(ies) refused by the format check; see the audit log.")
 
+if st.sidebar.button("Demo: enter the labeled candidates",
+                     help="Demo shortcut. Enters the hand-labeled candidates from data/synthetic/answer_key_threads.csv "
+                          "through the normal manual entry, as the signed-in user, tagged 'demo answer key' in the "
+                          "audit log. Stands in for extraction plus review. Then run the Case Engine."):
+    added = enter_labeled_candidates(store, user)
+    st.sidebar.success(f"{added} labeled candidate(s) entered. Now press Run Case Engine and prepare drafts."
+                       if added else "Nothing to add: every labeled candidate is already in.")
+
 status = import_status(store, as_of)
 st.sidebar.caption(f"Latest payment import: {status['latest_import'] or 'none'}"
                    + ("  **(stale)**" if status["stale"] else ""))
 st.sidebar.caption("This system never contacts tenants. Approved messages are sent by the owner from the company phone.")
+
+
+def esc(text: str) -> str:
+    """Streamlit reads text between two $ signs as math; amounts must show as written."""
+    return text.replace("$", r"\$")
 
 
 def act(fn, *args, **kwargs):
@@ -163,7 +176,7 @@ with tab_case:
             st.caption("No messages for this tenant.")
         for m in msgs:
             who = "Tenant" if m.body["sender"] == "tenant" else "Owner"
-            st.markdown(f"`{m.rid}` · {m.body['time'][:16].replace('T', ' ')} · {who} · {m.body['channel']}  \n> {m.body['text']}")
+            st.markdown(esc(f"`{m.rid}` · {m.body['time'][:16].replace('T', ' ')} · {who} · {m.body['channel']}  \n> {m.body['text']}"))
         st.markdown("**Payments**")
         st.dataframe([{"Payment": a["payment_id"], "Date": a["date"], "Applied": money(a["amount"])}
                       for a in case.body.get("allocations", [])], hide_index=True, width="stretch")
@@ -175,11 +188,11 @@ with tab_case:
             st.caption("No candidates for this case.")
         for c in cands:
             b = c.body
-            st.markdown(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
+            st.markdown(esc(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
                         f"amount {money(b.get('amount'))} · date {b.get('date') or '-'} · from {', '.join(b['message_ids'])}"
                         + (f"  \n_{b['note']}_" if b.get("note") else "")
                         + (f"  \nProposed by {b['model']} ({b['prompt_version']}) from: \"{b.get('evidence', '')}\""
-                           if b.get("source") == "genai" else ""))
+                           if b.get("source") == "genai" else "")))
             if c.status == "Candidate":
                 k1, k2 = st.columns(2)
                 if k1.button("Confirm", key=f"conf-{c.rid}"):
@@ -203,7 +216,7 @@ with tab_case:
 
         st.markdown("**Flags**")
         for f in [f for f in store.all("flag") if f.body.get("case_id") == cid]:
-            st.markdown(f"**{f.status}:** {f.body.get('message', f.body['reason'])}  \n`{f.rid}`")
+            st.markdown(esc(f"**{f.status}:** {f.body.get('message', f.body['reason'])}  \n`{f.rid}`"))
             if f.status == "Open":
                 note = st.text_input("Resolution note", key=f"fn-{f.rid}")
                 if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):
@@ -218,13 +231,13 @@ with tab_case:
         for d in drafts:
             b = d.body
             kind = b.get("kind", "draft").replace("_", " ")
-            st.markdown(f"`{d.rid}` · **{kind}** · {d.status}  \n> {b.get('text', '')}")
+            st.markdown(esc(f"`{d.rid}` · **{kind}** · {d.status}  \n> {b.get('text', '')}"))
             if b.get("translation"):
-                st.caption(f"English: {b['translation']}")
+                st.caption(esc(f"English: {b['translation']}"))
             if b.get("edited"):
-                st.caption(f"Edited by the owner. Template text was: {b.get('original_text')}")
+                st.caption(esc(f"Edited by the owner. Template text was: {b.get('original_text')}"))
             if d.status == "Withdrawn":
-                st.caption(f"Withdrawn: {b.get('withdrawn_reason')}")
+                st.caption(esc(f"Withdrawn: {b.get('withdrawn_reason')}"))
             if d.status == "Draft":
                 text = st.text_area("Edit before approving (optional)", value=b.get("text", ""), key=f"dt-{d.rid}")
                 if st.button("Approve (owner)", key=f"da-{d.rid}"):

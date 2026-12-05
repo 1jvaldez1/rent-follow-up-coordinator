@@ -97,3 +97,15 @@ Status: Done, In progress, Not started, Cut.
   Texts to approve, Approved to send, and the staff's work as counts. Only the owner texts tenants.
 - 13 new tests including two screen tests; 195 pass (V-24). Built as a shell from the mockup; wording and
   details to settle next.
+
+### 2026-12-05 (afternoon)
+- Owner view details. Flags now keep the figures behind their message (`facts`), and the owner view
+  turns them into one plain sentence ("L062 says they paid $600 on Nov 9. Records show $525.") with the
+  engine's wording under Details (CH-34). Defect found while doing it: Streamlit read text between two
+  `$` signs as math, so a flag or tenant text with two amounts showed garbled, on both screens (V-25).
+- Demo order (CH-35). A fresh Nov 30 load leaves Decide and Broken promises empty. Two ways to fill
+  them, both tested: the real path with no key (`LLM_PROVIDER=recorded`, the saved Haiku v2 replies),
+  and a workbench shortcut that enters the 62 labeled candidates through manual entry, tagged
+  "demo answer key" (V-26). After either and a Case Engine run: 6 to decide, 11 broken promises.
+- Sign-in for the owner page: not built; stated as a known limitation.
+- 23 new tests; 218 pass, 3 skipped. Mutation check: 13 rule breaks, all caught after one stronger assertion; one line no test could reach was removed.

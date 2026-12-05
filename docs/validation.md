@@ -37,6 +37,8 @@ validation section cites these IDs. To reproduce the automated checks: `pytest -
 | V-22 | 2026-12-04 | Defect found by test while writing B8 | `test_fr07_unclear_promise_gets_a_clarifying_question_and_no_date` | The day after the clarifying question was marked sent, a late reminder for the same balance was drafted. Fixed (CH-30) |
 | V-23 | 2026-12-04 | Defect found in a dry run of the demo on the November data | Entered L008's vague promise (SMS00011) and L066's promise (SMS00002) by hand, ran the engine | The waiting late reminder blocked L008's clarifying question, and L066's late reminder stayed approvable after the tenant named a date. Reproduced by `test_tenant_reply_replaces_the_waiting_late_reminder` and `test_firm_promise_withdraws_the_waiting_late_reminder`, then fixed (CH-32). After the fix: L008 gets the clarifying question; L066's reminder is withdrawn, and a promise reminder is drafted on the promise date |
 | V-24 | 2026-12-04 | Owner view (CH-33) | `tests/test_owner_view.py`, 13 tests including two screen tests; all offline | Pass, 195 tests in all. Month totals add up from the cases; the view writes nothing; every waiting draft is listed for the owner and none in the staff counts; a reviewer's approve and mark-sent are refused and logged; conflicts are listed before other reasons. Six changes to the view's rules made on purpose were each caught after one added test (ordering) |
+| V-25 | 2026-12-05 | Owner sees each flag as one plain sentence (CH-34); amounts show as written | `tests/test_owner_view.py`: one sentence per reason from the flag's figures (broken promise, payment claim with and without an amount, arrangement claim, sensitive mention, days overdue, ended lease, payment plan), fallback to the engine message for a flag with no figures, screen shows the sentence with the engine wording under Details. Defect found while building: Streamlit renders text between two `$` signs as math, so L062's flag ("$600 ... $525") and her text ("I sent $600 today ... the other $600") showed garbled on both screens. Reproduced by `test_screen_escapes_dollar_signs_so_amounts_are_not_read_as_math` and `test_screen_escapes_dollar_signs_in_flags_candidates_and_drafts`, then fixed | Pass. Mutation check: 8 rule breaks (wording, plural, fallback, facts dropped by the engine, escaping on each screen, details) all caught; the details check needed a stronger assertion first |
+| V-26 | 2026-12-05 | Demo order on the November data (CH-35) | `tests/test_demo.py`: a fresh Nov 30 load leaves the owner nothing to decide; the recorded Haiku v2 replies (no key, no network) plus confirming the candidates fill Decide and Broken promises; the shortcut enters all 62 labeled candidates once, tagged and with the user attached, skips what extraction already proposed, and a second press adds nothing; screen test of the button | Pass. After the shortcut and a Case Engine run: 6 cases to decide (4 payment claims, 2 arrangement claims), 11 broken promises, 7 texts to approve. Mutation check: 5 rule breaks caught; one line that no test could reach was removed |
 
 
 ## Extraction results (B7)
@@ -74,6 +76,14 @@ Decision: Haiku 5.5 is the production model (`ANTHROPIC_MODEL`). It meets NFR-08
   Late or Partial case, 114 to 128 characters. L001's reminder cites $1,300 although an unmatched payment
   of $1,300 in the queue is probably hers: the owner should match the queue first.
 
+- 2026-12-05, demo data as of 2026-11-30, shortcut then Case Engine: the owner page lists 24 items
+  (6 decide, 11 broken promises, 7 texts). Every flag reads as one sentence, for example "L002 says they
+  paid on Nov 16. Records show $0. 2 payments with no tenant could be theirs." The arrangement claims
+  read "L041 says owner allowed paying on the 25th. The lease says $1,150 due on the 5th."
+- 2026-12-05: every sensitive mention in the answer key (7 threads) is on a tenant whose November rent
+  is paid. The Case Engine flags nothing on a Closed case, so none of them reaches the owner. Raised
+  with Jonathan as a question for the owner; not changed.
+
 _Notes from running the prototype by hand go here, with the date and what was seen._
 
 ## Known limitations so far
@@ -93,3 +103,9 @@ _Notes from running the prototype by hand go here, with the date and what was se
 - A draft can cite a balance an unmatched payment would change; the draft is withdrawn once the payment is matched and the Case Engine runs.
 - A draft's balance is checked against the case as of the last Case Engine run (CH-31).
 - Payment-claim matching uses a fixed window (CH-29); a tenant who pays from an unregistered account shows as a conflict plus an unmatched payment.
+- The owner page has no sign-in. Both screens run on the owner's own computer (localhost); the owner
+  page always acts as the owner, and "only the owner opens it" is an assumption, not a control. A real
+  deployment needs per-person accounts. Role checks are still enforced in `workbench.py` (C4, C5).
+- The demo shortcut enters the answer key's labels, not the model's. Evidence for extraction comes from
+  the evaluation (V-17d); the shortcut only saves the walkthrough from confirming 62 items one by one.
+- A sensitive mention (dispute, repair, hardship, legal) on a paid case raises no flag.

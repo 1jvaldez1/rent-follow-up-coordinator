@@ -282,28 +282,35 @@ class CaseEngine:
         if status == "Escalated":
             # Already with the owner: a new conflict is still flagged (FR-13), the case is not rewritten.
             return self._raise_flags(cid, [r for r in conflicts if self.store.get("flag", f"F-{cid}-{r[0]}") is None])
-        reasons = []                                   # (flag code, source links, message)
+        reasons = []                                   # (flag code, source links, message, facts)
         current = self.store.get("case", cid)
         broken = current.body.get("broken_promises", []) if current else []
         if len(broken) >= self.settings.broken_promise_limit:
             promise = body.get("active_promise") or {}
             for source in broken:                      # one flag per broken promise or plan
                 what = "Payment plan" if source.startswith("decision:") else "Promise"
-                msg = (f"{what} of ${promise.get('amount', 0):,.0f} for {promise.get('date', '?')} not kept. "
-                       "Owner decides the next step.") if source == promise.get("source") else \
-                      f"{what} ({source}) not kept. Owner decides the next step."
-                reasons.append((f"broken-{source}", [source], msg))
+                facts = {"what": "plan" if what == "Payment plan" else "promise"}
+                if source == promise.get("source"):
+                    msg = (f"{what} of ${promise.get('amount', 0):,.0f} for {promise.get('date', '?')} not kept. "
+                           "Owner decides the next step.")
+                    facts.update(amount=promise.get("amount"), date=promise.get("date"))
+                else:
+                    msg = f"{what} ({source}) not kept. Owner decides the next step."
+                reasons.append((f"broken-{source}", [source], msg, facts))
         days = (as_of - _d(body["late_on"])).days
         if days >= self.settings.days_overdue_threshold:
             reasons.append(("days_overdue", [cid],
-                            f"{days} days past the late date ({body['late_on']}); limit {self.settings.days_overdue_threshold}."))
+                            f"{days} days past the late date ({body['late_on']}); limit {self.settings.days_overdue_threshold}.",
+                            {"days": days}))
         if lease.status == "Ended":
             reasons.append(("ended_with_balance", [lease.rid, cid],
-                            f"Lease {lease.rid} has ended with ${body['balance']:,.0f} unpaid."))
+                            f"Lease {lease.rid} has ended with ${body['balance']:,.0f} unpaid.",
+                            {"balance": body["balance"]}))
         for c in self.store.all("candidate"):
             if c.body.get("case_id") == cid and c.status in ACCEPTED and c.body.get("type") == "sensitive mention":
                 reasons.append((f"sensitive-{c.rid}", c.body.get("message_ids", [c.rid]),
-                                f"Tenant mentioned: {c.body.get('note') or 'a dispute, repair, hardship or legal matter'}."))
+                                f"Tenant mentioned: {c.body.get('note') or 'a dispute, repair, hardship or legal matter'}.",
+                                {"note": c.body.get("note")}))
         reasons += conflicts                           # R7: an open conflict escalates the case
         # Once the owner has decided on the case, a condition that was already flagged does
         # not escalate it again; only a new reason does (C4, retained human authority).
@@ -313,17 +320,19 @@ class CaseEngine:
             return 0
         raised = self._raise_flags(cid, reasons)
         self.store.write(E5, "case", cid, "Escalated",
-                         dict(current.body, escalation_reasons=[m for _, _, m in reasons],
+                         dict(current.body, escalation_reasons=[r[2] for r in reasons],
                               escalated_at=self.store.clock().isoformat(timespec="seconds")))
         return raised
 
     def _raise_flags(self, cid: str, reasons: list) -> int:
         raised = 0
-        for code, links, msg in reasons:
+        for code, links, msg, facts in reasons:
             fid = f"F-{cid}-{code}"
             if self.store.get("flag", fid) is None:
+                # facts: the figures behind the message, so the owner view can say it in plain words
                 self.store.write(E5, "flag", fid, "Open",
-                                 {"case_id": cid, "reason": code.split("-")[0], "message": msg, "source_links": links})
+                                 {"case_id": cid, "reason": code.split("-")[0], "message": msg, "source_links": links,
+                                  "facts": facts})
                 raised += 1
         return raised
 
@@ -341,19 +350,22 @@ class CaseEngine:
                 continue
             links = list(cb.get("message_ids") or []) + [c.rid]
             if cb.get("type") == "payment claim":
-                msg = self._payment_claim_conflict(cb, body, lease, as_of)
-                if msg:
-                    out.append((f"conflict-{c.rid}", links, msg))
+                found = self._payment_claim_conflict(cb, body, lease, as_of)
+                if found:
+                    out.append((f"conflict-{c.rid}", links, *found))
             elif cb.get("type") == "arrangement claim":
                 terms = confirmed_terms(self.store, lease.rid) or {}
                 said = cb.get("note") or cb.get("evidence") or "a different arrangement"
                 out.append((f"conflict-{c.rid}", links,
                             f"Tenant says: {said}. Lease on file: ${terms.get('rent', 0):,.0f} due on day "
                             f"{terms.get('due_day', '?')}, {terms.get('grace_days', '?')} days' grace. "
-                            "Nothing was changed. Owner records which applies."))
+                            "Nothing was changed. Owner records which applies.",
+                            {"claim": "arrangement", "said": said, "rent": terms.get("rent"),
+                             "due_day": terms.get("due_day")}))
         return out
 
-    def _payment_claim_conflict(self, claim: dict, body: dict, lease, as_of: date) -> Optional[str]:
+    def _payment_claim_conflict(self, claim: dict, body: dict, lease, as_of: date) -> Optional[tuple]:
+        """(message, facts) when the records disagree with a payment claim, else None."""
         made_on = _d(claim.get("made_on") or as_of.isoformat())
         start = _d(body["due_date"]) - timedelta(days=self.CLAIM_WINDOW_BEFORE_DUE)
         end = min(made_on + timedelta(days=self.CLAIM_WINDOW_AFTER), as_of)
@@ -370,14 +382,16 @@ class CaseEngine:
                 return None                  # the claim names no amount and a payment is on record
             said = f"Tenant says they paid (message of {made_on})"
         msg = f"{said}; the records show ${total:,.0f} from this tenant between {start} and {end}."
+        facts = {"claim": "payment", "claimed": claimed, "made_on": made_on.isoformat(), "records": total}
         held = [p.body for p in self.store.all("payment", status="Unmatched")
                 if start <= _d(p.body["date"]) <= end and (not claimed or abs(p.body["amount"] - claimed) <= 1)]
         if held:
             msg += f" {len(held)} unmatched payment(s) in the queue could be theirs."
+            facts["unmatched"] = len(held)
         imports = [e["at"][:10] for e in self.store.audit("payment") if e["outcome"] == "Accepted" and e["actor"] == "E2"]
         if imports and max(imports) < made_on.isoformat():
             msg += f" The latest payment import is from {max(imports)}, before the claim."
-        return msg + " Nothing was changed. Owner records which applies."
+        return msg + " Nothing was changed. Owner records which applies.", facts
 
     # ------------------------------------------------------------- R8
     def _withdraw_drafts(self, cid: str, as_of: date) -> int:

@@ -16,7 +16,7 @@ writes to the store (E4). Only E1 and E6 call the GenAI service.
 | E5 Case Engine | Applies rules R1 to R9: cases, allocation, promise checks, flags, draft withdrawal | `src/rent_coordinator/case_engine.py` | Built: R1 to R7 (B3), R7 conflicts and R8 (B8); R9 belongs to E7 (B5) |
 | E6 Extraction and Drafting Service | Proposes candidates from a thread; fills drafts from approved templates | `src/rent_coordinator/extraction.py` (E6 extraction), `extraction_prompt.py` (versioned prompt), `llm.py` (the one GenAI adapter); `drafting.py` and `message_templates.py` (drafting, no GenAI) | Extraction built and evaluated (B7, V-17d). Drafting built (B8, V-20) |
 | E7 Task and Queue Service | Builds the daily list and manual queues; changes no record | `src/rent_coordinator/queues.py` | Built (B5) |
-| E8 Review Workbench | Shows items beside sources; records reviews, approvals, decisions | `src/rent_coordinator/workbench.py` (actions, role checks); `app/workbench_app.py` (Streamlit screen) | Built (B5); owner view `owner_view.py` and `app/owner_app.py` (CH-33) |
+| E8 Review Workbench | Shows items beside sources; records reviews, approvals, decisions | `src/rent_coordinator/workbench.py` (actions, role checks); `app/workbench_app.py` (Streamlit screen) | Built (B5); owner view `owner_view.py` and `app/owner_app.py` (CH-33, plain sentences CH-34); demo shortcut `demo.enter_labeled_candidates` (CH-35) |
 | E9 Outcome and Audit Record | Append-only history of accepted and refused writes | `src/rent_coordinator/store.py` (`audit_events` table) | Built (B2) |
 
 Module names for unbuilt elements are planned and may change; this table is updated when they land.
@@ -65,7 +65,7 @@ From Assignment 2, Section 7.3, as implemented in `store.RECORD_TYPES`.
 | R4 | Promise activation | `_promises`, `_supersede_promises` | `test_r4_*` | Built |
 | R5 | Promise check | `CaseEngine._state` | `test_fr10_*`, `test_r5_*` | Built |
 | R6 | Unclear promise | `_unclear_promise_actions` | `test_r6_*` | Built |
-| R7 | Escalation | `CaseEngine._escalate`: one flag per broken promise or plan (limit 1, owner setting), 30 days past the late date, ended lease with balance, sensitive mention, open conflict (`_conflicts`, CH-29; flagged even on an escalated case); plain-words messages | `test_r7_*`, `test_broken_payment_plan_*`, `test_fr13_*`, `test_fr14_*` | Built |
+| R7 | Escalation | `CaseEngine._escalate`: one flag per broken promise or plan (limit 1, owner setting), 30 days past the late date, ended lease with balance, sensitive mention, open conflict (`_conflicts`, CH-29; flagged even on an escalated case); plain-words messages; each flag keeps its figures (`facts`) for the owner view's sentence (CH-34) | `test_r7_*`, `test_broken_payment_plan_*`, `test_fr13_*`, `test_fr14_*` | Built |
 | R8 | Draft withdrawal | `CaseEngine._withdraw_drafts` on every run, including a draft the case no longer needs (`drafting.needed_draft`, CH-32); `workbench.approve_draft` checks again (`drafting.stale_reason`, CH-31) | `test_r8_*`, `test_open_conflict_blocks_drafts_*` | Built |
 | R9 | Stale import | `queues.import_status` | `test_r9_*` | Built |
 | R10 | Repeat import | `import_zelle`, `enter_cash`, `import_messages`, `add_call_notes` | `test_fr17_*` | Built |
