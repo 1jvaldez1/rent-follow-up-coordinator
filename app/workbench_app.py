@@ -15,7 +15,7 @@ from pathlib import Path
 import streamlit as st
 
 from rent_coordinator.case_engine import CaseEngine
-from rent_coordinator.demo import enter_labeled_candidates, load_november, outdated_data
+from rent_coordinator.demo import ReviewPending, enter_labeled_candidates, load_november, outdated_data
 from rent_coordinator.drafting import prepare_drafts
 from rent_coordinator.extraction import extract_pending, pending_cases
 from rent_coordinator.message_intake import attach_by_hand, thread
@@ -111,9 +111,13 @@ if st.sidebar.button("Demo: enter the labeled candidates",
                      help="Demo shortcut. Enters the hand-labeled candidates from data/synthetic/answer_key_threads.csv "
                           "through the normal manual entry, as the signed-in user, tagged 'demo answer key' in the "
                           "audit log. Stands in for extraction plus review. Then run the Case Engine."):
-    added = enter_labeled_candidates(store, user)
-    st.sidebar.success(f"{added} labeled candidate(s) entered. Now press Run Case Engine and prepare drafts."
-                       if added else "Nothing to add: every labeled candidate is already in.")
+    try:
+        added = enter_labeled_candidates(store, user)
+        st.sidebar.success(f"{added} labeled candidate(s) entered. Now press Run Case Engine and prepare drafts."
+                           if added else "Nothing to add: every labeled candidate is already in.")
+    except ReviewPending as e:
+        st.sidebar.warning(f"{e.waiting} candidate(s) from Extract are waiting for review. Use one path: confirm "
+                           "them in each case, or press Load demo data and use this button without Extract.")
 
 status = import_status(store, as_of)
 st.sidebar.caption(f"Latest payment import: {status['latest_import'] or 'none'}"

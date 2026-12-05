@@ -69,18 +69,33 @@ def test_shortcut_twice_adds_nothing(nov):
     assert enter_labeled_candidates(nov, REVIEWER) == 0
 
 
-def test_shortcut_skips_what_extraction_already_proposed(nov, monkeypatch):
+def test_shortcut_refuses_while_extracted_proposals_wait_for_review(nov, monkeypatch):
+    """Found by Jonathan in the demo: Extract, then the shortcut, gave 4 to decide and 0 broken promises.
+    The shortcut skipped what the model had proposed, and those 62 proposals stayed unconfirmed."""
+    from rent_coordinator.demo import ReviewPending
     from rent_coordinator.extraction import extract_pending
     monkeypatch.setenv("LLM_PROVIDER", "recorded")
     monkeypatch.setenv("LLM_RECORDING", str(RECORDING))
     extract_pending(nov)
-    proposed = len(nov.all("candidate"))
-    added = enter_labeled_candidates(nov, REVIEWER)
-    assert 0 < added < 64 and len(nov.all("candidate")) == proposed + added
-    k = lambda c: (c.body["case_id"], c.body["type"], tuple(c.body["message_ids"]), c.body.get("amount"), c.body.get("date"))
-    from_genai = {k(c) for c in nov.all("candidate") if c.body.get("source") == "genai"}
-    from_key = [k(c) for c in nov.all("candidate") if c.body.get("source") == "demo answer key"]
-    assert from_genai and not from_genai & set(from_key)         # nothing the model proposed is entered again
+    before = len(nov.all("candidate"))
+    with pytest.raises(ReviewPending) as e:
+        enter_labeled_candidates(nov, OWNER)
+    assert e.value.waiting == before == 62
+    assert len(nov.all("candidate")) == before                  # nothing entered
+
+
+def test_screen_demo_button_after_extract_says_what_to_do(tmp_path, monkeypatch):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    monkeypatch.setenv("LLM_PROVIDER", "recorded")
+    monkeypatch.setenv("LLM_RECORDING", str(RECORDING))
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(b for b in at.sidebar.button if "Load demo data" in b.label).click().run()
+    next(b for b in at.sidebar.button if b.label.startswith("Extract from new texts")).click().run()
+    next(b for b in at.sidebar.button if b.label.startswith("Demo: enter the labeled")).click().run()
+    assert not at.exception
+    assert any("62" in w.value and "Load demo data" in w.value for w in at.sidebar.warning)
 
 
 def test_shortcut_then_engine_fills_decide_and_broken_promises(nov):

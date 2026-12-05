@@ -172,3 +172,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **AI contribution:** the failing tests (an old-format database built on purpose), `demo.outdated_data`
   and the warning on both screens. Nothing is migrated in place; the demo data is reloaded.
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## Demo shortcut defect (V-28), 2026-12-05
+- **Found by:** me, running the demo: Extract, then the shortcut, gave 4 to decide and 0 broken promises.
+- **Cause:** the AI's shortcut skipped candidates the model had proposed, which then stayed unconfirmed,
+  and its demo instructions said "confirm candidates (or press the Demo button)" without saying the two
+  paths don't mix. Reproduced as a failing test; the shortcut now refuses and says what to do.
+- **Reviewed by me:** _(date, what you checked or changed)_

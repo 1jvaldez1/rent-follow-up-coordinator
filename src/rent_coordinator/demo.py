@@ -34,13 +34,28 @@ def load_november(store: Store, data_dir: Path = DATA, as_of: date = date(2026, 
     }
 
 
+class ReviewPending(Exception):
+    """The shortcut and GenAI extraction are two ways to the same point; they do not mix."""
+
+    def __init__(self, waiting: int):
+        self.waiting = waiting
+        super().__init__(f"{waiting} candidate(s) from GenAI extraction are waiting for review")
+
+
 def enter_labeled_candidates(store: Store, user: User, data_dir: Path = DATA) -> int:
     """Demo shortcut: enter the hand-labeled candidates (answer_key_threads.csv) through the normal
     manual-entry action, as staff would during an outage. Stands in for GenAI extraction plus staff
     review when there is no time to confirm 60 items one by one. Each entry is tagged
     source="demo answer key", so the audit log tells it apart from a person's own entry.
+    Refuses (ReviewPending) while GenAI proposals wait for review: use one path or the other.
     Skips a candidate already in the store (same case, type, messages, amount and date; one text can
     hold two promises). Returns how many it entered."""
+    waiting = len(store.all("candidate", status="Candidate"))
+    if waiting:
+        # Skipping what the model proposed would leave those proposals unconfirmed: the demo then
+        # showed 4 to decide and no broken promises. Refuse instead and say what to do.
+        raise ReviewPending(waiting)
+
     def key(case_id, ctype, mids, amount, when):
         return case_id, ctype, tuple(mids or []), float(amount) if amount else None, when or None
 

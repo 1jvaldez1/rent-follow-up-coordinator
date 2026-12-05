@@ -113,3 +113,6 @@ Status: Done, In progress, Not started, Cut.
 ### 2026-12-05 (afternoon, continued)
 - Fixed the crash on an old demo database (`KeyError: 'late_on'`): both screens check the database
   format first and ask for a reload (V-27). 3 new tests; 221 pass, 3 skipped.
+- Jonathan's demo run showed 4 to decide and 0 broken promises: Extract followed by the demo shortcut
+  left the model's 62 proposals unconfirmed. The shortcut now refuses while proposals wait for review
+  (V-28). The two demo paths are either/or. 222 pass, 3 skipped.
