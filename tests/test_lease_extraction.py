@@ -35,15 +35,15 @@ def _fixed(start_q, start, end_q=None, end=None, months=None):
 # Hand-written replies, the way the prompt asks the model to answer.
 REPLIES = {
     "L085": {"rent": {"amount": 1450, "quote": "monthly installments of $1,450.00"},
-             **_fixed("Term to 12/01/2026", "2026-12-01", "terminate on 11/30/2027", "2027-11-30")},
+             **_fixed("Term from 12/01/2026", "2026-12-01", "terminate on 11/30/2027", "2027-11-30")},
     "L086": {"rent": {"amount": 1100, "quote": "monthly installments of $1,100.00"},
-             **_fixed("Term to Jan 1st 2027", "2027-01-01", "terminate on Dec 31st 2027", "2027-12-31")},
+             **_fixed("Term from Jan 1st 2027", "2027-01-01", "terminate on Dec 31st 2027", "2027-12-31")},
     "L089": {"rent": {"amount": 1525, "quote": "monthly installments of $1,525.00"},   # end date left blank
-             **_fixed("Term to 12/01/2026", "2026-12-01", "leased for a period of 1 year", None, 12)},
+             **_fixed("Term from 12/01/2026", "2026-12-01", "leased for a period of 1 year", None, 12)},
     "L092": {"rent": {"amount": 1100, "quote": "the monthly rent is reduced to $1,100.00"},  # addendum
-             **_fixed("Term to 12/15/2026", "2026-12-15", "terminate on 12/14/2027", "2027-12-14")},
+             **_fixed("Term from 12/15/2026", "2026-12-15", "terminate on 12/14/2027", "2027-12-14")},
     "L094": {"rent": {"amount": None, "quote": None},                                     # illegible
-             **_fixed("Term to 12/01/2026", "2026-12-01", "terminate on 11/30/2027", "2027-11-30")},
+             **_fixed("Term from 12/01/2026", "2026-12-01", "terminate on 11/30/2027", "2027-11-30")},
 }
 
 
@@ -116,7 +116,7 @@ def test_every_scan_keeps_its_terms_and_loses_every_name_and_address():
         body = body_for_model(text)
         name = text.split("Tenant: ", 1)[1].split(" (Tenant ID", 1)[0]
         assert name not in body and "Hollywood" not in body and "Lauderdale" not in body and "Lauderhill" not in body
-        assert "monthly installments of $" in body and "not received by the 3rd" in body and "Term to" in body
+        assert "monthly installments of $" in body and "not received by the 3rd" in body and "Term from" in body
         occupants = [ln for ln in text.splitlines() if ln[:3] in ("1. ", "2. ", "3. ", "4. ") and "  " in ln
                      and not ln.startswith(("1. Monthly",)) and "___" not in ln]
         for ln in occupants:
@@ -143,7 +143,7 @@ def test_an_addendum_sets_the_rent(store):
 def test_late_fee_as_a_percentage_of_rent():
     reply = {**REPLIES["L085"], "late_fee": {"amount": None, "percent_of_rent": 5, "quote": "5% of the rent"}}
     terms, _ = check_reply(reply, "monthly installments of $1,450.00 ... 5% of the rent ... " + LATE
-                           + " due on the 1st of each month Term to 12/01/2026 terminate on 11/30/2027")
+                           + " due on the 1st of each month Term from 12/01/2026 terminate on 11/30/2027")
     assert terms["late_fee"][0] == 72.5
 
 

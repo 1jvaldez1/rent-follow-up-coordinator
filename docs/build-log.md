@@ -145,3 +145,6 @@ Status: Done, In progress, Not started, Cut.
   a Leases tab in the workbench, and 25 tests.
   265 pass, 3 skipped. A first set of invented lease wordings was replaced by scans of the owner's form
   once Jonathan pointed to it. Next: Jonathan's evaluation run with the API.
+- First evaluation with Claude (V-35): rent, due day, grace and late fee right on all 96 leases; start
+  date 95%, end date 98%, all from the form's "Term to" wording. With the owner's permission the form
+  now says "Term from" (CH-39); scans rebuilt; evaluation to re-run with the same prompt.

@@ -11,10 +11,10 @@ Usage (needs a GenAI provider; see .env.example):
     python scripts/evaluate_leases.py --set scans              # only the 12 scans
 
 Writes:
-    eval/results/<date>_<model>_lease-v1.json and .md    per-field accuracy per set, errors, tokens, cost
-    eval/gate.json ("<model>|lease-v1" -> "leases")      on only if every field is at least 95% correct
+    eval/results/<date>_<model>_<prompt>.json and .md    per-field accuracy per set, errors, tokens, cost
+    eval/gate.json ("<model>|<prompt>" -> "leases")    on only if every field is at least 95% correct
                                                           over all leases evaluated (NFR-14)
-    eval/recordings/<model>_lease-v1.json                 with --record: responses for replay
+    eval/recordings/<model>_<prompt>.json                 with --record: responses for replay
 
 Nothing is written to a database: the evaluation only proposes and scores.
 """

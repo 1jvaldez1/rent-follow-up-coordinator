@@ -28,3 +28,8 @@ answers. Wording below is Jonathan's summary of what the owner said.
   day, rent is late if "not received by the 3rd", and rent is due on the 1st for every tenant. On Dec 2
   the owner said $50 plus $5 a day; and the discovery call said due dates vary between tenants. Ask:
   which late fee is current, and do some leases change the due day by hand?
+- Lease evaluation (2026-12-06): the form's "Term to <date>, and terminate on <date>" was read by the
+  model as two end dates. The owner agreed (through Jonathan, Dec 6) to change the form to "Term from
+  <date>, and terminate on <date>" (CH-39).
+- Jonathan's rule (2026-12-06), to confirm with the owner: a lease with wrong terms is reprinted and
+  signed again, never corrected by hand. Scan L088 is kept as a lease that broke this rule.
