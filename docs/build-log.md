@@ -131,3 +131,10 @@ Status: Done, In progress, Not started, Cut.
 - The owner's page now takes a decision from a list instead of a free note (CH-37); the workbench shows
   what he decided. Building it found that grace with no amount crashed the Case Engine (V-32). Fixed.
 - 240 pass, 3 skipped.
+
+### 2026-12-06 (early morning): README
+- Code frozen at 240 tests (all five Dec 5 commits pushed). README completed: setup, both screens,
+  GenAI with no key (recorded replies), the November 30 walkthrough with expected results, the demo
+  shortcut, extraction evaluation, repository layout, known limitations. Every number in the
+  walkthrough was checked by running its steps on the recorded replies. `.env.example` points the
+  replay option at the v2 recording.
