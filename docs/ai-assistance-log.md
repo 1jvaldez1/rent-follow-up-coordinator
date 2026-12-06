@@ -197,8 +197,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 
 ## B6 lease extraction (CH-38), 2026-12-06
 - **Decision:** mine: lease extraction is in scope. Same split as B7: the model reads, code computes.
-- **AI contribution:** `lease_extraction.py`, the prompt, the 12 varied leases and their answer key,
+- **AI contribution:** `lease_extraction.py`, the prompt, the 12 scans and their answer key,
   the evaluation script, the tests (and the mutation check). The AI caught one error in its own key
   (L086 grace 5 -> 6) before any test ran.
-- **To check by me:** the 12 varied leases and `answer_key_leases.csv` line by line.
+- **Correction by me:** the AI first wrote 12 leases with invented wordings; I pointed it to the owner's
+  lease form, and the set was rebuilt on it.
+- **To check by me:** the 12 scans and `answer_key_leases.csv` line by line.
 - **Reviewed by me:** _(date, what you checked or changed)_

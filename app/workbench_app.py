@@ -15,9 +15,11 @@ from pathlib import Path
 import streamlit as st
 
 from rent_coordinator.case_engine import CaseEngine
-from rent_coordinator.demo import ReviewPending, enter_labeled_candidates, load_november, outdated_data
+from rent_coordinator.demo import DATA, ReviewPending, enter_labeled_candidates, load_november, outdated_data
 from rent_coordinator.drafting import prepare_drafts
 from rent_coordinator.extraction import extract_pending, pending_cases
+from rent_coordinator.lease_extraction import extract_lease, lease_files, review_term
+from rent_coordinator.rent_roll import TERMS, confirmed_terms
 from rent_coordinator.message_intake import attach_by_hand, thread
 from rent_coordinator.payment_intake import match_by_hand
 from rent_coordinator.queues import daily_list, import_status, manual_queues
@@ -155,7 +157,8 @@ def act(fn, *args, **kwargs):
         st.error(f"Refused: {e}")
 
 
-tab_list, tab_case, tab_queues, tab_audit = st.tabs(["Daily list", "Case", "Manual queues", "Audit log"])
+tab_list, tab_case, tab_queues, tab_leases, tab_audit = st.tabs(
+    ["Daily list", "Case", "Manual queues", "Leases", "Audit log"])
 
 # ------------------------------------------------------------------ daily list (E7)
 with tab_list:
@@ -299,6 +302,67 @@ with tab_queues:
                 target = st.selectbox("Attach to lease", leases, key=f"qm-{q['id']}")
                 if st.button("Attach message", key=f"qmb-{q['id']}"):
                     act(attach_by_hand, store, user, q["message_id"], target)
+
+# ------------------------------------------------------------------ leases (E1 lease intake, B6)
+TERM_LABEL = {"rent": "Rent", "due_day": "Due day", "grace_days": "Grace days", "late_fee": "Late fee",
+              "start_date": "Start date", "end_date": "End date"}
+with tab_leases:
+    st.caption("A new lease: GenAI proposes the six rent terms, each with the words of the lease it came from. "
+               "Nothing is used until a person confirms all six (C2). The tenant's name and IDs are not sent.")
+    files = lease_files(DATA)
+    if not files:
+        st.info("No lease files in data/synthetic/lease_scans.")
+    else:
+        source = st.selectbox("Lease file", [s for s, _ in files], key="lease-file")
+        path = dict(files)[source]
+        text = path.read_text(encoding="utf-8")
+        lid = next((ln.split(":", 1)[1].strip() for ln in text.splitlines() if ln.startswith("Lease ID:")), None)
+        left, right = st.columns([1, 1])
+        with left:
+            st.markdown("**Lease**")
+            st.text(text)
+        with right:
+            if lid and store.get("lease", lid) is None:
+                if st.button("Extract terms (GenAI)", key="lease-extract"):
+                    with st.spinner("Reading the lease..."):
+                        rep = extract_lease(store, None, path, source)
+                    if rep.outage:
+                        st.warning(f"GenAI service unavailable: {rep.outage}. Nothing was written.")
+                    elif rep.gated_off:
+                        st.info("Lease extraction is off for this model until it passes the evaluation (C8). "
+                                "Run scripts/evaluate_leases.py.")
+                    elif rep.refused:
+                        st.error(f"Refused: {rep.refused}. Nothing was written.")
+                    else:
+                        st.success(f"{lid} registered. {len(rep.proposed)} term(s) proposed for review"
+                                   + (f"; {len(rep.problems)} to enter by hand." if rep.problems else "."))
+                        st.session_state[f"lease-problems-{lid}"] = rep.problems
+            if lid and store.get("lease", lid) is not None:
+                problems = st.session_state.get(f"lease-problems-{lid}", {})
+                for t in TERMS:
+                    rec = store.get("rent_term", f"{lid}:{t}")
+                    st.markdown(esc(f"**{TERM_LABEL[t]}:** " + (
+                        f"{rec.body['value']} · {rec.status}" if rec else "not proposed")))
+                    if rec and rec.body.get("source", {}).get("quote"):
+                        st.caption(esc(f"From the lease: \"{rec.body['source']['quote']}\""))
+                    elif rec is None and problems.get(t):
+                        st.caption(esc(f"Why: {problems[t]}"))
+                    if rec is not None and rec.status == "Candidate":
+                        c1, c2, c3 = st.columns([1, 2, 1])
+                        if c1.button("Confirm", key=f"lt-ok-{lid}-{t}"):
+                            act(review_term, store, user, lid, t, "confirm")
+                        fixed = c2.text_input("Correct value", key=f"lt-v-{lid}-{t}", label_visibility="collapsed",
+                                              placeholder="Correct value")
+                        if c3.button("Correct", key=f"lt-fix-{lid}-{t}", disabled=not fixed):
+                            act(review_term, store, user, lid, t, "correct", fixed)
+                    elif rec is None:
+                        c2, c3 = st.columns([3, 1])
+                        entered = c2.text_input("Value", key=f"lt-e-{lid}-{t}", label_visibility="collapsed",
+                                                placeholder="Enter from the lease")
+                        if c3.button("Enter", key=f"lt-in-{lid}-{t}", disabled=not entered):
+                            act(review_term, store, user, lid, t, "enter", entered)
+                if confirmed_terms(store, lid) is not None:
+                    st.success(f"All six terms confirmed. {lid} gets a case for each month from its start date (R1).")
 
 # ------------------------------------------------------------------ audit
 with tab_audit:

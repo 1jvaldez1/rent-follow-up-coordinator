@@ -13,8 +13,14 @@ exact words. Code does the arithmetic and the checks:
   - a late fee stated as a percentage of rent;
   - every quote must appear in the lease, or that term is not proposed (a person enters it).
 
-Privacy (NFR-01, C11): the cover lines (lease ID, unit, tenant name and ID, language) are read by
-code and never sent to the model. Only the body of the lease is sent.
+The leases are scans of the owner's one lease form, filled in by hand (Assignment 1: "every lease
+comes from one template"). The form prints the due day (the 1st), the late day (rent not received by
+the 3rd) and the late fee ($45.00); rent, dates and occupants are filled in. Variation comes from the
+fill-ins and the scan: handwriting, corrections, an addendum, scan noise, an unreadable field.
+
+Privacy (NFR-01, C11): the scan cover sheet (lease ID, unit, tenant name and ID, language) is read by
+code and never sent. Because the form is fixed, code can also blank the tenant's name, the property
+address and the occupants' names in the body before it is sent.
 
 Any change to SYSTEM, SCHEMA or body_for_model() is a new prompt: raise PROMPT_VERSION and
 re-run scripts/evaluate_leases.py. The gate (C8) only turns lease extraction on for an evaluated
@@ -39,26 +45,29 @@ PROMPT_VERSION = "lease-v1"
 GATE_SCOPE = "leases"          # the gate entry for lease extraction (one entry, all languages)
 E1 = Actor("E1")
 
-SYSTEM = """You read one residential lease, in English or Spanish, and report six rent terms exactly as \
-the lease states them. A person checks every value against the lease before it is used. Reporting a value \
+SYSTEM = """You read the text of one scanned residential lease (a printed form filled in by hand) and \
+report six rent terms exactly as the lease states them. A person checks every value against the lease before it is used. Reporting a value \
 the lease does not state is worse than leaving it out: when a term is not stated, give null.
 
 For every term give "quote": the shortest exact words copied from the lease that state it (same spelling, \
 same numbers, same language). Do not translate or reword the quote.
 
 Terms:
-- rent: the monthly rent in dollars as a number. If an addendum or later clause replaces the rent, give the \
-rent that applies. Not a deposit, not a fee, not a yearly total.
+- rent: the monthly rent in dollars as a number. Not a yearly total, a deposit, a fee or a rent increase. \
+If an addendum or a handwritten note replaces the rent, give the rent that applies. The text comes from a \
+scan: read obvious scan errors as meant (the letter O for a zero, a space inside a number), but if a value \
+is marked [illegible] or cannot be read, give null.
 - due_day: the day of the month rent is due, as a number ("the first" = 1, "el día primero" = 1).
 - grace: give EITHER "days" when the lease states a number of grace days ("a grace period of five days" = 5), \
 OR "late_from_day": the first day of the month on which rent counts as late ("not received before day 18 \
 is late" = 18; "late if not paid by the end of the 10th" = 11; "received after the 20th is late" = 21). \
 Do not compute anything else. The other one is null.
 - late_fee: EITHER "amount" in dollars, OR "percent_of_rent" when the fee is a percentage of the rent. Only \
-the fee for late rent, not other fees. If the lease states no late fee, both are null and quote is null.
+the first fee for late rent: not a daily amount added after it, not other fees. If the lease states no late \
+fee, both are null and quote is null.
 - start_date: the first day of the lease as YYYY-MM-DD.
-- end: EITHER "date" (the last day, YYYY-MM-DD) OR "months" when the lease states its length in months \
-instead of an end date. The other one is null.
+- end: EITHER "date" (the last day, YYYY-MM-DD) OR "months" when the lease gives no end date but states its \
+length ("1 yr", "a period of 1 year" = 12). The other one is null.
 
 Example (invented): "This lease runs for six (6) months beginning March 1, 2027. Rent is $900.00, due on \
 the 3rd. Rent paid after the 7th is late. Late charge: $25." gives rent 900 (quote "$900.00"), due_day 3 \
@@ -89,7 +98,7 @@ SCHEMA = {
     "required": ["rent", "due_day", "grace", "late_fee", "start_date", "end"],
 }
 
-COVER = re.compile(r"^(Lease ID|Premises|Tenant|Landlord|Language):", re.IGNORECASE)
+COVER = re.compile(r"^(SCAN COVER SHEET\b|(Lease ID|Premises|Tenant|Landlord|Language):)", re.IGNORECASE)
 
 
 # --------------------------------------------------------------------------- the lease file
@@ -104,8 +113,16 @@ def parse_cover(text: str) -> dict:
 
 
 def body_for_model(text: str) -> str:
-    """The lease without its cover lines: no tenant name, tenant ID or unit is sent (NFR-01, C11)."""
-    return "\n".join(line for line in text.splitlines() if not COVER.match(line.strip())).strip()
+    """The lease as sent to the model: no cover sheet, and the tenant's name, the property address and
+    the occupants' names blanked (NFR-01, C11). The form's fixed wording anchors each blank."""
+    name = re.search(r"^Tenant:\s*(.+?)\s*\(Tenant ID", text, re.MULTILINE)
+    body = "\n".join(line for line in text.splitlines() if not COVER.match(line.strip())).strip()
+    body = re.sub(r"(referred to as LANDLORD, and ).+?(, referred to as TENANT)", r"\1[TENANT]\2", body)
+    body = re.sub(r"(This property located at ).+?(, is to be leased)", r"\1[ADDRESS]\2", body)
+    body = re.sub(r"^(\d\. )(?!_)\S.*?(\s{2,}\S+)$", r"\1[OCCUPANT]\2", body, flags=re.MULTILINE)
+    if name:
+        body = body.replace(name.group(1), "[TENANT]")
+    return body
 
 
 def _norm(s: str) -> str:
@@ -334,8 +351,8 @@ def review_term(store: Store, user: User, lease_id: str, term: str, action: str,
 
 def lease_files(data_dir: Path) -> list[tuple[str, Path]]:
     """Lease files that can be brought in through lease intake: (source_file, path)."""
-    folder = data_dir / "leases_varied"
-    return [(f"leases_varied/{p.name}", p) for p in sorted(folder.glob("L*.txt"))] if folder.exists() else []
+    folder = data_dir / "lease_scans"
+    return [(f"lease_scans/{p.name}", p) for p in sorted(folder.glob("L*.txt"))] if folder.exists() else []
 
 
 # --------------------------------------------------------------------------- evaluation (NFR-14)

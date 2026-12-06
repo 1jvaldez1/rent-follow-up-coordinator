@@ -20,7 +20,7 @@ Python 3.11 or later. On Windows (PowerShell):
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev,ui,llm]"
-pytest                      # 240 passed, 3 skipped (recordings of older prompt versions)
+pytest                      # 265 passed, 3 skipped (recordings of older prompt versions)
 ```
 
 On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`. Tests never call a
@@ -77,6 +77,13 @@ The demo date is 2026-11-30 (the **As of** / **Day** box on each screen).
    press **Import payments**: 2 matched, 1 already imported (skipped). Refresh the owner's page:
    L066 and L062 are paid in full, and their open flags say so.
 
+**A new lease (GenAI lease extraction):** in the workbench's **Leases** tab, choose a scan from
+`data/synthetic/lease_scans/` (the owner's lease form, filled in by hand) and press **Extract terms
+(GenAI)**. Each of the six rent terms appears with the words of the lease it came from; confirm or
+correct each one. Once all six are confirmed, the lease gets a case for every month from its start
+date. The tenant's name, address and occupants are blanked before the text is sent. With no key, also
+set `$env:LLM_LEASE_RECORDING="eval\recordings\claude-haiku-5-5_lease-v1.json"`.
+
 **Shortcut:** instead of steps 1 and 2, press **Demo: enter the labeled candidates**. It enters the
 62 hand-labeled candidates through the normal manual entry, tagged as coming from the answer key.
 After step 3 the owner's page shows 6 to decide and 11 broken promises. It refuses after Extract
@@ -86,6 +93,7 @@ After step 3 the owner's page shows 6 to decide and 11 broken promises. It refus
 
 ```powershell
 py scripts\evaluate_extraction.py --record                            # Haiku, about $0.02
+py scripts\evaluate_leases.py --record                                # lease extraction, 96 leases
 py scripts\evaluate_extraction.py --record --model claude-sonnet-5-5  # about $0.28
 py scripts\rescore.py eval\recordings\claude-haiku-5-5_extract-v2.json # offline, no key
 py scripts\outage_test.py                                             # NFR-16: works with GenAI down

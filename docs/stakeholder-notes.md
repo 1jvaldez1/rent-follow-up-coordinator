@@ -24,3 +24,7 @@ answers. Wording below is Jonathan's summary of what the owner said.
   the rent is paid? Today it raises a flag only on an unpaid case (found 2026-12-05).
 - If a tenant breaks a promise but pays in full before anyone runs the follow-up, should it still count
   against them? Today a paid case raises no flag (found 2026-12-05).
+- From the owner's lease form (2026-12-06): the late fee printed on the form is **$45.00** plus $5.00 a
+  day, rent is late if "not received by the 3rd", and rent is due on the 1st for every tenant. On Dec 2
+  the owner said $50 plus $5 a day; and the discovery call said due dates vary between tenants. Ask:
+  which late fee is current, and do some leases change the due day by hand?

@@ -1,13 +1,14 @@
 """Evaluate GenAI lease extraction (B6, NFR-14, gate C8).
 
 Runs lease extraction on every lease with an answer key and scores each of the six rent terms:
-    template set   data/synthetic/leases/L001-L084.txt   key: rent_roll.csv (one template, 84 leases)
-    varied set     data/synthetic/leases_varied/          key: answer_key_leases.csv (12 hand-written leases)
+    template set   data/synthetic/leases/L001-L084.txt   key: rent_roll.csv (84 generated leases, typed)
+    scans          data/synthetic/lease_scans/            key: answer_key_leases.csv (12 scans of the owner's
+                                                          lease form, filled in by hand)
 
 Usage (needs a GenAI provider; see .env.example):
     python scripts/evaluate_leases.py --record                 # also save responses for replay
     python scripts/evaluate_leases.py --model claude-sonnet-5-5
-    python scripts/evaluate_leases.py --set varied             # only the 12 varied leases
+    python scripts/evaluate_leases.py --set scans              # only the 12 scans
 
 Writes:
     eval/results/<date>_<model>_lease-v1.json and .md    per-field accuracy per set, errors, tokens, cost
@@ -49,8 +50,8 @@ def answer_keys() -> dict[str, dict]:
     sets = {}
     with (DATA / "rent_roll.csv").open(encoding="utf-8") as f:
         sets["template"] = {r["lease_id"]: r for r in csv.DictReader(f)}
-    with (DATA / "leases_varied" / "answer_key_leases.csv").open(encoding="utf-8") as f:
-        sets["varied"] = {r["lease_id"]: r for r in csv.DictReader(f)}
+    with (DATA / "lease_scans" / "answer_key_leases.csv").open(encoding="utf-8") as f:
+        sets["scans"] = {r["lease_id"]: r for r in csv.DictReader(f)}
     return sets
 
 
@@ -59,7 +60,7 @@ def main() -> int:
     ap.add_argument("--model", help="override ANTHROPIC_MODEL (or OLLAMA_MODEL with LLM_PROVIDER=ollama)")
     ap.add_argument("--record", action="store_true", help="save responses to eval/recordings for offline replay")
     ap.add_argument("--no-gate", action="store_true", help="do not update eval/gate.json")
-    ap.add_argument("--set", choices=["template", "varied", "both"], default="both")
+    ap.add_argument("--set", choices=["template", "scans", "both"], default="both")
     args = ap.parse_args()
 
     llm._load_dotenv()

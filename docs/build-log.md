@@ -141,5 +141,7 @@ Status: Done, In progress, Not started, Cut.
 
 ### 2026-12-06 (afternoon): B6 lease extraction
 - Jonathan decided lease extraction is in scope after all (CH-38). Built `lease_extraction.py` (E1,
-  prompt `lease-v1`), 12 varied leases with an answer key, `scripts/evaluate_leases.py`, and 20 tests.
-  260 pass, 3 skipped. Next: Jonathan's evaluation run with the API, then lease intake on the workbench.
+  prompt `lease-v1`), 12 scans of the owner's lease form with an answer key, `scripts/evaluate_leases.py`,
+  a Leases tab in the workbench, and 25 tests.
+  265 pass, 3 skipped. A first set of invented lease wordings was replaced by scans of the owner's form
+  once Jonathan pointed to it. Next: Jonathan's evaluation run with the API.
