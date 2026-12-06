@@ -124,3 +124,10 @@ Status: Done, In progress, Not started, Cut.
 - The dry run found that the owner page told John "It has not come in" after L066 had paid; wording fixed
   (V-29).
 - 228 pass, 3 skipped. Hand check of the upload on the screen pending.
+
+### 2026-12-05 (night): demo dry run fixes
+- Jonathan's dry run lost L062's broken promise when the engine ran between confirmations: an escalated
+  case flagged new conflicts but not new broken promises (V-31). Fixed.
+- The owner's page now takes a decision from a list instead of a free note (CH-37); the workbench shows
+  what he decided. Building it found that grace with no amount crashed the Case Engine (V-32). Fixed.
+- 240 pass, 3 skipped.

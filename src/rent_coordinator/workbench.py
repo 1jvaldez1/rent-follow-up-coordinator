@@ -157,3 +157,36 @@ def upload_payments(store: Store, filename: str, data: bytes, as_of: date):
     CaseEngine(store).run(as_of)
     prepare_drafts(store, as_of)
     return report
+
+
+# ------------------------------------------------------------- the owner decides from his page
+
+def _resolution_text(dtype: str, note: str, amount: Optional[float], when: Optional[str]) -> str:
+    text = dtype[0].upper() + dtype[1:]
+    if when:
+        d = date.fromisoformat(when)
+        day = f"{d:%b} {d.day}"
+        text += f": ${amount:,.0f} by {day}" if dtype == "payment plan" and amount else f" until {day}"
+    if note:
+        text += f": {note}" if not (dtype == "payment plan" and amount and when) else f". {note}"
+    return text
+
+
+def decide_on_flag(store: Store, user: User, flag_id: str, dtype: str, note: str = "",
+                   amount: Optional[float] = None, when: Optional[str] = None,
+                   as_of: Optional[date] = None) -> str:
+    """The owner answers a flag with a decision (FR-15): the decision is recorded on the flag's case,
+    the flag is resolved with that decision as its resolution, and the Case Engine runs so the case
+    follows it (grace or a plan -> Promised, close -> Closed). Owner only (C4); a refused or
+    incomplete decision writes nothing. Returns the decision ID."""
+    from .case_engine import CaseEngine
+    from .drafting import prepare_drafts
+    flag = store.get("flag", flag_id)
+    if flag is None or flag.status != "Open":
+        raise ValueError(f"{flag_id} is not an open flag")
+    did = record_decision(store, user, flag.body["case_id"], dtype, note, amount, when)
+    resolve_flag(store, user, flag_id, _resolution_text(dtype, note, amount, when))
+    if as_of is not None:
+        CaseEngine(store).run(as_of)
+        prepare_drafts(store, as_of)
+    return did

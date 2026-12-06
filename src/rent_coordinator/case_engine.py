@@ -217,7 +217,9 @@ class CaseEngine:
             return "Closed", {"closed_by_decision": True}            # Escalated -> Closed by the owner
         promise = None
         if decision and decision.get("type") in ("grace", "payment plan") and decision.get("date"):
-            promise = {"amount": decision.get("amount", balance), "date": decision["date"],
+            # No amount given (the form sends none) means the whole balance; .get("amount", balance)
+            # returned None when the key was there but empty, and the run crashed (V-32).
+            promise = {"amount": decision.get("amount") or balance, "date": decision["date"],
                        "made_on": decision.get("time", "")[:10], "source": f"decision:{decision.get('time', '')}"}
         active = self._promises(p["case_id"])
         if active and promise is None:
@@ -279,24 +281,15 @@ class CaseEngine:
         if status == "Closed":
             return 0
         conflicts = self._conflicts(cid, body, lease, as_of)
-        if status == "Escalated":
-            # Already with the owner: a new conflict is still flagged (FR-13), the case is not rewritten.
-            return self._raise_flags(cid, [r for r in conflicts if self.store.get("flag", f"F-{cid}-{r[0]}") is None])
-        reasons = []                                   # (flag code, source links, message, facts)
         current = self.store.get("case", cid)
-        broken = current.body.get("broken_promises", []) if current else []
-        if len(broken) >= self.settings.broken_promise_limit:
-            promise = body.get("active_promise") or {}
-            for source in broken:                      # one flag per broken promise or plan
-                what = "Payment plan" if source.startswith("decision:") else "Promise"
-                facts = {"what": "plan" if what == "Payment plan" else "promise"}
-                if source == promise.get("source"):
-                    msg = (f"{what} of ${promise.get('amount', 0):,.0f} for {promise.get('date', '?')} not kept. "
-                           "Owner decides the next step.")
-                    facts.update(amount=promise.get("amount"), date=promise.get("date"))
-                else:
-                    msg = f"{what} ({source}) not kept. Owner decides the next step."
-                reasons.append((f"broken-{source}", [source], msg, facts))
+        broken = self._broken_reasons(current, body)
+        if status == "Escalated":
+            # Already with the owner: a new conflict (FR-13) or a promise broken since is still
+            # flagged; the case is not rewritten. (Found Dec 5: a promise confirmed after a conflict
+            # escalated the case was never flagged, so the order of clicks changed the owner's page.)
+            return self._raise_flags(cid, [r for r in conflicts + broken
+                                           if self.store.get("flag", f"F-{cid}-{r[0]}") is None])
+        reasons = list(broken)                         # (flag code, source links, message, facts)
         days = (as_of - _d(body["late_on"])).days
         if days >= self.settings.days_overdue_threshold:
             reasons.append(("days_overdue", [cid],
@@ -323,6 +316,25 @@ class CaseEngine:
                          dict(current.body, escalation_reasons=[r[2] for r in reasons],
                               escalated_at=self.store.clock().isoformat(timespec="seconds")))
         return raised
+
+    def _broken_reasons(self, current, body: dict) -> list:
+        """R7: one flag reason per broken promise or plan, once the limit is reached."""
+        broken = current.body.get("broken_promises", []) if current else []
+        if len(broken) < self.settings.broken_promise_limit:
+            return []
+        reasons = []
+        promise = body.get("active_promise") or {}
+        for source in broken:
+            what = "Payment plan" if source.startswith("decision:") else "Promise"
+            facts = {"what": "plan" if what == "Payment plan" else "promise"}
+            if source == promise.get("source"):
+                msg = (f"{what} of ${promise.get('amount', 0):,.0f} for {promise.get('date', '?')} not kept. "
+                       "Owner decides the next step.")
+                facts.update(amount=promise.get("amount"), date=promise.get("date"))
+            else:
+                msg = f"{what} ({source}) not kept. Owner decides the next step."
+            reasons.append((f"broken-{source}", [source], msg, facts))
+        return reasons
 
     def _raise_flags(self, cid: str, reasons: list) -> int:
         raised = 0

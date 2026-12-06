@@ -22,3 +22,5 @@ answers. Wording below is Jonathan's summary of what the owner said.
 - Whether a partial payment should pause the daily fee (currently it does not).
 - Should a tenant's mention of a dispute, repair, hardship or legal matter reach the owner even when
   the rent is paid? Today it raises a flag only on an unpaid case (found 2026-12-05).
+- If a tenant breaks a promise but pays in full before anyone runs the follow-up, should it still count
+  against them? Today a paid case raises no flag (found 2026-12-05).

@@ -19,7 +19,7 @@ import streamlit as st
 from rent_coordinator.demo import outdated_data
 from rent_coordinator.owner_view import owner_day
 from rent_coordinator.store import Store, User
-from rent_coordinator.workbench import approve_draft, mark_sent, resolve_flag
+from rent_coordinator.workbench import DECISION_TYPES, approve_draft, decide_on_flag, mark_sent
 
 DB = Path(os.environ.get("RFC_DB", "rent_coordinator_demo.db"))
 OWNER = User("owner", "owner")
@@ -55,6 +55,25 @@ def act(fn, *args, **kwargs):
         st.rerun()
     except Exception as e:  # noqa: BLE001 - show any refusal to the owner
         st.error(str(e))
+
+
+def decision_form(flag_id: str) -> None:
+    """The owner's answer to one flag: a decision the Case Engine acts on (grace or a plan moves
+    the case to Promised, close closes it), or a note. Recorded as his, with the flag resolved."""
+    dtype = st.selectbox("Decision", DECISION_TYPES, key=f"t-{flag_id}", index=None,
+                         placeholder="Choose what to do", format_func=lambda t: t[0].upper() + t[1:])
+    when = amount = None
+    if dtype in ("grace", "payment plan"):
+        when = st.date_input("Until" if dtype == "grace" else "Pay by", value=None, key=f"w-{flag_id}")
+    if dtype == "payment plan":
+        amount = st.number_input("Amount (blank = the whole balance)", min_value=0.0, step=25.0,
+                                 value=None, key=f"m-{flag_id}")
+    note = st.text_input("Note", key=f"n-{flag_id}")
+    ready = dtype is not None and (when is not None or dtype not in ("grace", "payment plan")) \
+        and (dtype != "note" or bool(note))
+    if st.button("Done", key=f"r-{flag_id}", disabled=not ready):
+        act(decide_on_flag, store, OWNER, flag_id, dtype, note, amount or None,
+            when.isoformat() if when else None, as_of)
 
 
 as_of = st.sidebar.date_input("Day", value=date(2026, 11, 30), key="as_of")
@@ -102,9 +121,7 @@ for line in day.decide:
             st.markdown(esc(item["plain"]))
             with st.expander("Details"):
                 st.caption(esc(item["message"]))
-            note = st.text_input("What did you decide?", key=f"n-{item['flag_id']}")
-            if st.button("Done", key=f"r-{item['flag_id']}", disabled=not note):
-                act(resolve_flag, store, OWNER, item["flag_id"], note)
+            decision_form(item["flag_id"])
 
 # ------------------------------------------------------------------ 2. broken promises
 st.subheader(f"2 · Broken promises ({len(day.broken_promises)})")
@@ -117,9 +134,7 @@ for line in day.broken_promises:
             st.markdown(esc(item["plain"]))
             with st.expander("Details"):
                 st.caption(esc(item["message"]))
-            note = st.text_input("Next step", key=f"n-{item['flag_id']}")
-            if st.button("Done", key=f"r-{item['flag_id']}", disabled=not note):
-                act(resolve_flag, store, OWNER, item["flag_id"], note)
+            decision_form(item["flag_id"])
 
 if day.promises_today:
     st.subheader(f"Promised for today ({len(day.promises_today)})")

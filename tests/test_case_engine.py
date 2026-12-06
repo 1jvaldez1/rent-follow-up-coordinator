@@ -400,3 +400,17 @@ def test_fee_decisions_do_not_change_the_case_state(store):
     record_decision(store, OWNER, "C-L900-2026-11", "waive late fee", note="good tenant, first time")
     CaseEngine(store).run(date(2026, 11, 10))
     assert store.get("case", "C-L900-2026-11").status == "Late"
+
+
+def test_grace_without_an_amount_means_the_whole_balance(november):
+    """Found Dec 5: the workbench form records grace with no amount (amount None), and the next
+    Case Engine run crashed (TypeError) because None was taken as the promised amount."""
+    from rent_coordinator.workbench import record_decision
+    store, _ = november
+    CaseEngine(store).run(AS_OF)
+    cid = "C-L066-2026-11"
+    balance = store.get("case", cid).body["balance"]
+    record_decision(store, OWNER, cid, "grace", when="2026-12-10")
+    CaseEngine(store).run(AS_OF)
+    case = store.get("case", cid)
+    assert case.status == "Promised" and case.body["active_promise"]["amount"] == balance

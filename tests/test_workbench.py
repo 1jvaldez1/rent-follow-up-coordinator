@@ -286,3 +286,25 @@ def test_screen_escapes_dollar_signs_in_flags_candidates_and_drafts(tmp_path, mo
     shown = [m.value for m in at.markdown] + [c.value for c in at.caption]
     assert any(r"\$600" in v and r"\$525" in v for v in shown)                # the conflict flag
     assert not [v for v in shown if "$" in v.replace(r"\$", "")]
+
+
+def test_screen_shows_what_the_owner_decided_on_a_resolved_flag(tmp_path, monkeypatch):
+    """Dec 5: the owner resolves flags on his own page; staff working the case in the workbench
+    could see that a flag was Resolved, but not what he decided."""
+    from .test_drafting import confirm_from_key
+    from rent_coordinator.demo import OWNER
+    from rent_coordinator.workbench import resolve_flag
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    s = Store(str(tmp_path / "demo.db"))
+    load_november(s)
+    confirm_from_key(s, "EN02", "payment claim")
+    CaseEngine(s).run(AS_OF)
+    flag = next(f for f in s.all("flag", status="Open") if f.body["case_id"] == "C-L062-2026-11")
+    resolve_flag(s, OWNER, flag.rid, "Called her: the $75 was a bank fee. Accept $525.")
+    s.close()
+    at = testing.AppTest.from_file(str(ROOT / "app" / "workbench_app.py"), default_timeout=60)
+    at.run()
+    next(sb for sb in at.selectbox if sb.label == "Case").set_value("C-L062-2026-11").run()
+    assert not at.exception
+    assert any(c.value == r"Owner decided: Called her: the \$75 was a bank fee. Accept \$525." for c in at.caption)

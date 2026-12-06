@@ -281,3 +281,124 @@ def test_broken_promise_sentence_stays_true_after_the_tenant_pays(nov, tmp_path)
     assert nov.get("case", "C-L066-2026-11").status == "Closed"
     assert _plain(owner_day(nov, AS_OF), "L066", "broken") == [
         "L066 promised $1,750 by Nov 20 and did not pay by then. Since paid in full."]
+
+
+# ----------------------------------------------------- the order of clicks must not change what the owner sees
+
+@pytest.mark.parametrize("run_between", [False, True])
+def test_promise_broken_on_an_escalated_case_still_reaches_the_owner(nov, run_between):
+    """Found in the Dec 5 dry run: confirm L062's payment claim, run the Case Engine (the conflict
+    escalates the case), then confirm her promise and run again: no broken promise for the owner.
+    Confirming both before the first run showed it. Same facts, same page, whatever the order."""
+    confirm_from_key(nov, "EN02", "payment claim")
+    if run_between:
+        CaseEngine(nov).run(AS_OF)
+        assert nov.get("case", "C-L062-2026-11").status == "Escalated"
+    confirm_from_key(nov, "EN02", "firm promise")
+    CaseEngine(nov).run(AS_OF)
+    assert _plain(owner_day(nov, AS_OF), "L062", "broken") == ["L062 promised $600 by Nov 25 and did not pay by then."]
+    assert nov.get("case", "C-L062-2026-11").body["broken_promises"]       # counted for R7 too
+
+
+# ----------------------------------------------------- the owner decides from his page (Dec 5)
+
+def _l062_broken_flag(nov):
+    confirm_from_key(nov, "EN02", "firm promise")
+    CaseEngine(nov).run(AS_OF)
+    return next(f.rid for f in nov.all("flag", status="Open")
+                if f.body["case_id"] == "C-L062-2026-11" and f.body["reason"] == "broken")
+
+
+def test_owner_grants_grace_from_his_page_and_the_case_follows(nov):
+    from rent_coordinator.workbench import decide_on_flag
+    fid = _l062_broken_flag(nov)
+    decide_on_flag(nov, OWNER, fid, "grace", note="Lost hours at work", when="2026-12-10", as_of=AS_OF)
+    case = nov.get("case", "C-L062-2026-11")
+    assert case.status == "Promised" and case.body["follow_up_date"] == "2026-12-10"
+    flag = nov.get("flag", fid)
+    assert flag.status == "Resolved" and flag.body["resolution"] == "Grace until Dec 10: Lost hours at work"
+    d = [d for d in nov.all("decision") if d.body["case_id"] == "C-L062-2026-11"]
+    assert len(d) == 1 and d[0].body["user"] == OWNER.name and d[0].body["type"] == "grace"
+
+
+def test_payment_plan_records_the_amount_and_date(nov):
+    from rent_coordinator.workbench import decide_on_flag
+    fid = _l062_broken_flag(nov)
+    decide_on_flag(nov, OWNER, fid, "payment plan", amount=300, when="2026-12-05", as_of=AS_OF)
+    assert nov.get("flag", fid).body["resolution"] == "Payment plan: $300 by Dec 5"
+    case = nov.get("case", "C-L062-2026-11")
+    assert case.status == "Promised" and case.body["active_promise"]["amount"] == 300
+
+
+def test_a_note_resolves_the_flag_and_leaves_the_case_alone(nov):
+    from rent_coordinator.workbench import decide_on_flag
+    fid = _l062_broken_flag(nov)
+    before = nov.get("case", "C-L062-2026-11")
+    decide_on_flag(nov, OWNER, fid, "note", note="Will call her Monday", as_of=AS_OF)
+    assert nov.get("flag", fid).body["resolution"] == "Note: Will call her Monday"
+    after = nov.get("case", "C-L062-2026-11")
+    assert (after.status, after.body["balance"]) == (before.status, before.body["balance"])
+
+
+def test_grace_without_a_date_is_refused_and_writes_nothing(nov):
+    from rent_coordinator.workbench import decide_on_flag
+    fid = _l062_broken_flag(nov)
+    before = len(nov.audit())
+    with pytest.raises(ValueError, match="date"):
+        decide_on_flag(nov, OWNER, fid, "grace", as_of=AS_OF)
+    assert len(nov.audit()) == before and nov.get("flag", fid).status == "Open"
+
+
+def test_staff_cannot_decide(nov):
+    from rent_coordinator.workbench import NotAllowed, decide_on_flag
+    fid = _l062_broken_flag(nov)
+    with pytest.raises(NotAllowed):
+        decide_on_flag(nov, REVIEWER, fid, "close", as_of=AS_OF)
+    assert nov.get("flag", fid).status == "Open" and not nov.all("decision")
+
+
+def test_screen_decision_form(tmp_path, monkeypatch):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    from rent_coordinator.store import Store
+    s = Store(str(tmp_path / "demo.db"))
+    load_november(s)
+    fid = _l062_broken_flag(s)
+    s.close()
+    at = testing.AppTest.from_file(str(ROOT / "app" / "owner_app.py"), default_timeout=60)
+    at.run()
+    at.selectbox(key=f"t-{fid}").set_value("grace").run()
+    at.date_input(key=f"w-{fid}").set_value(date(2026, 12, 10)).run()
+    at.button(key=f"r-{fid}").click().run()
+    assert not at.exception
+    s = Store(str(tmp_path / "demo.db"))
+    assert s.get("case", "C-L062-2026-11").status == "Promised"
+    assert s.get("flag", fid).status == "Resolved"
+
+
+def test_a_flag_is_decided_once(nov):
+    from rent_coordinator.workbench import decide_on_flag
+    fid = _l062_broken_flag(nov)
+    decide_on_flag(nov, OWNER, fid, "close", as_of=AS_OF)
+    with pytest.raises(ValueError, match="not an open flag"):
+        decide_on_flag(nov, OWNER, fid, "grace", when="2026-12-10", as_of=AS_OF)
+    assert len(nov.all("decision")) == 1
+
+
+def test_screen_done_waits_for_a_complete_decision(tmp_path, monkeypatch):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    monkeypatch.setenv("RFC_DB", str(tmp_path / "demo.db"))
+    from rent_coordinator.store import Store
+    s = Store(str(tmp_path / "demo.db"))
+    load_november(s)
+    fid = _l062_broken_flag(s)
+    s.close()
+    at = testing.AppTest.from_file(str(ROOT / "app" / "owner_app.py"), default_timeout=60)
+    at.run()
+    assert at.button(key=f"r-{fid}").disabled                         # nothing chosen
+    at.selectbox(key=f"t-{fid}").set_value("grace").run()
+    assert at.button(key=f"r-{fid}").disabled                         # grace needs a date
+    at.date_input(key=f"w-{fid}").set_value(date(2026, 12, 10)).run()
+    assert not at.button(key=f"r-{fid}").disabled
+    at.selectbox(key=f"t-{fid}").set_value("note").run()
+    assert at.button(key=f"r-{fid}").disabled                         # a note needs words

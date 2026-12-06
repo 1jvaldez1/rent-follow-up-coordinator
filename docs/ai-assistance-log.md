@@ -186,3 +186,11 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   uploader on the screen, the demo file and tests (failing first). The AI's dry run found its own
   sentence from earlier today was wrong once the tenant paid (V-29).
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## Dry-run fixes and the owner's decision form (V-31 to V-33, CH-37), 2026-12-05
+- **Found by:** me (the missing L062 broken promise in the dry run). Decision mine: a list of decisions
+  on John's page rather than letting staff record them for him.
+- **AI contribution:** the reproduction across click orders, the engine fix, `decide_on_flag` and the form,
+  the workbench line showing his decision, the tests (failing first). Building the form exposed the
+  grace-without-amount crash (V-32).
+- **Reviewed by me:** _(date, what you checked or changed)_

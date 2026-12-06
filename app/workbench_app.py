@@ -237,6 +237,8 @@ with tab_case:
         st.markdown("**Flags**")
         for f in [f for f in store.all("flag") if f.body.get("case_id") == cid]:
             st.markdown(esc(f"**{f.status}:** {f.body.get('message', f.body['reason'])}  \n`{f.rid}`"))
+            if f.status == "Resolved" and f.body.get("resolution"):
+                st.caption(esc(f"Owner decided: {f.body['resolution']}"))
             if f.status == "Open":
                 note = st.text_input("Resolution note", key=f"fn-{f.rid}")
                 if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):
