@@ -1,0 +1,165 @@
+{
+  "model": "claude-haiku-5-5",
+  "prompt_version": "lease-v1",
+  "run_at": "2026-12-06T18:14:03",
+  "sets": {
+    "template": {
+      "leases": 84,
+      "fields": {
+        "rent": {
+          "correct": 84,
+          "total": 84,
+          "accuracy": 1.0
+        },
+        "due_day": {
+          "correct": 84,
+          "total": 84,
+          "accuracy": 1.0
+        },
+        "grace_days": {
+          "correct": 84,
+          "total": 84,
+          "accuracy": 1.0
+        },
+        "late_fee": {
+          "correct": 84,
+          "total": 84,
+          "accuracy": 1.0
+        },
+        "start_date": {
+          "correct": 84,
+          "total": 84,
+          "accuracy": 1.0
+        },
+        "end_date": {
+          "correct": 84,
+          "total": 84,
+          "accuracy": 1.0
+        }
+      },
+      "errors": []
+    },
+    "scans": {
+      "leases": 12,
+      "fields": {
+        "rent": {
+          "correct": 12,
+          "total": 12,
+          "accuracy": 1.0
+        },
+        "due_day": {
+          "correct": 12,
+          "total": 12,
+          "accuracy": 1.0
+        },
+        "grace_days": {
+          "correct": 12,
+          "total": 12,
+          "accuracy": 1.0
+        },
+        "late_fee": {
+          "correct": 12,
+          "total": 12,
+          "accuracy": 1.0
+        },
+        "start_date": {
+          "correct": 7,
+          "total": 12,
+          "accuracy": 0.5833333333333334
+        },
+        "end_date": {
+          "correct": 10,
+          "total": 12,
+          "accuracy": 0.8333333333333334
+        }
+      },
+      "errors": [
+        {
+          "lease_id": "L088",
+          "term": "start_date",
+          "expected": "2027-01-01",
+          "got": null,
+          "why": "not stated"
+        },
+        {
+          "lease_id": "L089",
+          "term": "start_date",
+          "expected": "2026-12-01",
+          "got": null,
+          "why": "not stated"
+        },
+        {
+          "lease_id": "L089",
+          "term": "end_date",
+          "expected": "2027-11-30",
+          "got": "2026-12-01",
+          "why": null
+        },
+        {
+          "lease_id": "L092",
+          "term": "start_date",
+          "expected": "2026-12-15",
+          "got": null,
+          "why": "not stated"
+        },
+        {
+          "lease_id": "L095",
+          "term": "start_date",
+          "expected": "2027-07-15",
+          "got": null,
+          "why": "not stated"
+        },
+        {
+          "lease_id": "L096",
+          "term": "start_date",
+          "expected": "2027-07-01",
+          "got": null,
+          "why": "not stated"
+        },
+        {
+          "lease_id": "L096",
+          "term": "end_date",
+          "expected": "2028-06-30",
+          "got": "2027-07-01",
+          "why": null
+        }
+      ]
+    }
+  },
+  "all": {
+    "rent": {
+      "correct": 96,
+      "total": 96,
+      "accuracy": 1.0
+    },
+    "due_day": {
+      "correct": 96,
+      "total": 96,
+      "accuracy": 1.0
+    },
+    "grace_days": {
+      "correct": 96,
+      "total": 96,
+      "accuracy": 1.0
+    },
+    "late_fee": {
+      "correct": 96,
+      "total": 96,
+      "accuracy": 1.0
+    },
+    "start_date": {
+      "correct": 91,
+      "total": 96,
+      "accuracy": 0.9479166666666666
+    },
+    "end_date": {
+      "correct": 94,
+      "total": 96,
+      "accuracy": 0.9791666666666666
+    }
+  },
+  "input_tokens": 273160,
+  "output_tokens": 54592,
+  "cost_usd": 0.054612,
+  "meets_nfr14": false
+}

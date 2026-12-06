@@ -1,0 +1,3175 @@
+{
+  "model": "claude-haiku-5-5",
+  "prompt_version": "lease-v1",
+  "recorded_at": "2026-12-06T18:14:03",
+  "responses": {
+    "deef31cc3a8150ab": {
+      "data": {
+        "rent": {
+          "amount": 1300,
+          "quote": "monthly rent of $1,300.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 18,
+          "quote": "Rent not received before day 18 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-04-01",
+          "quote": "This lease begins on 2026-04-01"
+        },
+        "end": {
+          "date": "2027-03-31",
+          "months": null,
+          "quote": "ends on 2027-03-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 560
+    },
+    "9af35380f3bd6590": {
+      "data": {
+        "rent": {
+          "amount": 1900,
+          "quote": "monthly rent of $1,900.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 13,
+          "quote": "Rent not received before day 13 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-03-01",
+          "quote": "This lease begins on 2026-03-01"
+        },
+        "end": {
+          "date": "2027-02-28",
+          "months": null,
+          "quote": "ends on 2027-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 494
+    },
+    "4bb00201186f6bf9": {
+      "data": {
+        "rent": {
+          "amount": 1625.0,
+          "quote": "monthly rent of $1,625.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50.0,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "This lease begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 478
+    },
+    "d3ee6726de3b7d88": {
+      "data": {
+        "rent": {
+          "amount": 1525,
+          "quote": "monthly rent of $1,525.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 18,
+          "quote": "Rent not received before day 18 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 483
+    },
+    "f81c425f9720b5cd": {
+      "data": {
+        "rent": {
+          "amount": 1050,
+          "quote": "monthly rent of $1,050.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-05-01",
+          "quote": "This lease begins on 2026-05-01"
+        },
+        "end": {
+          "date": "2027-04-30",
+          "months": null,
+          "quote": "ends on 2027-04-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 556
+    },
+    "4aac61f75f4315eb": {
+      "data": {
+        "rent": {
+          "amount": 1575,
+          "quote": "monthly rent of $1,575.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 15,
+          "quote": "Rent not received before day 15 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-01-01",
+          "quote": "begins on 2026-01-01"
+        },
+        "end": {
+          "date": "2026-12-31",
+          "months": null,
+          "quote": "ends on 2026-12-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 503
+    },
+    "fef246a8844e2bd9": {
+      "data": {
+        "rent": {
+          "amount": 2075,
+          "quote": "monthly rent of $2,075.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 607
+    },
+    "354a81426f5a5bfe": {
+      "data": {
+        "rent": {
+          "amount": 1700,
+          "quote": "$1,700.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 500
+    },
+    "7edda670990b3450": {
+      "data": {
+        "rent": {
+          "amount": 1700,
+          "quote": "monthly rent of $1,700.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "This lease begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 488
+    },
+    "25c46cdca205d10f": {
+      "data": {
+        "rent": {
+          "amount": 1725.0,
+          "quote": "monthly rent of $1,725.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-05-01",
+          "quote": "This lease begins on 2026-05-01"
+        },
+        "end": {
+          "date": "2027-04-30",
+          "months": null,
+          "quote": "ends on 2027-04-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 502
+    },
+    "53b6037bb0cab778": {
+      "data": {
+        "rent": {
+          "amount": 1425.0,
+          "quote": "monthly rent of $1,425.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 13,
+          "quote": "Rent not received before day 13 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-04-01",
+          "quote": "begins on 2026-04-01"
+        },
+        "end": {
+          "date": "2027-03-31",
+          "months": null,
+          "quote": "ends on 2027-03-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 521
+    },
+    "2e5027b2614f44f3": {
+      "data": {
+        "rent": {
+          "amount": 1925,
+          "quote": "monthly rent of $1,925.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 18,
+          "quote": "Rent not received before day 18 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 577
+    },
+    "295e35d3f8dc8bc0": {
+      "data": {
+        "rent": {
+          "amount": 2075,
+          "quote": "monthly rent of $2,075.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 15,
+          "quote": "Rent not received before day 15 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 580
+    },
+    "bb08e666fa29442c": {
+      "data": {
+        "rent": {
+          "amount": 1050,
+          "quote": "monthly rent of $1,050.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "This lease begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 627
+    },
+    "bdbc12765b60c438": {
+      "data": {
+        "rent": {
+          "amount": 975,
+          "quote": "monthly rent of $975.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 13,
+          "quote": "Rent not received before day 13 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2450,
+      "output_tokens": 553
+    },
+    "47ea0f172a3f9703": {
+      "data": {
+        "rent": {
+          "amount": 1750,
+          "quote": "monthly rent of $1,750.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 20,
+          "quote": "Rent not received before day 20 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 525
+    },
+    "61892551a3c4426a": {
+      "data": {
+        "rent": {
+          "amount": 1400,
+          "quote": "monthly rent of $1,400.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-03-01",
+          "quote": "begins on 2026-03-01"
+        },
+        "end": {
+          "date": "2027-02-28",
+          "months": null,
+          "quote": "ends on 2027-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 579
+    },
+    "43ef1d2ed8ebabce": {
+      "data": {
+        "rent": {
+          "amount": 1925,
+          "quote": "$1,925.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 500
+    },
+    "9898acfd25a3ff68": {
+      "data": {
+        "rent": {
+          "amount": 1300,
+          "quote": "monthly rent of $1,300.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-05-01",
+          "quote": "begins on 2026-05-01"
+        },
+        "end": {
+          "date": "2027-04-30",
+          "months": null,
+          "quote": "ends on 2027-04-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 469
+    },
+    "6cdc72869d55aff9": {
+      "data": {
+        "rent": {
+          "amount": 1050,
+          "quote": "monthly rent of $1,050.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 498
+    },
+    "99c8d0918f06934c": {
+      "data": {
+        "rent": {
+          "amount": 2025.0,
+          "quote": "monthly rent of $2,025.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 15,
+          "quote": "Rent not received before day 15 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 470
+    },
+    "3d4c18fe86e0d175": {
+      "data": {
+        "rent": {
+          "amount": 1650,
+          "quote": "monthly rent of $1,650.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "This lease begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 540
+    },
+    "f40893f052609fca": {
+      "data": {
+        "rent": {
+          "amount": 950,
+          "quote": "monthly rent of $950.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2450,
+      "output_tokens": 470
+    },
+    "38481bf20736c5cb": {
+      "data": {
+        "rent": {
+          "amount": 1150,
+          "quote": "monthly rent of $1,150.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 18,
+          "quote": "Rent not received before day 18 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-03-01",
+          "quote": "begins on 2026-03-01"
+        },
+        "end": {
+          "date": "2027-02-28",
+          "months": null,
+          "quote": "ends on 2027-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 490
+    },
+    "c56606b18bbab392": {
+      "data": {
+        "rent": {
+          "amount": 1700,
+          "quote": "monthly rent of $1,700.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-05-01",
+          "quote": "This lease begins on 2026-05-01"
+        },
+        "end": {
+          "date": "2027-04-30",
+          "months": null,
+          "quote": "ends on 2027-04-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 464
+    },
+    "e9861892e060888a": {
+      "data": {
+        "rent": {
+          "amount": 2225,
+          "quote": "monthly rent of $2,225.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 456
+    },
+    "23dba81602655a40": {
+      "data": {
+        "rent": {
+          "amount": 950,
+          "quote": "monthly rent of $950.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "This lease begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2450,
+      "output_tokens": 517
+    },
+    "65ebc3717ce38ae6": {
+      "data": {
+        "rent": {
+          "amount": 1125,
+          "quote": "$1,125.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 18,
+          "quote": "Rent not received before day 18 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-04-01",
+          "quote": "This lease begins on 2026-04-01"
+        },
+        "end": {
+          "date": "2027-03-31",
+          "months": null,
+          "quote": "ends on 2027-03-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 480
+    },
+    "dee0511ea57aa48e": {
+      "data": {
+        "rent": {
+          "amount": 1725.0,
+          "quote": "$1,725.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100.0,
+          "percent_of_rent": null,
+          "quote": "a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 441
+    },
+    "05468a7864cb3152": {
+      "data": {
+        "rent": {
+          "amount": 1675,
+          "quote": "monthly rent of $1,675.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 522
+    },
+    "571df791ffc07d1d": {
+      "data": {
+        "rent": {
+          "amount": 975.0,
+          "quote": "monthly rent of $975.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100.0,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "This lease begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2450,
+      "output_tokens": 465
+    },
+    "6112ece0a86401f9": {
+      "data": {
+        "rent": {
+          "amount": 1075.0,
+          "quote": "monthly rent of $1,075.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late."
+        },
+        "late_fee": {
+          "amount": 75.0,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "This lease begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 487
+    },
+    "2de9bf836a4168d2": {
+      "data": {
+        "rent": {
+          "amount": 2125.0,
+          "quote": "monthly rent of $2,125.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100.0,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "This lease begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 531
+    },
+    "6c5be14862c6b0a7": {
+      "data": {
+        "rent": {
+          "amount": 1275,
+          "quote": "monthly rent of $1,275.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-03-01",
+          "quote": "begins on 2026-03-01"
+        },
+        "end": {
+          "date": "2027-02-28",
+          "months": null,
+          "quote": "ends on 2027-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 572
+    },
+    "c1ea6f79395a6c31": {
+      "data": {
+        "rent": {
+          "amount": 1950,
+          "quote": "$1,950.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "This lease begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 572
+    },
+    "3ae39980a8d3ebc6": {
+      "data": {
+        "rent": {
+          "amount": 1200,
+          "quote": "$1,200.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 519
+    },
+    "838880e031735980": {
+      "data": {
+        "rent": {
+          "amount": 1850,
+          "quote": "$1,850.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 467
+    },
+    "e485195e9e11536e": {
+      "data": {
+        "rent": {
+          "amount": 1100,
+          "quote": "monthly rent of $1,100.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-01-01",
+          "quote": "begins on 2026-01-01"
+        },
+        "end": {
+          "date": "2026-12-31",
+          "months": null,
+          "quote": "ends on 2026-12-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 452
+    },
+    "0200369a501c61c6": {
+      "data": {
+        "rent": {
+          "amount": 1825,
+          "quote": "monthly rent of $1,825.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 494
+    },
+    "f501eceee0d8c443": {
+      "data": {
+        "rent": {
+          "amount": 975.0,
+          "quote": "$975.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2450,
+      "output_tokens": 505
+    },
+    "637d8faac2c5fad8": {
+      "data": {
+        "rent": {
+          "amount": 1150,
+          "quote": "monthly rent of $1,150.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 504
+    },
+    "7365f4ac0a9ed005": {
+      "data": {
+        "rent": {
+          "amount": 1975,
+          "quote": "monthly rent of $1,975.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 568
+    },
+    "e8dfbb58e03d31d1": {
+      "data": {
+        "rent": {
+          "amount": 1625.0,
+          "quote": "$1,625.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 576
+    },
+    "e1fa1f959c798b21": {
+      "data": {
+        "rent": {
+          "amount": 2000,
+          "quote": "monthly rent of $2,000.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 15,
+          "quote": "Rent not received before day 15 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 510
+    },
+    "389b387570c7af10": {
+      "data": {
+        "rent": {
+          "amount": 1750,
+          "quote": "monthly rent of $1,750.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "This lease begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 523
+    },
+    "4e969902ca855988": {
+      "data": {
+        "rent": {
+          "amount": 1975,
+          "quote": "monthly rent of $1,975.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 465
+    },
+    "b6374c04f5666a83": {
+      "data": {
+        "rent": {
+          "amount": 1800,
+          "quote": "monthly rent of $1,800.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late."
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 515
+    },
+    "3e311d92fc96a491": {
+      "data": {
+        "rent": {
+          "amount": 1750,
+          "quote": "monthly rent of $1,750.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 15,
+          "quote": "Rent not received before day 15 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 463
+    },
+    "ffbf0852fc26c375": {
+      "data": {
+        "rent": {
+          "amount": 1875,
+          "quote": "monthly rent of $1,875.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "This lease begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 511
+    },
+    "981e37af80c49940": {
+      "data": {
+        "rent": {
+          "amount": 1600,
+          "quote": "monthly rent of $1,600.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2025-12-01",
+          "quote": "begins on 2025-12-01"
+        },
+        "end": {
+          "date": "2026-11-30",
+          "months": null,
+          "quote": "ends on 2026-11-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 510
+    },
+    "19d5a7f5bf4f85f0": {
+      "data": {
+        "rent": {
+          "amount": 1600,
+          "quote": "monthly rent of $1,600.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 478
+    },
+    "9428cbd6e75c84de": {
+      "data": {
+        "rent": {
+          "amount": 1875,
+          "quote": "monthly rent of $1,875.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 472
+    },
+    "d060ee6d65be34d9": {
+      "data": {
+        "rent": {
+          "amount": 2050,
+          "quote": "monthly rent of $2,050.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 522
+    },
+    "b9bbbd3db1edaa66": {
+      "data": {
+        "rent": {
+          "amount": 2125,
+          "quote": "monthly rent of $2,125.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 605
+    },
+    "238aa3079221886d": {
+      "data": {
+        "rent": {
+          "amount": 1825.0,
+          "quote": "monthly rent of $1,825.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "This lease begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 438
+    },
+    "7ba432ccda386373": {
+      "data": {
+        "rent": {
+          "amount": 1025,
+          "quote": "monthly rent of $1,025.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 506
+    },
+    "79bc37ef52638402": {
+      "data": {
+        "rent": {
+          "amount": 1325,
+          "quote": "monthly rent of $1,325.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "This lease begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 487
+    },
+    "065a873a1f0c8524": {
+      "data": {
+        "rent": {
+          "amount": 1300,
+          "quote": "monthly rent of $1,300.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late."
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-04-01",
+          "quote": "begins on 2026-04-01"
+        },
+        "end": {
+          "date": "2027-03-31",
+          "months": null,
+          "quote": "ends on 2027-03-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 560
+    },
+    "a7a6f1f67833d57a": {
+      "data": {
+        "rent": {
+          "amount": 1075,
+          "quote": "monthly rent of $1,075.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 484
+    },
+    "cc7f4bad462391b7": {
+      "data": {
+        "rent": {
+          "amount": 2075,
+          "quote": "monthly rent of $2,075.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 472
+    },
+    "1c8bcd1b3940e5fe": {
+      "data": {
+        "rent": {
+          "amount": 2150,
+          "quote": "monthly rent of $2,150.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "a late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 497
+    },
+    "c01cb79ee652a4a3": {
+      "data": {
+        "rent": {
+          "amount": 1200,
+          "quote": "monthly rent of $1,200.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late."
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 623
+    },
+    "1719b2eedb9f1525": {
+      "data": {
+        "rent": {
+          "amount": 1125.0,
+          "quote": "monthly rent of $1,125.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 590
+    },
+    "92b166caeb56d038": {
+      "data": {
+        "rent": {
+          "amount": 1575,
+          "quote": "monthly rent of $1,575.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 467
+    },
+    "ce3adb05bfd64158": {
+      "data": {
+        "rent": {
+          "amount": 1525.0,
+          "quote": "monthly rent of $1,525.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-06-01",
+          "quote": "This lease begins on 2026-06-01"
+        },
+        "end": {
+          "date": "2027-05-31",
+          "months": null,
+          "quote": "ends on 2027-05-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 485
+    },
+    "d78b2f87cd39218d": {
+      "data": {
+        "rent": {
+          "amount": 1750,
+          "quote": "monthly rent of $1,750.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 13,
+          "quote": "Rent not received before day 13 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-01-01",
+          "quote": "begins on 2026-01-01"
+        },
+        "end": {
+          "date": "2026-12-31",
+          "months": null,
+          "quote": "ends on 2026-12-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 509
+    },
+    "87c28ac00064f978": {
+      "data": {
+        "rent": {
+          "amount": 1175,
+          "quote": "monthly rent of $1,175.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "This lease begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 498
+    },
+    "139d2118644a7284": {
+      "data": {
+        "rent": {
+          "amount": 1775,
+          "quote": "$1,775.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 558
+    },
+    "8e0ab7fd3d204798": {
+      "data": {
+        "rent": {
+          "amount": 1700,
+          "quote": "monthly rent of $1,700.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 515
+    },
+    "e87eb9c6e87c3e89": {
+      "data": {
+        "rent": {
+          "amount": 1775.0,
+          "quote": "monthly rent of $1,775.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 20,
+          "quote": "Rent not received before day 20 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100.0,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-04-01",
+          "quote": "This lease begins on 2026-04-01"
+        },
+        "end": {
+          "date": "2027-03-31",
+          "months": null,
+          "quote": "ends on 2027-03-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 636
+    },
+    "c8377b6618936318": {
+      "data": {
+        "rent": {
+          "amount": 1975,
+          "quote": "monthly rent of $1,975.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 20,
+          "quote": "Rent not received before day 20 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "subject to a late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "This lease begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 574
+    },
+    "afadd4b829ccbff7": {
+      "data": {
+        "rent": {
+          "amount": 1650,
+          "quote": "monthly rent of $1,650.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 8,
+          "quote": "Rent not received before day 8 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-03-01",
+          "quote": "begins on 2026-03-01"
+        },
+        "end": {
+          "date": "2027-02-28",
+          "months": null,
+          "quote": "ends on 2027-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 536
+    },
+    "e2cda0a412b56f98": {
+      "data": {
+        "rent": {
+          "amount": 1550,
+          "quote": "monthly rent of $1,550.00"
+        },
+        "due_day": {
+          "day": 15,
+          "quote": "due on day 15 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 18,
+          "quote": "Rent not received before day 18 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 452
+    },
+    "b05b27226b01cb4d": {
+      "data": {
+        "rent": {
+          "amount": 1925,
+          "quote": "$1,925.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late."
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-07-01",
+          "quote": "This lease begins on 2026-07-01"
+        },
+        "end": {
+          "date": "2027-06-30",
+          "months": null,
+          "quote": "ends on 2027-06-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 587
+    },
+    "01e1c8e5d4f118f8": {
+      "data": {
+        "rent": {
+          "amount": 1975,
+          "quote": "monthly rent of $1,975.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-02-01",
+          "quote": "This lease begins on 2026-02-01"
+        },
+        "end": {
+          "date": "2027-01-31",
+          "months": null,
+          "quote": "ends on 2027-01-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 499
+    },
+    "4d9b5aa7d2b2a81f": {
+      "data": {
+        "rent": {
+          "amount": 2025,
+          "quote": "monthly rent of $2,025.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 100,
+          "percent_of_rent": null,
+          "quote": "late fee of $100.00"
+        },
+        "start_date": {
+          "date": "2026-03-01",
+          "quote": "begins on 2026-03-01"
+        },
+        "end": {
+          "date": "2027-02-28",
+          "months": null,
+          "quote": "ends on 2027-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 488
+    },
+    "631665cf8fe25139": {
+      "data": {
+        "rent": {
+          "amount": 2225,
+          "quote": "monthly rent of $2,225.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-09-01",
+          "quote": "begins on 2026-09-01"
+        },
+        "end": {
+          "date": "2027-08-31",
+          "months": null,
+          "quote": "ends on 2027-08-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 525
+    },
+    "5adeb1deaef830d1": {
+      "data": {
+        "rent": {
+          "amount": 2075,
+          "quote": "monthly rent of $2,075.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "Rent not received before day 4 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "This lease begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 519
+    },
+    "b1875d55b331360b": {
+      "data": {
+        "rent": {
+          "amount": 1975,
+          "quote": "$1,975.00"
+        },
+        "due_day": {
+          "day": 5,
+          "quote": "due on day 5 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 10,
+          "quote": "Rent not received before day 10 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2026-08-01",
+          "quote": "begins on 2026-08-01"
+        },
+        "end": {
+          "date": "2027-07-31",
+          "months": null,
+          "quote": "ends on 2027-07-31"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 485
+    },
+    "81944885e36402f8": {
+      "data": {
+        "rent": {
+          "amount": 1525,
+          "quote": "monthly rent of $1,525.00"
+        },
+        "due_day": {
+          "day": 10,
+          "quote": "due on day 10 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 13,
+          "quote": "Rent not received before day 13 of the month is late"
+        },
+        "late_fee": {
+          "amount": 75,
+          "percent_of_rent": null,
+          "quote": "late fee of $75.00"
+        },
+        "start_date": {
+          "date": "2026-10-01",
+          "quote": "begins on 2026-10-01"
+        },
+        "end": {
+          "date": "2027-09-30",
+          "months": null,
+          "quote": "ends on 2027-09-30"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 528
+    },
+    "6844a7e57fd217bb": {
+      "data": {
+        "rent": {
+          "amount": 1250,
+          "quote": "monthly rent of $1,250.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2024-03-01",
+          "quote": "begins on 2024-03-01"
+        },
+        "end": {
+          "date": "2025-02-28",
+          "months": null,
+          "quote": "ends on 2025-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 480
+    },
+    "705a0f38c929daed": {
+      "data": {
+        "rent": {
+          "amount": 1650,
+          "quote": "monthly rent of $1,650.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2024-03-01",
+          "quote": "This lease begins on 2024-03-01"
+        },
+        "end": {
+          "date": "2025-02-28",
+          "months": null,
+          "quote": "ends on 2025-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 445
+    },
+    "d60a72c9265f8566": {
+      "data": {
+        "rent": {
+          "amount": 925.0,
+          "quote": "monthly rent of $925.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2024-03-01",
+          "quote": "This lease begins on 2024-03-01"
+        },
+        "end": {
+          "date": "2025-02-28",
+          "months": null,
+          "quote": "ends on 2025-02-28"
+        }
+      },
+      "input_tokens": 2450,
+      "output_tokens": 500
+    },
+    "74e253705c75bcf3": {
+      "data": {
+        "rent": {
+          "amount": 1600,
+          "quote": "monthly rent of $1,600.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on day 1 of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 6,
+          "quote": "Rent not received before day 6 of the month is late"
+        },
+        "late_fee": {
+          "amount": 50,
+          "percent_of_rent": null,
+          "quote": "a late fee of $50.00"
+        },
+        "start_date": {
+          "date": "2024-03-01",
+          "quote": "This lease begins on 2024-03-01"
+        },
+        "end": {
+          "date": "2025-02-28",
+          "months": null,
+          "quote": "ends on 2025-02-28"
+        }
+      },
+      "input_tokens": 2452,
+      "output_tokens": 471
+    },
+    "9a365b91f6479eb9": {
+      "data": {
+        "rent": {
+          "amount": 1450.0,
+          "quote": "$1,450.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2026-12-01",
+          "quote": "Term to 12/01/2026"
+        },
+        "end": {
+          "date": "2027-11-30",
+          "months": null,
+          "quote": "terminate on 11/30/2027"
+        }
+      },
+      "input_tokens": 5588,
+      "output_tokens": 886
+    },
+    "faace5762f68fe34": {
+      "data": {
+        "rent": {
+          "amount": 1100,
+          "quote": "payable in monthly installments of $1,100.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "This amount is due on the 1st of each month in advance"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "a late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2027-01-01",
+          "quote": "Term to Jan 1st 2027"
+        },
+        "end": {
+          "date": "2027-12-31",
+          "months": null,
+          "quote": "terminate on Dec 31st 2027"
+        }
+      },
+      "input_tokens": 5599,
+      "output_tokens": 779
+    },
+    "db7de2315a3f4123": {
+      "data": {
+        "rent": {
+          "amount": 1350.0,
+          "quote": "installments of $1,350.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2026-12-01",
+          "quote": "Term to 12-1-26"
+        },
+        "end": {
+          "date": "2027-11-30",
+          "months": null,
+          "quote": "terminate on 11-30-27"
+        }
+      },
+      "input_tokens": 5586,
+      "output_tokens": 795
+    },
+    "1e9085f8977b613b": {
+      "data": {
+        "rent": {
+          "amount": 1260,
+          "quote": "rent is 1,260"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "This amount is due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": null,
+          "quote": null
+        },
+        "end": {
+          "date": "2027-12-31",
+          "months": null,
+          "quote": "terminate on 12/31/2027"
+        }
+      },
+      "input_tokens": 5629,
+      "output_tokens": 1232
+    },
+    "04b5a7912e973346": {
+      "data": {
+        "rent": {
+          "amount": 1525.0,
+          "quote": "monthly installments of $1,525.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45.0,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": null,
+          "quote": null
+        },
+        "end": {
+          "date": "2026-12-01",
+          "months": null,
+          "quote": "Term to 12/01/2026"
+        }
+      },
+      "input_tokens": 5584,
+      "output_tokens": 850
+    },
+    "18810938bc6fabf9": {
+      "data": {
+        "rent": {
+          "amount": 975,
+          "quote": "installments of $9 75.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2027-03-01",
+          "quote": "Term to O3/01/2O27"
+        },
+        "end": {
+          "date": "2028-02-29",
+          "months": null,
+          "quote": "terminate on O2/29/2O28"
+        }
+      },
+      "input_tokens": 5592,
+      "output_tokens": 944
+    },
+    "8bd312556f1e320b": {
+      "data": {
+        "rent": {
+          "amount": 1600,
+          "quote": "installments of $1,600.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2027-02-01",
+          "quote": "Term to 02/01/2027"
+        },
+        "end": {
+          "date": "2028-01-31",
+          "months": null,
+          "quote": "terminate on 01/31/2028"
+        }
+      },
+      "input_tokens": 5596,
+      "output_tokens": 881
+    },
+    "a35246ffc4cfa118": {
+      "data": {
+        "rent": {
+          "amount": 1100.0,
+          "quote": "the monthly rent is reduced to $1,100.00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45.0,
+          "percent_of_rent": null,
+          "quote": "a late fee of $45.00"
+        },
+        "start_date": {
+          "date": null,
+          "quote": null
+        },
+        "end": {
+          "date": "2027-12-14",
+          "months": null,
+          "quote": "terminate on 12/14/2027"
+        }
+      },
+      "input_tokens": 5671,
+      "output_tokens": 920
+    },
+    "f91d2780cc773ef0": {
+      "data": {
+        "rent": {
+          "amount": 1800,
+          "quote": "$1,800.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2027-02-01",
+          "quote": "Term to February 1, 2027"
+        },
+        "end": {
+          "date": "2028-01-31",
+          "months": null,
+          "quote": "terminate on January 31, 2028"
+        }
+      },
+      "input_tokens": 5593,
+      "output_tokens": 1003
+    },
+    "19c649059c0675ca": {
+      "data": {
+        "rent": {
+          "amount": null,
+          "quote": "The agreed upon rent amount shall be $[illegible].00"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": "2026-12-01",
+          "quote": "Term to 12/01/2026"
+        },
+        "end": {
+          "date": "2027-11-30",
+          "months": null,
+          "quote": "terminate on 11/30/2027"
+        }
+      },
+      "input_tokens": 5590,
+      "output_tokens": 859
+    },
+    "0136dc1e9733f95f": {
+      "data": {
+        "rent": {
+          "amount": 1250,
+          "quote": "$1,250.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "if the rent is not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "late fee of $45.00"
+        },
+        "start_date": {
+          "date": null,
+          "quote": null
+        },
+        "end": {
+          "date": "2028-07-14",
+          "months": null,
+          "quote": "terminate on 07/14/2028"
+        }
+      },
+      "input_tokens": 5588,
+      "output_tokens": 1190
+    },
+    "466a6b1649b69aa7": {
+      "data": {
+        "rent": {
+          "amount": 2100,
+          "quote": "$2,100.00 per month"
+        },
+        "due_day": {
+          "day": 1,
+          "quote": "due on the 1st of each month"
+        },
+        "grace": {
+          "days": null,
+          "late_from_day": 4,
+          "quote": "not received by the 3rd of the month"
+        },
+        "late_fee": {
+          "amount": 45,
+          "percent_of_rent": null,
+          "quote": "a late fee of $45.00"
+        },
+        "start_date": {
+          "date": null,
+          "quote": null
+        },
+        "end": {
+          "date": "2027-07-01",
+          "months": null,
+          "quote": "Term to 7/1/27"
+        }
+      },
+      "input_tokens": 5588,
+      "output_tokens": 1103
+    }
+  }
+}

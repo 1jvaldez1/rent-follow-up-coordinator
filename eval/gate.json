@@ -53,6 +53,22 @@
       "result_file": "eval/results/2026-12-03_220006_claude-haiku-5-5_extract-v2.json"
     }
   },
+  "claude-haiku-5-5|lease-v1": {
+    "leases": {
+      "accuracy": {
+        "due_day": 1.0,
+        "end_date": 0.9791666666666666,
+        "grace_days": 1.0,
+        "late_fee": 1.0,
+        "rent": 1.0,
+        "start_date": 0.9479166666666666
+      },
+      "enabled": false,
+      "evaluated_at": "2026-12-06T18:14:03",
+      "leases": 96,
+      "result_file": "eval/results/2026-12-06_181403_claude-haiku-5-5_lease-v1.json"
+    }
+  },
   "claude-sonnet-5-5|extract-v1.1": {
     "en": {
       "enabled": false,
