@@ -1,0 +1,17 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L091
+Premises: Unit U087
+Tenant: Grace Nguyen (Tenant ID T091)
+Landlord: Sample Rentals LLC
+Language: en
+
+1. TERM. This lease begins on 2027-02-01 and ends on 2028-01-31.
+
+2. RENT. Tenant shall pay monthly rent of $1,600.00, due on day 1 of each month.
+
+3. GRACE PERIOD. Rent not received before day 4 of the month is late.
+
+4. LATE FEE. Late rent is subject to a late fee equal to five percent (5%) of the monthly rent.
+
+Signed by Landlord and Tenant on 2027-01-15.

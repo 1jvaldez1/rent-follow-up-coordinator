@@ -1,0 +1,19 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L088
+Premises: Unit U084
+Tenant: Kevin Moore (Tenant ID T088)
+Landlord: Sample Rentals LLC
+Language: en
+
+1. TERM. This lease begins on 2027-01-01 and ends on 2027-12-31.
+
+2. RENT. Tenant shall pay monthly rent of $1,200.00, due on day 1 of each month.
+
+3. GRACE PERIOD. Rent not received before day 6 of the month is late.
+
+4. LATE FEE. Rent received after the grace period is subject to a late fee of $50.00.
+
+Signed by Landlord and Tenant on 2026-12-10.
+
+ADDENDUM A (signed with the lease, before move-in). The monthly rent stated in Section 2 is replaced by $1,260.00 for the whole term, because the unit includes a parking space. All other terms are unchanged.

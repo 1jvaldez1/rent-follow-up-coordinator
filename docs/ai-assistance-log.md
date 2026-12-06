@@ -194,3 +194,11 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   the workbench line showing his decision, the tests (failing first). Building the form exposed the
   grace-without-amount crash (V-32).
 - **Reviewed by me:** _(date, what you checked or changed)_
+
+## B6 lease extraction (CH-38), 2026-12-06
+- **Decision:** mine: lease extraction is in scope. Same split as B7: the model reads, code computes.
+- **AI contribution:** `lease_extraction.py`, the prompt, the 12 varied leases and their answer key,
+  the evaluation script, the tests (and the mutation check). The AI caught one error in its own key
+  (L086 grace 5 -> 6) before any test ran.
+- **To check by me:** the 12 varied leases and `answer_key_leases.csv` line by line.
+- **Reviewed by me:** _(date, what you checked or changed)_

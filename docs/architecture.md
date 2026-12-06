@@ -9,7 +9,7 @@ writes to the store (E4). Only E1 and E6 call the GenAI service.
 
 | Element | Responsibility | Code | Status |
 |---|---|---|---|
-| E1 Lease Intake | Registers leases, proposes the six rent terms | `src/rent_coordinator/lease_intake.py` (planned); `rent_roll.py` loads the reviewed rent roll | Stretch (B6). Until then `rent_roll.py` loads `rent_roll.csv` through E1 (Candidate) and E8 (Confirmed) |
+| E1 Lease Intake | Registers leases, proposes the six rent terms | `src/rent_coordinator/lease_extraction.py` (GenAI, prompt `lease-v1`); `rent_roll.py` loads the reviewed rent roll for the demo data | Built (B6, CH-38): every term a Candidate with its quote; arithmetic in code; cover lines never sent to the model |
 | E2 Payment Intake | Matches Zelle rows by registered sender name; skips repeats | `src/rent_coordinator/payment_intake.py` | Built (B3); upload from the workbench (`import_zelle_text`, `workbench.upload_payments`, CH-36) |
 | E3 Message Intake | Attaches texts and call notes to a tenant; skips repeats | `src/rent_coordinator/message_intake.py` | Built (B4) |
 | E4 Case Record and State Store | Holds every record, its status and source link; enforces write rules | `src/rent_coordinator/store.py` (`Store`) | Built (B2) |

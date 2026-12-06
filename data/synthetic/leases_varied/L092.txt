@@ -1,0 +1,17 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L092
+Premises: Unit U088
+Tenant: Brian Foster (Tenant ID T092)
+Landlord: Sample Rentals LLC
+Language: en
+
+1. TERM. This lease begins on 2026-12-15 and ends on 2027-12-14.
+
+2. RENT. Tenant shall pay monthly rent of $1,150.00, due on the fifteenth (15th) of each month.
+
+3. LATE RENT. Rent received after the 20th of the month is late.
+
+4. LATE FEE. A late fee of $45.00 is charged on late rent.
+
+Signed by Landlord and Tenant on 2026-12-01.

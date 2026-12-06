@@ -1,0 +1,17 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L086
+Premises: Unit U082
+Tenant: Denise Carter (Tenant ID T086)
+Landlord: Sample Rentals LLC
+Language: en
+
+1. TERM. This lease is for a period of twelve (12) months beginning January 1, 2027.
+
+2. RENT. Tenant agrees to pay one thousand one hundred dollars per month, on or before the 5th day of each month.
+
+3. LATE RENT. If rent is not paid by the end of the 10th day of the month, it is late.
+
+4. FEES. A late fee of $50.00 applies to late rent. A returned-payment fee of $35.00 applies to any returned payment.
+
+Signed on December 15, 2026.

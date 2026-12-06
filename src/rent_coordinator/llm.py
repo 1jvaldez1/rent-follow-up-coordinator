@@ -1,7 +1,7 @@
 """The single adapter between the system and a GenAI service (CH-07).
 
-Only E6 (extraction.py) imports this module; a test checks that (control C7: the GenAI
-service is reachable only from E1 and E6). Every provider takes the same inputs and returns
+Only E6 (extraction.py) and E1 (lease_extraction.py) import this module; a test checks that
+(control C7: the GenAI service is reachable only from E1 and E6). Every provider takes the same inputs and returns
 the same result:
 
     complete_json(system, user, schema) -> LLMResult(data, provider, model, tokens, seconds)
@@ -162,8 +162,10 @@ class RecordedClient:
 
 # --------------------------------------------------------------------------- configuration
 
-def from_env() -> LLMClient:
-    """Build the provider named in .env. Raises LLMUnavailable if it cannot be set up."""
+def from_env(recording_env: str = "LLM_RECORDING") -> LLMClient:
+    """Build the provider named in .env. Raises LLMUnavailable if it cannot be set up.
+    recording_env names the variable holding the replay file for LLM_PROVIDER=recorded: promise
+    extraction uses LLM_RECORDING, lease extraction LLM_LEASE_RECORDING (one prompt per file)."""
     _load_dotenv()
     provider = os.environ.get("LLM_PROVIDER", "anthropic").strip().lower()
     if provider == "anthropic":
@@ -172,8 +174,8 @@ def from_env() -> LLMClient:
         return OllamaClient(model=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
                             host=os.environ.get("OLLAMA_HOST", "http://localhost:11434"))
     if provider == "recorded":
-        path = os.environ.get("LLM_RECORDING")
+        path = os.environ.get(recording_env)
         if not path or not Path(path).exists():
-            raise LLMUnavailable("LLM_PROVIDER=recorded needs LLM_RECORDING set to a recording file")
+            raise LLMUnavailable(f"LLM_PROVIDER=recorded needs {recording_env} set to a recording file")
         return RecordedClient(Path(path))
     raise LLMUnavailable(f"unknown LLM_PROVIDER {provider!r} (use anthropic, ollama or recorded)")

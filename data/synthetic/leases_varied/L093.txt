@@ -1,0 +1,17 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L093
+Premises: Unit U089
+Tenant: Luis Ramírez (Tenant ID T093)
+Landlord: Sample Rentals LLC
+Language: es
+
+1. PLAZO. Este contrato es por doce meses a partir del 1 de febrero de 2027.
+
+2. RENTA. La renta mensual es de mil ochocientos dólares ($1,800.00), pagadera el día primero de cada mes.
+
+3. GRACIA. El arrendatario tiene cinco días de gracia.
+
+4. RECARGO. La renta pagada después del período de gracia tendrá un recargo de setenta y cinco dólares.
+
+Firmado el 20 de enero de 2027.

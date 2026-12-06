@@ -1,0 +1,17 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L095
+Premises: Unit U091
+Tenant: Samuel Reed (Tenant ID T095)
+Landlord: Sample Rentals LLC
+Language: en
+
+1. TERM. This lease begins on 2027-01-01 and ends on 2027-12-31.
+
+2. RENT. The annual rent is $15,000.00, payable in twelve monthly installments of $1,250.00, each due on the 1st of the month.
+
+3. GRACE PERIOD. A grace period of three (3) days applies to each installment.
+
+4. LATE FEE. An installment received after the grace period is subject to a late fee of $60.00.
+
+Signed by Landlord and Tenant on 2026-12-12.

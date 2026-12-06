@@ -6,7 +6,8 @@ Names are random combinations of common first and last names.
 
 | File | Source | Purpose |
 |---|---|---|
-| `leases/L###.txt` | Generated from one lease template | Input to lease intake (E1, stretch step B6) |
+| `leases/L###.txt` | Generated from one lease template | Input to lease intake (E1, B6); scored against `rent_roll.csv` |
+| `leases_varied/L085.txt` to `L096.txt`, `answer_key_leases.csv` | Hand-written (Dec 6) | Varied lease wording for B6: words for numbers, Spanish, an addendum, a missing late fee, a percentage fee, terms in months. The key gives the six terms and what each lease tests |
 | `rent_roll.csv` | Generated with the leases | Answer key for the six rent terms; loaded as the confirmed rent roll in B3 |
 | `payers.csv` | Generated | Sender names registered per lease, used by payment intake (E2) |
 | `payments_zelle_2026-11.csv` | Generated | November Zelle export, input to E2 |

@@ -15,7 +15,7 @@ Status: Done, In progress, Not started, Cut.
 | Checkpoint | Friday noon | B5 runs end to end with no AI; otherwise B6 is cut | Met early (Wed night) | V-09 |
 | B7 | E6 extraction of promises, reason notes, claims | FR-06, FR-08, FR-16 pass; NFR-08 thresholds per language; outage test (NFR-16) | Done 2026-12-03: NFR-08 met in both languages (Haiku 3 runs, Sonnet 1); Haiku chosen. Hand check of labels pending | V-14 to V-19 |
 | B8 | E6 template drafting, conflicts, escalation | FR-07, FR-12, FR-13, FR-14 pass; templates reviewed in both languages (NFR-11, NFR-12) | Done 2026-12-04 except the template review: Spanish by Jonathan, approval by the owner at B9 | V-20 to V-23 |
-| B6 | E1 GenAI lease extraction (stretch) | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Not started | |
+| B6 | E1 GenAI lease extraction | FR-01, FR-02 pass; at least 95% correct per field on 30 leases (NFR-14, NFR-15) | Built Dec 6 (CH-38); evaluation run with the API pending | V-34 |
 | B9 | End-to-end run | S1 to S5 and acceptance conditions pass; NFR-06 timing; owner walkthrough (NFR-07) | Not started | |
 
 ## Session notes
@@ -138,3 +138,8 @@ Status: Done, In progress, Not started, Cut.
   shortcut, extraction evaluation, repository layout, known limitations. Every number in the
   walkthrough was checked by running its steps on the recorded replies. `.env.example` points the
   replay option at the v2 recording.
+
+### 2026-12-06 (afternoon): B6 lease extraction
+- Jonathan decided lease extraction is in scope after all (CH-38). Built `lease_extraction.py` (E1,
+  prompt `lease-v1`), 12 varied leases with an answer key, `scripts/evaluate_leases.py`, and 20 tests.
+  260 pass, 3 skipped. Next: Jonathan's evaluation run with the API, then lease intake on the workbench.

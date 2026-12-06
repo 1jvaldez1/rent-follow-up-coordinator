@@ -1,0 +1,19 @@
+RESIDENTIAL LEASE AGREEMENT (SYNTHETIC SAMPLE - NOT A REAL LEASE)
+
+Lease ID: L085
+Premises: Unit U081
+Tenant: Marcus Bell (Tenant ID T085)
+Landlord: Sample Rentals LLC
+Language: en
+
+1. LEASE TERM. The term of this Lease commences on December 1, 2026 and terminates on November 30, 2027.
+
+2. MONTHLY RENT. The monthly rent is One Thousand Four Hundred Fifty Dollars ($1,450.00), payable in advance on the first (1st) day of each calendar month.
+
+3. GRACE PERIOD. Tenant shall have a grace period of five (5) days after the due date before rent is considered late.
+
+4. LATE CHARGE. If rent is not received within the grace period, Tenant shall pay a late charge of Seventy-Five Dollars ($75.00).
+
+5. SECURITY DEPOSIT. Tenant has paid a security deposit of $1,450.00, held as provided by Florida law.
+
+Signed by Landlord and Tenant on November 20, 2026.

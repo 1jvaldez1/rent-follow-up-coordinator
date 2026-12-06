@@ -389,9 +389,9 @@ def test_recorded_client_replays_only_the_exact_request(tmp_path):
         c.complete_json(SYSTEM, user + " changed", {})
 
 
-def test_only_e6_reaches_the_genai_service():
-    """C7: no module other than E6 (extraction.py) imports the adapter. E1 will be added with B6."""
-    allowed = {"extraction.py", "llm.py"}
+def test_only_e1_and_e6_reach_the_genai_service():
+    """C7: no module other than E6 (extraction.py) and E1 (lease_extraction.py, B6) imports the adapter."""
+    allowed = {"extraction.py", "lease_extraction.py", "llm.py"}
     offenders = []
     for path in list((ROOT / "src" / "rent_coordinator").glob("*.py")) + list((ROOT / "app").glob("*.py")):
         text = path.read_text(encoding="utf-8")
