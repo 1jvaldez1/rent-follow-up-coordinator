@@ -296,3 +296,37 @@ def test_a_name_spelled_differently_on_the_form_is_still_blanked():
     text = (VARIED / "L087.txt").read_text(encoding="utf-8").replace(
         "and Rosa Hernandez, referred to as TENANT", "and Rosa M. Hernández, referred to as TENANT")
     assert "Hernández" not in body_for_model(text)
+
+
+# ----------------------------------------------------------------------------- recorded real runs (NFR-14)
+
+ROOT = Path(__file__).resolve().parents[1]
+LEASE_RECORDINGS = sorted((ROOT / "eval" / "recordings").glob("*_lease-*.json"))
+
+
+@pytest.mark.parametrize("path", LEASE_RECORDINGS, ids=[p.stem for p in LEASE_RECORDINGS])
+def test_recorded_lease_run_reproduces_its_saved_scores(path):
+    """The model's recorded replies, replayed offline, give exactly the per-field scores saved with
+    the run. Guards the reported NFR-14 numbers against any later change to the checks or scoring."""
+    import json
+    from rent_coordinator.llm import RecordedClient
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    if rec["prompt_version"] != PROMPT_VERSION:
+        pytest.skip("recording is for another lease prompt version")
+    results = [json.loads(p.read_text(encoding="utf-8"))
+               for p in (ROOT / "eval" / "results").glob(f"*_{rec['model']}_{rec['prompt_version']}.json")]
+    results = [r for r in results if r.get("run_at") == rec.get("recorded_at")]
+    if not results:
+        pytest.skip("no saved result for this recording")
+    saved = results[0]
+    client = RecordedClient(path)
+    keys = {"template": DATA / "rent_roll.csv", "scans": VARIED / "answer_key_leases.csv"}
+    for name, run_set in saved["sets"].items():
+        key = {r["lease_id"]: r for r in csv.DictReader(keys[name].open(encoding="utf-8"))}
+        preds = {}
+        for lid, row in key.items():
+            rep = extract_lease(Store(), client, DATA / row["source_file"], row["source_file"],
+                                enforce_gate=False, write=False)
+            assert rep.outage is None, f"{lid}: {rep.outage}"
+            preds[lid] = {t: v for t, (v, _) in rep.proposed.items()}
+        assert score(preds, key) == run_set["fields"], name

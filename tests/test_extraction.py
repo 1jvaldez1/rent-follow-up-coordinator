@@ -402,7 +402,7 @@ def test_only_e1_and_e6_reach_the_genai_service():
 
 # --------------------------------------------------------------------------- recorded real runs
 
-RECORDINGS = sorted((ROOT / "eval" / "recordings").glob("*.json"))
+RECORDINGS = sorted(p for p in (ROOT / "eval" / "recordings").glob("*.json") if "_lease-" not in p.name)
 
 
 @pytest.mark.parametrize("path", RECORDINGS, ids=[p.stem for p in RECORDINGS])
