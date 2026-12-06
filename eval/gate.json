@@ -57,16 +57,16 @@
     "leases": {
       "accuracy": {
         "due_day": 1.0,
-        "end_date": 0.9791666666666666,
+        "end_date": 1.0,
         "grace_days": 1.0,
         "late_fee": 1.0,
         "rent": 1.0,
-        "start_date": 0.9479166666666666
+        "start_date": 1.0
       },
-      "enabled": false,
-      "evaluated_at": "2026-12-06T18:14:03",
+      "enabled": true,
+      "evaluated_at": "2026-12-06T18:32:43",
       "leases": 96,
-      "result_file": "eval/results/2026-12-06_181403_claude-haiku-5-5_lease-v1.json"
+      "result_file": "eval/results/2026-12-06_183243_claude-haiku-5-5_lease-v1.json"
     }
   },
   "claude-sonnet-5-5|extract-v1.1": {
