@@ -56,6 +56,10 @@ Names are random combinations of common first and last names.
 The answer keys were produced by the generator, so they must be checked by a person before
 they are used as evidence. Record the check here.
 
-- [ ] `answer_key_cases.csv` checked by hand (date, initials):
-- [ ] `answer_key_payments.csv` checked by hand (date, initials):
-- [ ] `answer_key_threads.csv` checked by hand against the message text (date, initials):
+- [x] `answer_key_cases.csv` checked by hand (2026-12-06, JV): all 38 non-routine cases; no
+  disagreements. The 46 paid-on-time cases were not checked.
+- [x] `answer_key_payments.csv` checked by hand (2026-12-06, JV): all 26 rows with a note (unmatched,
+  reversed, reversal, cash, re-export repeats, paid after grace); no disagreements. The 54 routine
+  matched rows were not checked.
+- [x] `answer_key_threads.csv` checked by hand against the message text (2026-12-06, JV): all 40
+  threads. Agree with 38. Disagree with EN17 and ES17 (V-37); the key was left unchanged.

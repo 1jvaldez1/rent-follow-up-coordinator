@@ -7,7 +7,7 @@ Status: Done, In progress, Not started, Cut.
 
 | Step | Build | Done when | Status | Evidence |
 |---|---|---|---|---|
-| B1 | Synthetic data and answer keys | Data inventory lists a source for every file (NFR-01); every answer key checked by hand | In progress: payments and 40 threads done; hand check pending | `data/synthetic/`, V-01, V-07 |
+| B1 | Synthetic data and answer keys | Data inventory lists a source for every file (NFR-01); every answer key checked by hand | Done; hand check 2026-12-06: all threads, all non-routine cases and payments (V-37) | `data/synthetic/`, V-01, V-07 |
 | B2 | E4 store with write rules, E9 audit log | Forbidden writes for C1, C2, C3, C6 refused; every write produces one audit event (NFR-03, NFR-04, NFR-13) | Done | V-02, V-03 |
 | B3 | E2 Payment Intake and E5 Case Engine, with the rent roll loaded from the answer key | FR-03, FR-04, FR-10, FR-17 tests match the answer key | Done (FR-17 for messages comes with B4) | V-04, V-05, V-06 |
 | B4 | E3 Message Intake | FR-05, FR-17 tests pass; unknown numbers are held | Done | V-07 |

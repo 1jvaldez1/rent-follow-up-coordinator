@@ -63,7 +63,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   no number is not an amount, and "now" or "next week" is not a date.
 - **Still required from me:** read every thread and its labels in `answer_key_threads.csv`; change
   any label I would mark differently and note the change here.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** 2026-12-06: read all 40 threads and their labels. I disagree with EN17 and
+  ES17: "the rest on the 28th" after a named amount, agreed by the owner, is the rent minus that
+  amount and should be a firm promise. Key left unchanged because the code and data were frozen;
+  the effect is re-scored in V-37.
 
 ## 2026-12-02: B5 daily list, workbench and screen
 

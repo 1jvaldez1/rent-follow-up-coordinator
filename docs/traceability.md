@@ -14,7 +14,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 | FR-03 | Match and allocate payments | E2, E4, E5 | R2, R3, C1 | B3 | `test_fr03_*`, `test_r2_*`, `test_r3_*`, V-04 | Met |
 | FR-04 | Open cases on each due date | E5 | R1 | B3 | `test_fr04_every_case_matches_the_answer_key`, `test_r1_*`, V-04 | Met |
 | FR-05 | Import texts and call notes | E3 | C11 | B4 | `test_fr05_*`, `test_call_notes_*`, V-07 | Met |
-| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | `tests/test_extraction.py`, V-14, V-15, V-17d | Met: V-17d (11 of 11 firm promises, both languages, every run); labels pending hand check |
+| FR-06 | Classify promises in a thread | E6 | R4, C2, C7 | B7 | `tests/test_extraction.py`, V-14, V-15, V-17d | Met: V-17d (11 of 11 firm promises, both languages, every run); labels hand-checked, 2 disagreements, re-scored 11 of 12 per language (V-37) |
 | FR-07 | Clarify an unclear promise | E5, E6 | R6 | B8 | `test_r6_*`, `test_fr07_*` (no date; clarifying draft awaits approval, linked to the candidate; sending it closes the queue item), V-20 | Met |
 | FR-08 | Record reasons neutrally | E6 | C2 | B7 | Prompt asks for a neutral English note with no judgment; `test_perfect_model_*` (reason notes scored by type), V-14 | Met with limits: notes neutral, recall 50 to 83% across Haiku runs (V-17d); the reviewer adds a missed reason |
 | FR-09 | Confirm, correct, reject | E4, E8, E9 | C3, C10 | B5 | `test_fr09_*`, `test_c3_*`, V-08 | Met |
@@ -31,7 +31,7 @@ Status: Met (tests pass), Partial, Not started, Cut.
 
 | ID | Requirement | Elements | Controls | Step | Tests / evidence | Status |
 |---|---|---|---|---|---|---|
-| NFR-01 | Privacy | E3, E6 | C11 | B1, B7 | `test_every_file_is_in_the_inventory`, `test_c11_*`, `test_prompt_sends_no_phone_or_tenant_id`, V-01, V-07, V-14 | Met (hand check pending) |
+| NFR-01 | Privacy | E3, E6 | C11 | B1, B7 | `test_every_file_is_in_the_inventory`, `test_c11_*`, `test_prompt_sends_no_phone_or_tenant_id`, V-01, V-07, V-14 | Met |
 | NFR-02 | Security | E8, E9 | C4, C10 | B5 | `test_nfr05_*` (refusal logged at E8), `test_audit_log_is_append_only`, V-08 | Met |
 | NFR-03 | Source traceability | E4 | C6 | B2 | `test_c6_*`, V-02 | Met |
 | NFR-04 | Review status | E4, E8 | C2, C3 | B2 | `test_c2_*`, `test_c3_*`, V-02 | Met |
