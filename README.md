@@ -1,6 +1,7 @@
 # Rent Follow-Up Coordinator
 
 CEN 4010 Final Project (Principles of Software Engineering, FAU, Fall 2026), by Jonathan Valdez.
+Repository: https://github.com/1jvaldez1/rent-follow-up-coordinator
 
 A prototype that tracks rent follow-up for an independent landlord with more than 80 rental units. Each unpaid rent period becomes a tracked case. Each payment promise a tenant makes by text becomes a dated follow-up linked to the message it came from. GenAI only proposes; a person confirms every candidate, and the owner approves every message and decides every escalation.
 
@@ -11,6 +12,14 @@ message before he sends it from the company phone. Nothing is sent by the system
 All data in this repository is synthetic: 80 leases, one month (November 2026) of Zelle payments,
 and 40 labeled text threads in English and Spanish. See
 [data/synthetic/DATA_INVENTORY.md](data/synthetic/DATA_INVENTORY.md).
+
+## Architecture
+
+Nine elements around one SQLite store, following the course's Case and Workflow Intelligence
+pipeline. Intake elements turn files into records; a rule-based Case Engine is the only element that
+writes a balance or a case state; GenAI (one adapter) is reached only by lease extraction and promise
+extraction, and writes only candidates that a person confirms. Details, controls and where each is
+enforced: [docs/architecture.md](docs/architecture.md).
 
 ## Setup
 
@@ -124,8 +133,12 @@ prompt version. Prompt `extract-v2` meets it in English and Spanish on Haiku 5.5
   the database file open. Stop the owner's page, load, then start it again.
 - **Simulated inputs.** Texts and payments come from files, not from a phone or a bank connection.
 - **Extraction evidence** rests on 11 firm promises per language, the v2 prompt was partly tuned on
-  the same threads, and the labels count only after a hand check.
+  the same threads, and the labeling rule gives the wrong label for EN17 and ES17 (V-37).
 - **A paid case raises no new flags**, including a sensitive mention or a promise broken and paid
   before the Case Engine ran.
 
 The full list, with dates and evidence, is in [docs/validation.md](docs/validation.md).
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the MIT License ([LICENSE](LICENSE)).
