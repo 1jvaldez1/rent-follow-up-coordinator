@@ -68,45 +68,39 @@ With your own key instead, copy `.env.example` to `.env` and set `ANTHROPIC_API_
 about $0.02). With no provider at all, extraction reports an outage and everything else still works;
 candidates can be entered by hand in each case (NFR-16).
 
-## Demo walkthrough (November 30)
+## Demo: what the system does, end to end
 
-The demo date is 2026-11-30 (the **As of** / **Day** box on each screen).
-Load demo data does not reset the As of date; set it to 2026-11-30 first.
+The demo runs one day, **November 30, 2026**, on the synthetic month. It follows one tenant, **L066**,
+from a missed rent payment to a closed case: the **normal path** (steps marked **N**). The other steps
+are **exception paths** (marked **X**): the model gets something wrong, a tenant's story disagrees
+with the records, someone without authority tries an owner action, a file is imported twice, an
+unevaluated model is used, and the GenAI service is down. No API key is needed: start the workbench with the recording settings above.
 
-1. Workbench: **Load demo data (resets)**, then **Extract from new texts (GenAI)**: 62 candidates from
-   38 threads. Nothing changes a case yet.
-2. Workbench, **Case** tab: confirm the candidates of four cases.
-   - `C-L066-2026-11`: the firm promise ($1,750 by Nov 20) and the reason note.
-   - `C-L062-2026-11`: the payment claim ($600) and the firm promise ($600 by Nov 25).
-   - `C-L041-2026-11`: the arrangement claim and the firm promise ($1,150 by Nov 25).
-   - `C-L002-2026-11`: the payment claim. The model dated "paid on the 1st" (written Nov 16) as
-     2026-12-01; open **Correct** and set 2026-11-01. A person checks every candidate (C2).
-3. Workbench: **Run Case Engine and prepare drafts**.
-4. Owner's page: **3 to decide** (L002, L041 and L062 say they paid or had an arrangement; the records
-   disagree) and **3 broken promises** (L041, L062, L066), each in one plain sentence, plus the
-   reminders waiting for approval.
-5. Owner's page: answer a flag with a **Decision**. For example, on L062's broken promise choose
-   **Grace**, until Dec 10, and press **Done**: the case moves to Promised with a follow-up on Dec 10.
-   Refresh the workbench and open the case: the flag shows "Owner decided: Grace until Dec 10".
-6. Workbench, sidebar **Payments arriving**: upload `data/synthetic/demo_payments_2026-11-30.csv` and
-   press **Import payments**: 2 matched, 1 already imported (skipped). Refresh the owner's page:
-   L066 and L062 are paid in full, and their open flags say so.
+Before step 1, set **As of** in the workbench sidebar to **2026-11-30** (Load demo data does not reset
+it) and leave the owner's page stopped.
 
-7. Workbench, **Leases** tab (a new lease; do this step last, because it moves the date): choose
-   `lease_scans/L085.txt` in **Lease file**, a scan of the owner's lease form filled in by hand, and
-   press **Extract terms (GenAI)**. The tenant's name, address and occupants are blanked before the
-   text is sent. Six terms appear, each with the words of the lease it came from: rent $1,450, due
-   on the 1st, 3 days of grace, late fee $45, start 2026-12-01, end 2027-11-30. Confirm all six. The
-   lease starts in December, so there is no case on Nov 30: set **As of** to 2026-12-10 and press
-   **Run Case Engine and prepare drafts**: `C-L085-2026-12` opens, Late, balance $1,450.
+| # | | You do | You see | What it shows |
+|---|---|---|---|---|
+| 1 | N | Workbench: **Load demo data (resets)**. Open the **Case** tab, case `C-L066-2026-11` | 20 cases on the daily list. L066 is **Late**, $1,750: rent was due Nov 10 with 3 days of grace. Her texts from Nov 13: *"I get paid Friday. I'll send the full $1,750 then."* | Each unpaid rent period is a case, opened on the tenant's own late date, with her texts attached (FR-04, FR-05, FR-11) |
+| 2 | N | **Extract from new texts (GenAI)** | 62 candidates from 38 threads. On L066: a **firm promise, $1,750 by 2026-11-20**, and a reason note, each with the words it came from. The case is still Late | The model only proposes (C2). It reports "Friday"; code turns it into Nov 20 (CH-22) |
+| 3 | N | Confirm L066's two candidates. Also confirm the candidates of `C-L062-2026-11` and `C-L041-2026-11` (used in step 6) | Each shows **Confirmed**, with your user | A person decides what counts (FR-09) |
+| 4 | X | Case `C-L002-2026-11`: the tenant wrote on Nov 16 *"I already paid you through Zelle on the 1st"*; the model dated it **2026-12-01**. Open **Correct**, set **2026-11-01**, save | The candidate is **Corrected**; the **Audit log** tab keeps the model's value | A wrong model output is caught before it touches a case (C3) |
+| 5 | N | **Run Case Engine and prepare drafts**. Then start the owner's page (terminal 2) | L066's promise date passed with no payment: the case is **Escalated** | The rule engine, not the model, checks promises; one broken promise goes to the owner (R5, R7) |
+| 6 | N + X | Owner's page, http://localhost:8502 | **Broken promises:** *"L066 promised $1,750 by Nov 20 and did not pay by then."* (also L062, L041). **Decide:** *"L062 says they paid $600 on Nov 9. Records show $525."*, L002's claim, and L041's claimed arrangement against the lease. No balance changed | Nothing is forgotten, and a story that disagrees with the records is flagged, never applied (FR-13, FR-14) |
+| 7 | X | Workbench sidebar: **Signed in as: reviewer**. In case `C-L062-2026-11`, choose a decision and press **Record decision (owner)**. Then switch back to **owner** | Refused: *requires the owner role*. The refusal is in the **Audit log** tab | Only the owner decides or approves; refusals are logged (C4, NFR-02) |
+| 8 | N | Owner's page: on L062's broken promise choose **Grace**, until **Dec 10**, press **Done**. Refresh the workbench | L062 is **Promised** again; the workbench shows *"Owner decided: Grace until Dec 10"* | The owner keeps every decision; staff see it (FR-15) |
+| 9 | N + X | Workbench sidebar, **Payments arriving**: upload `data/synthetic/demo_payments_2026-11-30.csv`, **Import payments**. Then import the same file again | First: **2 matched, 1 already imported**. L066 is **Closed**, $0, and the owner's page says *"... Since paid in full."* Second: **0 matched, 3 already imported** | A payment closes the case by rule; a repeated import adds nothing (FR-03, FR-17) |
+| 10 | N | Workbench, **Leases** tab: choose `lease_scans/L085.txt` in **Lease file**, **Extract terms (GenAI)**, confirm all six. Then set **As of** to **2026-12-10** and run the Case Engine | Six terms, each with its quote: rent $1,450, due day 1, grace 3, late fee $45, start 2026-12-01, end 2027-11-30. Then `C-L085-2026-12`, **Late**, $1,450 | A paper lease becomes rent terms a person confirmed, and those drive cases (FR-01, FR-02) |
+| 11 | X | Stop the workbench. In a new terminal, without the recording settings: `$env:LLM_PROVIDER="ollama"`, start the workbench, **Load demo data**, **Extract from new texts** | *"Extraction is off for en, es until this model and prompt pass the labeled test (C8)"*. Nothing is sent; the 38 threads wait in **Manual queues** | A model or prompt that has not passed the evaluation is never used (C8, NFR-10) |
+| 12 | X | Stop the workbench. `py scripts\outage_test.py` | The GenAI service refuses connections. Every check passes: the outage is reported, nothing is written by the model, the daily list is unchanged (20 cases), the threads wait for a person, and a promise entered by hand sets its follow-up date. Log: `eval/outage-log.md` | The system keeps working without GenAI (NFR-16) |
 
-To run the demo again, set **As of** back to 2026-11-30, stop the owner's page, and press **Load demo
-data (resets)**.
+To run the demo again: stop the owner's page, set **As of** back to 2026-11-30, and press **Load demo
+data (resets)**. Pages do not refresh each other: refresh the browser tab after acting in the other.
 
-**Shortcut:** instead of steps 1 and 2, press **Demo: enter the labeled candidates**. It enters the
-62 hand-labeled candidates through the normal manual entry, tagged as coming from the answer key.
-After step 3 the owner's page shows 6 to decide and 11 broken promises. It refuses after Extract
-(the two paths do not mix).
+**Shortcut:** instead of steps 2 to 4, press **Demo: enter the labeled candidates**. It enters all 62
+hand-labeled candidates through the normal manual entry, tagged as coming from the answer key; after
+step 5 the owner's page shows 6 to decide and 11 broken promises. It refuses after Extract (the two
+paths do not mix).
 
 ## Extraction evaluation
 
