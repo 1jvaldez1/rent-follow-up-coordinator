@@ -193,92 +193,103 @@ with tab_case:
 
     left, right = st.columns(2)
     with left:
-        st.markdown("**Messages** (source)")
-        msgs = thread(store, lease.rid)
-        if not msgs:
-            st.caption("No messages for this tenant.")
-        for m in msgs:
-            who = "Tenant" if m.body["sender"] == "tenant" else "Owner"
-            st.markdown(esc(f"`{m.rid}` · {m.body['time'][:16].replace('T', ' ')} · {who} · {m.body['channel']}  \n> {m.body['text']}"))
-        st.markdown("**Payments**")
-        st.dataframe([{"Payment": a["payment_id"], "Date": a["date"], "Applied": money(a["amount"])}
-                      for a in case.body.get("allocations", [])], hide_index=True, width="stretch")
+        with st.container(border=True):
+            st.markdown("#### Messages")
+            st.caption("Texts and call notes from this tenant: the source of every candidate.")
+            msgs = thread(store, lease.rid)
+            if not msgs:
+                st.caption("No messages for this tenant.")
+            for m in msgs:
+                who = "Tenant" if m.body["sender"] == "tenant" else "Owner"
+                st.markdown(esc(f"`{m.rid}` · {m.body['time'][:16].replace('T', ' ')} · {who} · {m.body['channel']}  \n> {m.body['text']}"))
+        with st.container(border=True):
+            st.markdown("#### Payments")
+            st.dataframe([{"Payment": a["payment_id"], "Date": a["date"], "Applied": money(a["amount"])}
+                          for a in case.body.get("allocations", [])], hide_index=True, width="stretch")
 
     with right:
-        st.markdown("**Candidates**")
-        cands = [c for c in store.all("candidate") if c.body.get("case_id") == cid]
-        if not cands:
-            st.caption("No candidates for this case.")
-        for c in cands:
-            b = c.body
-            st.markdown(esc(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
-                        f"amount {money(b.get('amount'))} · date {b.get('date') or '-'} · from {', '.join(b['message_ids'])}"
-                        + (f"  \n_{b['note']}_" if b.get("note") else "")
-                        + (f"  \nProposed by {b['model']} ({b['prompt_version']}) from: \"{b.get('evidence', '')}\""
-                           if b.get("source") == "genai" else "")))
-            if c.status == "Candidate":
-                k1, k2 = st.columns(2)
-                if k1.button("Confirm", key=f"conf-{c.rid}"):
-                    act(review_candidate, store, user, c.rid, "confirm")
-                if k2.button("Reject", key=f"rej-{c.rid}"):
-                    act(review_candidate, store, user, c.rid, "reject")
-                with st.expander("Correct"):
-                    amt = st.number_input("Amount", value=float(b.get("amount") or 0), key=f"amt-{c.rid}")
-                    when = st.text_input("Date (YYYY-MM-DD)", value=b.get("date") or "", key=f"dt-{c.rid}")
-                    if st.button("Save correction", key=f"cor-{c.rid}"):
-                        act(review_candidate, store, user, c.rid, "correct", {"amount": amt, "date": when or None})
+        with st.container(border=True):
+            st.markdown("#### Candidates")
+            st.caption("What the model proposed, or a person entered. Nothing changes the case until it is confirmed.")
+            cands = [c for c in store.all("candidate") if c.body.get("case_id") == cid]
+            if not cands:
+                st.caption("No candidates for this case.")
+            for c in cands:
+                b = c.body
+                st.markdown(esc(f"`{c.rid}` · **{b['type']}** · {c.status}  \n"
+                            f"amount {money(b.get('amount'))} · date {b.get('date') or '-'} · from {', '.join(b['message_ids'])}"
+                            + (f"  \n_{b['note']}_" if b.get("note") else "")
+                            + (f"  \nProposed by {b['model']} ({b['prompt_version']}) from: \"{b.get('evidence', '')}\""
+                               if b.get("source") == "genai" else "")))
+                if c.status == "Candidate":
+                    k1, k2 = st.columns(2)
+                    if k1.button("Confirm", key=f"conf-{c.rid}"):
+                        act(review_candidate, store, user, c.rid, "confirm")
+                    if k2.button("Reject", key=f"rej-{c.rid}"):
+                        act(review_candidate, store, user, c.rid, "reject")
+                    with st.expander("Correct"):
+                        amt = st.number_input("Amount", value=float(b.get("amount") or 0), key=f"amt-{c.rid}")
+                        when = st.text_input("Date (YYYY-MM-DD)", value=b.get("date") or "", key=f"dt-{c.rid}")
+                        if st.button("Save correction", key=f"cor-{c.rid}"):
+                            act(review_candidate, store, user, c.rid, "correct", {"amount": amt, "date": when or None})
 
-        with st.expander("Enter a candidate by hand"):
-            ctype = st.selectbox("Type", CANDIDATE_TYPES, key="m-type")
-            mids = st.multiselect("Supporting message(s)", [m.rid for m in msgs], key="m-msgs")
-            amt = st.number_input("Amount (0 if none)", min_value=0.0, step=25.0, key="m-amt")
-            when = st.text_input("Date (YYYY-MM-DD, blank if none)", key="m-date")
-            note = st.text_input("Note", key="m-note")
-            if st.button("Save candidate"):
-                act(enter_candidate, store, user, cid, ctype, mids, amt or None, when or None, note)
+            with st.expander("Enter a candidate by hand"):
+                ctype = st.selectbox("Type", CANDIDATE_TYPES, key="m-type")
+                mids = st.multiselect("Supporting message(s)", [m.rid for m in msgs], key="m-msgs")
+                amt = st.number_input("Amount (0 if none)", min_value=0.0, step=25.0, key="m-amt")
+                when = st.text_input("Date (YYYY-MM-DD, blank if none)", key="m-date")
+                note = st.text_input("Note", key="m-note")
+                if st.button("Save candidate"):
+                    act(enter_candidate, store, user, cid, ctype, mids, amt or None, when or None, note)
 
-        st.markdown("**Flags**")
-        for f in [f for f in store.all("flag") if f.body.get("case_id") == cid]:
-            st.markdown(esc(f"**{f.status}:** {f.body.get('message', f.body['reason'])}  \n`{f.rid}`"))
-            if f.status == "Resolved" and f.body.get("resolution"):
-                st.caption(esc(f"Owner decided: {f.body['resolution']}"))
-            if f.status == "Open":
-                note = st.text_input("Resolution note", key=f"fn-{f.rid}")
-                if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):
-                    act(resolve_flag, store, user, f.rid, note)
+        with st.container(border=True):
+            st.markdown("#### Flags")
+            flags = [f for f in store.all("flag") if f.body.get("case_id") == cid]
+            if not flags:
+                st.caption("No flags for this case.")
+            for f in flags:
+                st.markdown(esc(f"**{f.status}:** {f.body.get('message', f.body['reason'])}  \n`{f.rid}`"))
+                if f.status == "Resolved" and f.body.get("resolution"):
+                    st.caption(esc(f"Owner decided: {f.body['resolution']}"))
+                if f.status == "Open":
+                    note = st.text_input("Resolution note", key=f"fn-{f.rid}")
+                    if st.button("Resolve flag (owner)", key=f"fr-{f.rid}"):
+                        act(resolve_flag, store, user, f.rid, note)
 
-        st.markdown("**Messages to the tenant** (drafts)")
-        st.caption("Filled from the approved templates. Nothing is sent from here: the owner sends an "
-                   "approved message from the company phone, then marks it sent.")
-        drafts = sorted([d for d in store.all("draft") if d.body.get("case_id") == cid], key=lambda d: d.rid, reverse=True)
-        if not drafts:
-            st.caption("No drafts for this case.")
-        for d in drafts:
-            b = d.body
-            kind = b.get("kind", "draft").replace("_", " ")
-            st.markdown(esc(f"`{d.rid}` · **{kind}** · {d.status}  \n> {b.get('text', '')}"))
-            if b.get("translation"):
-                st.caption(esc(f"English: {b['translation']}"))
-            if b.get("edited"):
-                st.caption(esc(f"Edited by the owner. Template text was: {b.get('original_text')}"))
-            if d.status == "Withdrawn":
-                st.caption(esc(f"Withdrawn: {b.get('withdrawn_reason')}"))
-            if d.status == "Draft":
-                text = st.text_area("Edit before approving (optional)", value=b.get("text", ""), key=f"dt-{d.rid}")
-                if st.button("Approve (owner)", key=f"da-{d.rid}"):
-                    act(approve_draft, store, user, d.rid, text if text != b.get("text") else None)
-            if d.status == "Approved":
-                if st.button("Mark sent (owner)", key=f"ds-{d.rid}",
-                             help="Press after sending this text from the company phone"):
-                    act(mark_sent, store, user, d.rid)
+        with st.container(border=True):
+            st.markdown("#### Messages to the tenant")
+            st.caption("Filled from the approved templates. Nothing is sent from here: the owner sends an "
+                       "approved message from the company phone, then marks it sent.")
+            drafts = sorted([d for d in store.all("draft") if d.body.get("case_id") == cid], key=lambda d: d.rid, reverse=True)
+            if not drafts:
+                st.caption("No drafts for this case.")
+            for d in drafts:
+                b = d.body
+                kind = b.get("kind", "draft").replace("_", " ")
+                st.markdown(esc(f"`{d.rid}` · **{kind}** · {d.status}  \n> {b.get('text', '')}"))
+                if b.get("translation"):
+                    st.caption(esc(f"English: {b['translation']}"))
+                if b.get("edited"):
+                    st.caption(esc(f"Edited by the owner. Template text was: {b.get('original_text')}"))
+                if d.status == "Withdrawn":
+                    st.caption(esc(f"Withdrawn: {b.get('withdrawn_reason')}"))
+                if d.status == "Draft":
+                    text = st.text_area("Edit before approving (optional)", value=b.get("text", ""), key=f"dt-{d.rid}")
+                    if st.button("Approve (owner)", key=f"da-{d.rid}"):
+                        act(approve_draft, store, user, d.rid, text if text != b.get("text") else None)
+                if d.status == "Approved":
+                    if st.button("Mark sent (owner)", key=f"ds-{d.rid}",
+                                 help="Press after sending this text from the company phone"):
+                        act(mark_sent, store, user, d.rid)
 
-        st.markdown("**Owner decision**")
-        dtype = st.selectbox("Decision", DECISION_TYPES, key="d-type")
-        d_amt = st.number_input("Amount (for a plan)", min_value=0.0, step=25.0, key="d-amt")
-        d_when = st.text_input("Date (for grace or a plan)", key="d-date")
-        d_note = st.text_input("Note", key="d-note")
-        if st.button("Record decision (owner)"):
-            act(record_decision, store, user, cid, dtype, d_note, d_amt or None, d_when or None)
+        with st.container(border=True):
+            st.markdown("#### Owner decision")
+            dtype = st.selectbox("Decision", DECISION_TYPES, key="d-type")
+            d_amt = st.number_input("Amount (for a plan)", min_value=0.0, step=25.0, key="d-amt")
+            d_when = st.text_input("Date (for grace or a plan)", key="d-date")
+            d_note = st.text_input("Note", key="d-note")
+            if st.button("Record decision (owner)"):
+                act(record_decision, store, user, cid, dtype, d_note, d_amt or None, d_when or None)
 
     with st.expander("Case history"):
         st.dataframe([{k: e[k] for k in ("at", "actor", "action", "rtype", "rid", "outcome", "control", "reason")}

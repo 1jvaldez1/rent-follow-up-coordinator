@@ -151,3 +151,9 @@ Status: Done, In progress, Not started, Cut.
 - Re-run on the revised form (V-36): 100% on every field, all 96 leases, same untuned prompt; gate on.
   A replay test now checks the recording reproduces those scores. The promise-extraction replay test
   no longer picks up lease recordings (it had skipped one as "older prompt version").
+
+### 2026-12-06 (night): case view layout
+- After the code freeze, a display-only change requested by Jonathan: in the workbench case view, each
+  section (messages, payments, candidates, flags, messages to the tenant, owner decision) is in its own
+  bordered box with a heading, so the candidates no longer blend into the page. No rule, action or role
+  check changed; 266 tests pass, 3 skipped.
