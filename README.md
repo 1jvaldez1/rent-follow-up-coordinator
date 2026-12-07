@@ -14,7 +14,23 @@ and 40 labeled text threads in English and Spanish. See
 [data/synthetic/DATA_INVENTORY.md](data/synthetic/DATA_INVENTORY.md).
 
 ## Architecture
-
+```mermaid
+flowchart TD
+    L[Lease text] --> E1[E1 Lease intake]
+    P[Zelle export / cash] --> E2[E2 Payment intake]
+    T[Text threads / call notes] --> E3[E3 Message intake]
+    E1 --> S[(E4 SQLite store)]
+    E2 --> S
+    E3 --> S
+    S <--> E5[E5 Deterministic case engine]
+    S <--> E6[E6 Extraction and template drafting]
+    S --> E7[E7 Daily list and queues]
+    S <--> E8[E8 Staff and owner workbenches]
+    S --> E9[E9 Append-only audit record]
+    E1 <--> G[GenAI adapter / evaluation gate]
+    E6 <--> G
+    E8 --> H[Owner sends outside system]
+```
 Nine elements around one SQLite store, following the course's Case and Workflow Intelligence
 pipeline. Intake elements turn files into records; a rule-based Case Engine is the only element that
 writes a balance or a case state; GenAI (one adapter) is reached only by lease extraction and promise
@@ -62,6 +78,13 @@ $env:LLM_RECORDING="eval\recordings\claude-haiku-5-5_extract-v2.json"
 $env:LLM_LEASE_RECORDING="eval\recordings\claude-haiku-5-5_lease-v1.json"
 ```
 
+no-key setup for macOS and Linux:
+```bash
+export LLM_PROVIDER=recorded
+export LLM_RECORDING=eval/recordings/claude-haiku-5-5_extract-v2.json
+export LLM_LEASE_RECORDING=eval/recordings/claude-haiku-5-5_lease-v1.json
+```
+
 These settings last for that terminal only; set them again in a new one.
 
 With your own key instead, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` (a run costs
@@ -103,6 +126,14 @@ step 5 the owner's page shows 6 to decide and 11 broken promises. It refuses aft
 paths do not mix).
 
 ## Extraction evaluation
+
+| Evaluation | Reported result | Scope |
+|---|---|---|
+| Automated tests | 266 passed, 3 skipped | Offline test suite |
+| Promise extraction | 100% precision, 92% recall per language | 40 labeled threads; corrected scoring (V-37) |
+| Lease extraction | 100% per-field accuracy | 96 synthetic text inputs; revised lease form (V-36) |
+
+The promise extraction prompt was partly tuned on the evaluation threads. These results are not from a held-out dataset. Lease extraction evaluates text inputs, not OCR. See [validation evidence](docs/validation.md) for methods, results, and limitations.
 
 ```powershell
 py scripts\evaluate_extraction.py --record                            # Haiku, about $0.02
