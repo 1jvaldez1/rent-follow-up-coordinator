@@ -40,7 +40,9 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Validation:** 27 store tests, each attempting an action a control forbids. Mutation check:
   disabling C2 and, separately, C4 in the code made 5 tests fail each time, so the tests detect
   the loss of those controls.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Ran the tests on my Windows machine. I replaced the commits the AI had made
+  with my own, so that every commit in the repository is one I made and I know exactly what went in
+  and when. Every later step followed the same rule.
 
 ## 2026-12-02: B3 payment intake and Case Engine
 
@@ -52,7 +54,9 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **AI error in planning, corrected:** the first build log and tracker listed payment intake under
   B4; the Assignment 2 table puts E2 in B3 and E3 in B4.
 - **Validation:** full November run matches both answer keys; 13 rule tests; mutation check (V-06).
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Ran the tests on Windows (the first run failed on a missing
+  `tests/__init__.py`; 54 passed after the fix); had the AI walk me through the rule-based flow on
+  lease L022 before moving on.
 
 ## 2026-12-02: B4 message intake and the labeled threads
 
@@ -63,10 +67,10 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   no number is not an amount, and "now" or "next week" is not a date.
 - **Still required from me:** read every thread and its labels in `answer_key_threads.csv`; change
   any label I would mark differently and note the change here.
-- **Reviewed by me:** 2026-12-06: read all 40 threads and their labels. I disagree with EN17 and
-  ES17: "the rest on the 28th" after a named amount, agreed by the owner, is the rent minus that
-  amount and should be a firm promise. Key left unchanged because the code and data were frozen;
-  the effect is re-scored in V-37.
+- **Reviewed by me:** Read all 40 threads and their labels. I disagree with EN17 and ES17: "the rest
+  on the 28th" after a named amount, agreed by the owner, is the rent minus that amount and should
+  be a firm promise. Key left unchanged because the code and data were frozen; the effect is
+  re-scored in V-37.
 
 ## 2026-12-02: B5 daily list, workbench and screen
 
@@ -75,7 +79,8 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Checked by looking, not only by tests:** rendered the screen and read the screenshots. Found and
   fixed a display defect the tests did not catch: the sidebar showed the real date as the latest
   import because the demo store used the system clock.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Tested the workbench by hand (a promise on C-L078, running the engine on Nov
+  30, 24 and 26), which found V-10, then ran an 8-scenario hand-test script (V-12).
 
 ## 2026-12-02: defects found by me, fixed with AI help
 
@@ -87,7 +92,8 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   ownership of the SQLite connection). The AI's first fix addressed the wrong cause; the second error
   message showed the real one.
 - **Fix approach:** each defect was first reproduced as a failing test, then fixed, so it cannot come back silently.
-- **Reviewed by me:** _(date)_
+- **Reviewed by me:** These defects are my own findings (V-10, V-11); after the fixes I ran the
+  8-scenario hand-test script on the workbench (V-12).
 
 ## 2026-12-02: owner rules from the stakeholder conversation
 
@@ -98,7 +104,9 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **AI defects caught by tests before delivery:** a decision recorded in the same second as an
   escalation was treated as coming after it (fixed by ordering on the audit log); a promise broken
   while a case was already escalated was not recorded.
-- **Reviewed by me:** _(date)_
+- **Reviewed by me:** Relayed the owner's four points; chose to flag broken promises for him instead
+  of generating a notice, to show late fees instead of charging them, and to park the tenant score;
+  approved the written spec before it was built.
 
 ## 2026-12-03: B7 GenAI adapter and promise extraction
 
@@ -130,7 +138,9 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   The AI first wrote a v2 example ("my hours got cut") that was too close to test thread EN03; replaced.
 - **Validation:** offline tests and six mutation checks (V-14, V-15); outage test against a real
   refused connection (V-16). The live evaluation (V-17) uses my labels, which I check by hand first.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Ran every live evaluation on my own API key (v1, v1.1 and v2 on Haiku; v1.1
+  and v2 on Sonnet); the live runs exposed V-18 and V-19; decided the labeling rule CH-27; agreed to
+  Haiku 5.5 as the production model.
 
 ## 2026-12-04: B8 drafting, conflicts and draft withdrawal
 
@@ -149,14 +159,17 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   question went out (V-22, CH-30). The mutation check found three rules with no test that would catch
   them breaking; tests added (V-21). The AI's dry run of the demo, before handing me a demo script, found
   that its own one-draft-per-case rule blocked the clarifying question (V-23); fixed with tests first (CH-32).
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Asked whether Spanish drafts could be AI-written; kept fixed templates for
+  both languages after weighing NFR-11; put the Spanish template approval on hold because the owner
+  does not read Spanish.
 
 ## Owner view (CH-33), 2026-12-04
 - **Idea:** mine. The owner needs a day at a glance, not the staff's full workbench.
 - **AI contribution:** a mockup of the screen, then `owner_view.py`, `app/owner_app.py` and
   `tests/test_owner_view.py`. My change to the mockup: only the owner texts tenants, so he approves,
   sends from the company phone and marks it sent; staff never sends.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** The owner view was my idea; I asked for a mockup before any code and changed
+  it so that only the owner approves and sends texts to tenants.
 
 ## Owner view details and demo order (CH-34, CH-35), 2026-12-05
 - **Decisions:** mine. Both demo paths (scripted with the recorded replies, and a shortcut button);
@@ -168,27 +181,31 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
   answer key reaches the owner because those tenants have paid.
 - **Wording choice to check:** the AI kept lease IDs, not tenant names, in the sentences because the
   store keeps tenants by ID (C11).
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Ran both screens on the November demo data with the recorded replies; that run
+  is where I found the demo shortcut defect (V-28).
 
 ## Old-database crash (V-27), 2026-12-05
 - **Found by:** me, running the workbench on a database from before the `late_after` rename.
 - **AI contribution:** the failing tests (an old-format database built on purpose), `demo.outdated_data`
   and the warning on both screens. Nothing is migrated in place; the demo data is reloaded.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** I hit this crash first, on a demo database built before the field rename
+  (reported Dec 2, fixed Dec 5).
 
 ## Demo shortcut defect (V-28), 2026-12-05
 - **Found by:** me, running the demo: Extract, then the shortcut, gave 4 to decide and 0 broken promises.
 - **Cause:** the AI's shortcut skipped candidates the model had proposed, which then stayed unconfirmed,
   and its demo instructions said "confirm candidates (or press the Demo button)" without saying the two
   paths don't mix. Reproduced as a failing test; the shortcut now refuses and says what to do.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Found by me running the demo (4 to decide and 0 broken promises instead of 6
+  and 11).
 
 ## B9: payments upload (CH-36), and the paid-up wording (V-29), 2026-12-05
 - **Plan:** mine (decided Dec 4): a payment arrives live during the walkthrough.
 - **AI contribution:** `import_zelle_text` with the column check, `workbench.upload_payments`, the
   uploader on the screen, the demo file and tests (failing first). The AI's dry run found its own
   sentence from earlier today was wrong once the tenant paid (V-29).
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Checked the upload by hand on the screen in the full dry run (2 matched, 1
+  already imported), the part the screen test cannot attach a file for.
 
 ## Dry-run fixes and the owner's decision form (V-31 to V-33, CH-37), 2026-12-05
 - **Found by:** me (the missing L062 broken promise in the dry run). Decision mine: a list of decisions
@@ -196,7 +213,8 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **AI contribution:** the reproduction across click orders, the engine fix, `decide_on_flag` and the form,
   the workbench line showing his decision, the tests (failing first). Building the form exposed the
   grace-without-amount crash (V-32).
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Found V-31 in the dry run (L062's broken promise missing after a Run between
+  confirmations) and checked L062 step by step with the AI until the cause was clear.
 
 ## B6 lease extraction (CH-38), 2026-12-06
 - **Decision:** mine: lease extraction is in scope. Same split as B7: the model reads, code computes.
@@ -206,4 +224,6 @@ materials and the Assignment 1 and 2 reports. No real tenant data was given to t
 - **Correction by me:** the AI first wrote 12 leases with invented wordings; I pointed it to the owner's
   lease form, and the set was rebuilt on it.
 - **To check by me:** the 12 scans and `answer_key_leases.csv` line by line.
-- **Reviewed by me:** _(date, what you checked or changed)_
+- **Reviewed by me:** Pointed the AI to the owner's real lease form; checked the 12 scans and their
+  answer key line by line; ran both live evaluations (V-35, V-36); got the owner's permission for
+  "Term from"; extracted and confirmed L085 by hand in the Leases tab.
