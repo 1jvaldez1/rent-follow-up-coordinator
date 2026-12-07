@@ -9,7 +9,7 @@ The prototype has two screens on one database: a **workbench** where staff revie
 payments, and a **day-at-a-glance page** for the owner, who decides flagged cases and approves every
 message before he sends it from the company phone. Nothing is sent by the system.
 
-All data in this repository is synthetic: 80 leases, one month (November 2026) of Zelle payments,
+All data in this repository is synthetic: 84 leases (80 current, 4 ended) plus 12 lease scans, one month (November 2026) of Zelle payments,
 and 40 labeled text threads in English and Spanish. See
 [data/synthetic/DATA_INVENTORY.md](data/synthetic/DATA_INVENTORY.md).
 
