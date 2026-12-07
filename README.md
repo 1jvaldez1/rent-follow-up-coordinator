@@ -50,14 +50,19 @@ something: refresh the browser tab.
 
 ### GenAI without an API key
 
-The workbench's **Extract from new texts (GenAI)** sends tenant texts to Claude (Haiku 5.5) and
-proposes candidates (promises, payment claims, arrangement claims, reason notes). To run it with no
-key, replay the model's recorded replies from the evaluation. In the workbench's terminal, before
+The workbench calls Claude (Haiku 5.5) in two places: **Extract from new texts (GenAI)** proposes
+candidates from tenant texts (promises, payment claims, arrangement claims, reason notes), and
+**Extract terms (GenAI)** on the Leases tab proposes a lease's six rent terms. To run both with no
+key, replay the model's recorded replies from the evaluations. In the workbench's terminal, before
 `streamlit run`:
 
 ```powershell
-$env:LLM_PROVIDER="recorded"; $env:LLM_RECORDING="eval\recordings\claude-haiku-5-5_extract-v2.json"
+$env:LLM_PROVIDER="recorded"
+$env:LLM_RECORDING="eval\recordings\claude-haiku-5-5_extract-v2.json"
+$env:LLM_LEASE_RECORDING="eval\recordings\claude-haiku-5-5_lease-v1.json"
 ```
+
+These settings last for that terminal only; set them again in a new one.
 
 With your own key instead, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` (a run costs
 about $0.02). With no provider at all, extraction reports an outage and everything else still works;
@@ -87,12 +92,16 @@ Load demo data does not reset the As of date; set it to 2026-11-30 first.
    press **Import payments**: 2 matched, 1 already imported (skipped). Refresh the owner's page:
    L066 and L062 are paid in full, and their open flags say so.
 
-**A new lease (GenAI lease extraction):** in the workbench's **Leases** tab, choose a scan from
-`data/synthetic/lease_scans/` (the owner's lease form, filled in by hand) and press **Extract terms
-(GenAI)**. Each of the six rent terms appears with the words of the lease it came from; confirm or
-correct each one. Once all six are confirmed, the lease gets a case for every month from its start
-date. The tenant's name, address and occupants are blanked before the text is sent. With no key, also
-set `$env:LLM_LEASE_RECORDING="eval\recordings\claude-haiku-5-5_lease-v1.json"`.
+7. Workbench, **Leases** tab (a new lease; do this step last, because it moves the date): choose
+   `lease_scans/L085.txt` in **Lease file**, a scan of the owner's lease form filled in by hand, and
+   press **Extract terms (GenAI)**. The tenant's name, address and occupants are blanked before the
+   text is sent. Six terms appear, each with the words of the lease it came from: rent $1,450, due
+   on the 1st, 3 days of grace, late fee $45, start 2026-12-01, end 2027-11-30. Confirm all six. The
+   lease starts in December, so there is no case on Nov 30: set **As of** to 2026-12-10 and press
+   **Run Case Engine and prepare drafts**: `C-L085-2026-12` opens, Late, balance $1,450.
+
+To run the demo again, set **As of** back to 2026-11-30, stop the owner's page, and press **Load demo
+data (resets)**.
 
 **Shortcut:** instead of steps 1 and 2, press **Demo: enter the labeled candidates**. It enters the
 62 hand-labeled candidates through the normal manual entry, tagged as coming from the answer key.
