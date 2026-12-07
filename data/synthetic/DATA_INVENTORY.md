@@ -7,7 +7,7 @@ Names are random combinations of common first and last names.
 | File | Source | Purpose |
 |---|---|---|
 | `leases/L###.txt` | Generated from one lease template | Input to lease intake (E1, B6); scored against `rent_roll.csv` |
-| `lease_scans/L085.txt` to `L096.txt`, `answer_key_leases.csv` | Built Dec 6 on the owner's lease form (`andel_lease_template.html`), synthetic tenants; landlord, company and phone replaced by placeholders | B6 evaluation and the Leases tab: each scan as text, with a cover sheet added at intake; the key gives the six terms and what each scan tests. Street names are real Broward County streets; house numbers and tenants are invented. Key checked by Jonathan against all 12 scans on 2026-12-06 |
+| `lease_scans/L085.txt` to `L096.txt`, `answer_key_leases.csv` | Built Dec 6 on the owner's lease form (kept outside the repository), synthetic tenants; landlord, company and phone replaced by placeholders | B6 evaluation and the Leases tab: each scan as text, with a cover sheet added at intake; the key gives the six terms and what each scan tests. Street names are real Broward County streets; house numbers and tenants are invented. Key checked by Jonathan against all 12 scans on 2026-12-06 |
 | `rent_roll.csv` | Generated with the leases | Answer key for the six rent terms; loaded as the confirmed rent roll in B3 |
 | `payers.csv` | Generated | Sender names registered per lease, used by payment intake (E2) |
 | `payments_zelle_2026-11.csv` | Generated | November Zelle export, input to E2 |

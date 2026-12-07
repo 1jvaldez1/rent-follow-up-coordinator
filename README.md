@@ -20,7 +20,7 @@ Python 3.11 or later. On Windows (PowerShell):
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev,ui,llm]"
-pytest                      # 265 passed, 3 skipped (recordings of older prompt versions)
+pytest                      # 266 passed, 3 skipped (recordings of older prompt versions)
 ```
 
 On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`. Tests never call a
