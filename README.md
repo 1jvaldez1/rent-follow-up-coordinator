@@ -57,6 +57,7 @@ candidates can be entered by hand in each case (NFR-16).
 ## Demo walkthrough (November 30)
 
 The demo date is 2026-11-30 (the **As of** / **Day** box on each screen).
+Load demo data does not reset the As of date; set it to 2026-11-30 first.
 
 1. Workbench: **Load demo data (resets)**, then **Extract from new texts (GenAI)**: 62 candidates from
    38 threads. Nothing changes a case yet.
